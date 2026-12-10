@@ -3,6 +3,5 @@
    NUNCA pongas aqui la llave secreta (service_role / sb_secret_...). */
 window.MESA_CONFIG = {
   url: "https://smcacexkrhadtdcaulif.supabase.co",
-  anonKey: "sb_publishable_nIYOV4NajjpJwz_90NCtVg_FNK6el65",
-  allowSignup: false   // true solo la primera vez, para crear tu usuario
+  anonKey: "sb_publishable_nIYOV4NajjpJwz_90NCtVg_FNK6el65"
 };

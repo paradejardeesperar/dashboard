@@ -6,8 +6,8 @@
 
    - Al abrir, si hay sesion y una copia guardada en el telefono, la entrega al tiro
      (la app abre instantaneo y funciona sin conexion), y despues trae lo fresco.
-   - Sin sesion muestra el login: email y un codigo de 6 digitos. No usa link magico
-     porque en iPhone el link se abre en Safari y no dentro de la app instalada.
+   - Sin sesion muestra el login con email y contrasena. El usuario se crea a mano en
+     Supabase (no hay registro abierto).
    - Los cambios llegan en vivo por Realtime. */
 (function(){
 "use strict";
@@ -122,6 +122,7 @@ function doc(path){
 var DB = { collection: collection, doc: doc };
 
 /* ---------- login ---------- */
+/* email y contrasena: el iPhone la guarda en el llavero y la rellena con Face ID */
 function gate(){
   return new Promise(function(done){
     var box = document.createElement("div");
@@ -130,52 +131,38 @@ function gate(){
       '<form class="authcard" novalidate>' +
         '<img src="icons/icon-180.png" alt="" width="72" height="72">' +
         '<h1>Entrar</h1>' +
-        '<p class="authhint" id="authHint">Te mando un código de 6 dígitos a tu email.</p>' +
+        '<p class="authhint">Con el email y la contraseña de tu usuario.</p>' +
         '<label for="authEmail">Email</label>' +
-        '<input id="authEmail" type="email" autocomplete="email" inputmode="email" required>' +
-        '<div id="authCodeRow" hidden>' +
-          '<label for="authCode">Código</label>' +
-          '<input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*">' +
-        '</div>' +
-        '<button class="authgo" id="authGo" type="submit">Enviar código</button>' +
-        '<button class="authback" id="authBack" type="button" hidden>Usar otro email</button>' +
+        '<input id="authEmail" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required>' +
+        '<label for="authPass">Contraseña</label>' +
+        '<input id="authPass" name="password" type="password" autocomplete="current-password" required>' +
+        '<button class="authgo" id="authGo" type="submit">Entrar</button>' +
         '<p class="authmsg" id="authMsg" role="status"></p>' +
       '</form>';
     document.body.appendChild(box);
-    var f = box.querySelector("form"), em = box.querySelector("#authEmail"), cd = box.querySelector("#authCode");
-    var row = box.querySelector("#authCodeRow"), go = box.querySelector("#authGo"), back = box.querySelector("#authBack");
-    var msg = box.querySelector("#authMsg"), hint = box.querySelector("#authHint");
-    var step = "email";
+    var f = box.querySelector("form"), em = box.querySelector("#authEmail"), pw = box.querySelector("#authPass");
+    var go = box.querySelector("#authGo"), msg = box.querySelector("#authMsg");
     try { em.value = localStorage.getItem("mesa_last_email") || ""; } catch(e) {}
     function say(t, bad){ msg.textContent = t; msg.className = "authmsg" + (bad ? " bad" : ""); }
-    function toCode(){
-      step = "code"; row.hidden = false; back.hidden = false; em.readOnly = true;
-      go.textContent = "Entrar"; hint.textContent = "Revisa tu correo y escribe el código que te llegó.";
-      setTimeout(function(){ cd.focus(); }, 50);
-    }
-    back.onclick = function(){ step = "email"; row.hidden = true; back.hidden = true; em.readOnly = false; cd.value = "";
-      go.textContent = "Enviar código"; hint.textContent = "Te mando un código de 6 dígitos a tu email."; say(""); em.focus(); };
     f.onsubmit = async function(e){
-      e.preventDefault(); go.disabled = true;
+      e.preventDefault();
+      var email = em.value.trim().toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(email)) { say("Escribe un email válido.", true); return; }
+      if (!pw.value) { say("Falta la contraseña.", true); return; }
+      go.disabled = true; say("Entrando…");
       try{
-        var email = em.value.trim().toLowerCase();
-        if (step === "email") {
-          if (!/^\S+@\S+\.\S+$/.test(email)) { say("Escribe un email válido.", true); return; }
-          var r = await sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: !!CFG.allowSignup } });
-          if (r.error) { say(r.error.status === 429 ? "Pediste muchos códigos seguidos. Espera unos minutos." : "No pude enviar el código: " + r.error.message, true); return; }
-          try { localStorage.setItem("mesa_last_email", email); } catch(e) {}
-          say("Código enviado a " + email + "."); toCode();
-        } else {
-          var code = cd.value.replace(/\D/g, "");
-          if (code.length < 6) { say("El código tiene 6 dígitos.", true); return; }
-          var v = await sb.auth.verifyOtp({ email: email, token: code, type: "email" });
-          if (v.error) { say("Código incorrecto o vencido. Pide uno nuevo.", true); return; }
-          box.remove(); done(v.data.session);
+        var r = await sb.auth.signInWithPassword({ email: email, password: pw.value });
+        if (r.error) {
+          say(r.error.status === 429 ? "Demasiados intentos seguidos. Espera unos minutos."
+            : "Email o contraseña incorrectos.", true);
+          return;
         }
+        try { localStorage.setItem("mesa_last_email", email); } catch(e) {}
+        box.remove(); done(r.data.session);
       } catch(err) { say("Sin conexión. Inténtalo de nuevo.", true); }
       finally { go.disabled = false; }
     };
-    setTimeout(function(){ (em.value ? go : em).focus(); }, 50);
+    setTimeout(function(){ (em.value ? pw : em).focus(); }, 50);
   });
 }
 

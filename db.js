@@ -204,7 +204,7 @@ function showSession(email){
    Protecciones: solo toca documentos con account "Racional" y de los perfiles que vienen en
    esta lectura; rechaza la lectura si la suma de valores no calza con totalUsd (falto una fila);
    no borra mas de la mitad de un perfil sin allowMassDelete. */
-var SYNC_V = 1;
+var SYNC_V = 2;
 function slug(x){ return String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 30); }
 function holdingId(profile, tk, name){
   var base = tk ? String(tk).toUpperCase() : "SIN_TICKER_" + slug(name);
@@ -240,7 +240,7 @@ function planSync(input, opt){
       var data = {
         kind: "us_equity", ticker: tk, name: String(x.name || tk || ""), qty: qty,
         avgCostUsd: finiteOrNull(x.avgCostUsd), currency: "USD", account: "Racional",
-        profile: pr.main ? null : pname, asof: asof, source: "Racional (lectura web)",
+        profile: pname, asof: asof, source: "Racional (lectura web)",
         addedAt: (old && old.addedAt) || asof
       };
       var mv = finiteOrNull(x.marketValueUsd); if (mv != null) data.marketValueUsd = mv;
@@ -253,7 +253,7 @@ function planSync(input, opt){
     });
     var mine = Object.keys(hold).filter(function(id){
       var d = hold[id] || {};
-      return d.account === "Racional" && ((d.profile || null) === (pr.main ? null : pname));
+      return d.account === "Racional" && (d.profile === pname || (!!pr.main && !d.profile));
     });
     var gone = mine.filter(function(id){ return !seen[id]; });
     if (gone.length && mine.length && gone.length > mine.length / 2 && !opt.allowMassDelete) {

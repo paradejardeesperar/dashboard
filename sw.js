@@ -1,8 +1,8 @@
 /* Service worker: guarda la app (no tus datos) para que abra sin conexion.
    La pagina se pide primero a la red, asi cada cambio publicado llega al abrir;
    si no hay red, sale la ultima version guardada. Supabase nunca pasa por aqui. */
-var V = "mesa-v1";
-var SHELL = ["./", "index.html", "db.js", "config.js", "vendor/supabase.js", "bg.jpg",
+var V = "mesa-v2";
+var SHELL = ["./", "index.html", "db.js", "config.js", "vendor/supabase.js", "bg-dark.jpg", "bg-light.jpg", "bg-dark-tall.jpg", "bg-light-tall.jpg",
              "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-32.png"];
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(V).then(function(c){ return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); }));

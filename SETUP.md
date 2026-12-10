@@ -10,6 +10,9 @@ App estática (sin build) publicada en GitHub Pages, con los datos en Supabase.
 - `sw.js`, `manifest.webmanifest`, `icons/` — lo que la hace instalable en el iPhone.
 - `supabase/schema.sql` — la tabla `docs` y su regla de seguridad (cada fila solo la ve su dueño).
 - `dev/serve.py` + `dev/data.json` — servidor local con datos FICTICIOS (`python3 dev/serve.py`).
+- `bg-*.jpg` — el fondo ya horneado (foto + degradado + film de color). Se regenera con
+  `node dev/bake.js` a partir de `dev/bg-photo.jpg`. No vuelvas a mezclar capas en vivo con
+  `mix-blend-mode` ni a poner `backdrop-filter` en las tarjetas: eso dejaba la página a ~20 fps en PC.
 
 ## Configurar Supabase (una vez)
 

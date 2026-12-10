@@ -55,7 +55,7 @@
     display:flex;align-items:center;gap:9px}
   h2::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--sec,var(--accent));flex:none}
   button{font:inherit;color:inherit;cursor:pointer}
-  .card{background:color-mix(in srgb,var(--panel) 87%,transparent);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  .card{background:color-mix(in srgb,var(--panel) 89%,transparent);
     border:1px solid var(--line);border-radius:var(--r)}
   .up{color:var(--up)}.dn{color:var(--dn)}
   .ibtn{width:23px;height:23px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--panel2);
@@ -118,32 +118,18 @@
   .authback{background:none;border:0;color:var(--accent);font-size:15px;min-height:44px}
   .authmsg{min-height:22px;font-size:14.5px;color:var(--up)}
   .authmsg.bad{color:var(--warn)}
-  /* foto real de fondo: amanecer sobre un mar de nubes (Unsplash). Los colores van encima, como film */
+  /* fondo: la foto (amanecer sobre un mar de nubes, Unsplash), el degradado oscuro y el film de
+     color van horneados en UNA imagen por tema (bg-dark.jpg / bg-light.jpg). Antes eran tres capas
+     mezcladas en vivo (mix-blend-mode + animacion), y recomponerlas en cada cuadro dejaba la pagina
+     a ~20 fps en PC. Para regenerarlas: dev/bake.js */
   body::after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
-    background-image:
-      linear-gradient(to bottom,
-        color-mix(in srgb,var(--bg) 55%,transparent),
-        color-mix(in srgb,var(--bg) 76%,transparent) 55%,
-        color-mix(in srgb,var(--bg) 93%,transparent)),
-      url("bg.jpg");
-    background-size:cover,cover;background-position:center,center;
-    background-repeat:no-repeat,no-repeat}
-  /* film de color: las mismas manchas de antes, ahora mezcladas con la foto */
-  body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
-    background:
-      radial-gradient(circle at 22% 28%,color-mix(in srgb,#ff3d9a 50%,transparent),transparent 40%),
-      radial-gradient(circle at 78% 22%,color-mix(in srgb,#ff8a3d 46%,transparent),transparent 38%),
-      radial-gradient(circle at 64% 78%,color-mix(in srgb,#7b3fe4 48%,transparent),transparent 42%),
-      radial-gradient(circle at 18% 82%,color-mix(in srgb,#21d4e8 40%,transparent),transparent 36%),
-      radial-gradient(circle at 50% 50%,color-mix(in srgb,#ffc857 30%,transparent),transparent 30%),
-      radial-gradient(circle at 88% 60%,color-mix(in srgb,#e8338b 34%,transparent),transparent 28%);
-    mix-blend-mode:screen;opacity:.5;
-    animation:bgdrift 34s ease-in-out infinite alternate}
-  @media(prefers-color-scheme:light){ body::before{mix-blend-mode:multiply;opacity:.4} }
-  @keyframes bgdrift{
-    0%{transform:translate(0,0) rotate(0deg) scale(1)}
-    50%{transform:translate(4%,-3%) rotate(8deg) scale(1.08)}
-    100%{transform:translate(-4%,3%) rotate(-6deg) scale(1.02)}}
+    background:var(--bg) url("bg-dark.jpg") center/cover no-repeat;transform:translateZ(0)}
+  @media(prefers-color-scheme:light){ body::after{background-image:url("bg-light.jpg")} }
+  /* pantalla vertical (telefono): version horneada en vertical, asi el film cae donde caia antes */
+  @media(orientation:portrait){
+    body::after{background-image:url("bg-dark-tall.jpg")}
+    @media(prefers-color-scheme:light){ body::after{background-image:url("bg-light-tall.jpg")} }
+  }
   /* deslizar entre pestanas */
   .view{animation:slidein .22s ease}
   @keyframes slidein{from{opacity:0;transform:translateX(var(--dir,14px))}to{opacity:1;transform:none}}
@@ -1574,7 +1560,9 @@ function renderWatch(){
   if(as) as.textContent = newest ? ago(newest) : "";
 }
 
-function renderAll(){ renderHead(); renderDistro(); renderPositions(); renderAccounts(); renderWatch(); renderRisk(); renderBrief(); renderCongress(); renderLists(); }
+var RAF=0;
+function scheduleRender(){ if(RAF) return; RAF=requestAnimationFrame(function(){ RAF=0; renderAll(); }); }
+function renderAll(){ if(RAF){ cancelAnimationFrame(RAF); RAF=0; } renderHead(); renderDistro(); renderPositions(); renderAccounts(); renderWatch(); renderRisk(); renderBrief(); renderCongress(); renderLists(); }
 
 /* ───────── sonido: todo sintetizado con Web Audio, sin archivos ───────── */
 var SND={on:false, ctx:null, music:null};
@@ -1863,7 +1851,7 @@ function docData(d){
         if(isLive) live = true;
         apply(snapRows(snap));
         if(!counted){ counted=true; loadTick(path); }
-        renderAll();
+        scheduleRender();
       }catch(e){ console.error("db "+path, e); }
     }
     if(ref && typeof ref.onSnapshot === "function"){
@@ -1886,7 +1874,7 @@ function docData(d){
       try{
         var v = docData(d);
         if(!counted){ counted=true; loadTick(path); }
-        if(v){ apply(v); renderAll(); }
+        if(v){ apply(v); scheduleRender(); }
       }catch(e){ console.error("db "+path, e); }
     }
     if(ref && typeof ref.onSnapshot === "function"){

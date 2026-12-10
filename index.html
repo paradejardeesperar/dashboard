@@ -652,10 +652,14 @@ function accruedOver(bal, tiers, minBal, days){
   for(var i=0;i<days;i++){ b += dailyEarn(b, tiers, minBal); }
   return b - start;
 }
+// dias de calendario locales (Chile) desde una fecha "AAAA-MM-DD"; new Date("AAAA-MM-DD") es medianoche UTC
 function daysSince(iso){
   if(!iso) return 0;
-  var d=new Date(iso); if(isNaN(d)) return 0;
-  return Math.max(0, Math.floor((Date.now()-d.getTime())/864e5));
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));
+  var d=m ? new Date(+m[1], +m[2]-1, +m[3]) : new Date(iso); if(isNaN(d)) return 0;
+  var t=new Date(); t=new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  d=new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.max(0, Math.round((t.getTime()-d.getTime())/864e5));
 }
 
 /* ───────── estado ───────── */
@@ -751,7 +755,17 @@ function acctClp(a){
     var b=num(a.balanceUf), u=ufValue();
     return (isFinite(b)&&isFinite(u)) ? b*u : NaN;
   }
-  return num(a.balanceClp);
+  return clpToday(a);
+}
+/* cuentas en pesos: saldo registrado + intereses ganados dia a dia desde balanceSince */
+function clpAccrued(a){
+  var bal=num(a.balanceClp), tiers=Array.isArray(a.tiers)?a.tiers:[];
+  if(!isFinite(bal) || !a.balanceSince) return 0;
+  return accruedOver(bal, tiers, a.minBalanceClp, daysSince(a.balanceSince));
+}
+function clpToday(a){
+  var bal=num(a.balanceClp); if(!isFinite(bal)) return NaN;
+  return bal + clpAccrued(a);
 }
 function daysBetween(a,b){
   if(!a||!b) return 0;
@@ -1227,7 +1241,7 @@ function infoBtn(title, parts){
 }
 
 function clpCard(a){
-  var bal=num(a.balanceClp), tiers=Array.isArray(a.tiers)?a.tiers:[];
+  var base=num(a.balanceClp), bal=clpToday(a), tiers=Array.isArray(a.tiers)?a.tiers:[];
   var d=dailyEarn(bal,tiers,a.minBalanceClp);
   var m=accruedOver(bal,tiers,a.minBalanceClp,30);
   var y=accruedOver(bal,tiers,a.minBalanceClp,365);
@@ -1235,10 +1249,11 @@ function clpCard(a){
   var parts=[];
   if(a.balanceSince){
     var dd0=daysSince(a.balanceSince);
-    if(dd0>0) parts.push("Devengado estimado desde el "+dstr(a.balanceSince)+" ("+dd0+(dd0===1?" día":" días")+"): "+
-      clp(accruedOver(bal,tiers,a.minBalanceClp,dd0))+".");
+    if(dd0>0) parts.push("Saldo registrado el "+dstr(a.balanceSince)+": "+clp(base)+". Ganado desde entonces ("+dd0+
+      (dd0===1?" día":" días")+"): "+clp(clpAccrued(a))+". El saldo de la tarjeta ya lo incluye y sube solo cada día.");
   }
-  parts.push("Los montos de hoy, 30 días y 12 meses son una estimación con capitalización diaria sobre el saldo actual, "+
+  parts.push("Cuando muevas plata de la cuenta, actualiza el saldo en Ajustes con el de la app: el conteo parte de nuevo desde ese día.");
+  parts.push("Los montos de hoy, 30 días y 12 meses son una estimación con capitalización diaria sobre el saldo de hoy, "+
              "usando la tasa y los tramos que registraste. No reemplaza la cartola de la cuenta.");
   parts.push("Si el saldo baja del mínimo exigido, el cálculo deja de devengar ese día, igual que la cuenta real.");
   var wrap=el("div",{class:"acc"});
@@ -1896,7 +1911,8 @@ document.getElementById("fAcc").addEventListener("submit",function(e){
   var name=document.getElementById("aName").value.trim();
   var bal=parseFloat(document.getElementById("aBal").value);
   var r1=parseFloat(document.getElementById("aR1").value);
-  var since=document.getElementById("aSince").value;
+  var now=new Date(), today=now.getFullYear()+"-"+("0"+(now.getMonth()+1)).slice(-2)+"-"+("0"+now.getDate()).slice(-2);
+  var since=document.getElementById("aSince").value||today;
   var unit=document.getElementById("aUnit").value==="uf"?"uf":"clp";
   if(!name||!isFinite(bal)||!isFinite(r1)){ flash("mAcc","Falta nombre, monto o tasa.",false); return; }
   var id="a_"+Date.now().toString(36), doc;
@@ -1905,7 +1921,7 @@ document.getElementById("fAcc").addEventListener("submit",function(e){
     if(!isFinite(u)){ flash("mAcc","Todavía no tengo el valor de la UF. Llega en el próximo refresco.",false); return; }
     doc={ name:name, unit:"uf", balanceUf:bal/u, ufAtStart:u, rate:r1/100,
           payDate:document.getElementById("aPay").value||null,
-          balanceSince:since||new Date().toISOString().slice(0,10),
+          balanceSince:since,
           addedAt:new Date().toISOString() };
   } else {
     var minB=parseFloat(document.getElementById("aMin").value);
@@ -1915,7 +1931,7 @@ document.getElementById("fAcc").addEventListener("submit",function(e){
     if(isFinite(t1)&&t1>0){ tiers.push({upTo:t1,rate:r1/100}); tiers.push({upTo:null,rate:(isFinite(r2)?r2:r1)/100}); }
     else tiers.push({upTo:null,rate:r1/100});
     doc={ name:name, unit:"clp", balanceClp:bal, minBalanceClp:isFinite(minB)?minB:0,
-          tiers:tiers, balanceSince:since||null, addedAt:new Date().toISOString() };
+          tiers:tiers, balanceSince:since, addedAt:new Date().toISOString() };
   }
   S.db.collection("accounts").doc(id).set(doc)
    .then(function(){ e.target.reset(); document.getElementById("aMin").value="0"; syncUnit();

@@ -1565,7 +1565,10 @@ function scheduleRender(){ if(RAF) return; RAF=requestAnimationFrame(function(){
 function renderAll(){ if(RAF){ cancelAnimationFrame(RAF); RAF=0; } renderHead(); renderDistro(); renderPositions(); renderAccounts(); renderWatch(); renderRisk(); renderBrief(); renderCongress(); renderLists(); }
 
 /* ───────── sonido: todo sintetizado con Web Audio, sin archivos ───────── */
-var SND={on:false, ctx:null, music:null};
+/* Paleta: clics de ruido filtrado, aire en los cambios de vista, un golpe grave al abrir,
+   acordes menores con filtro que se abre. Nada de ondas cuadradas ni arpegios en mayor:
+   esos son los que sonaban a consola. Todo pasa por un bus con compresor y una reverb corta. */
+var SND={on:false, ctx:null, bus:null, music:null};
 try{ SND.on = (localStorage.getItem("mesa_snd")==="1"); }catch(e){}
 function actx(){
   try{
@@ -1574,52 +1577,160 @@ function actx(){
       if(!AC) return null;
       SND.ctx=new AC();
     }
-    if(SND.ctx.state==="suspended") SND.ctx.resume();
+    if(SND.ctx.state==="suspended" && SND.ctx.resume) SND.ctx.resume();
+    if(!SND.bus) SND.bus=makeBus(SND.ctx);
     return SND.ctx;
   }catch(e){ return null; }
 }
-function blip(freq,dur,type,vol){
+/* reverb sintetica: ruido estereo que decae, sin archivos de respuesta de sala */
+function impulse(c,sec,decay){
+  var n=Math.floor(c.sampleRate*sec), b=c.createBuffer(2,n,c.sampleRate);
+  for(var ch=0;ch<2;ch++){ var d=b.getChannelData(ch);
+    for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay); }
+  return b;
+}
+function makeBus(c){
+  var dry=c.createGain(), lp=c.createBiquadFilter(), comp=c.createDynamicsCompressor();
+  lp.type="lowpass"; lp.frequency.value=9500;
+  comp.threshold.value=-20; comp.knee.value=14; comp.ratio.value=4; comp.attack.value=0.004; comp.release.value=0.16;
+  dry.gain.value=0.9;
+  dry.connect(lp); lp.connect(comp); comp.connect(c.destination);
+  var send=c.createGain(), rev=c.createConvolver(), wet=c.createGain();
+  rev.buffer=impulse(c,1.5,3.4); wet.gain.value=0.28;
+  send.connect(rev); rev.connect(wet); wet.connect(lp);
+  return {dry:dry, wet:send, ctx:c};
+}
+function noiseBuf(c){
+  if(c.__noise) return c.__noise;
+  var n=c.sampleRate, b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0);
+  for(var i=0;i<n;i++) d[i]=Math.random()*2-1;
+  c.__noise=b; return b;
+}
+/* salida de una voz: directo al bus y una parte a la reverb */
+function voiceOut(bus,vol,rev){
+  var c=bus.ctx, g=c.createGain(); g.gain.value=0;
+  g.connect(bus.dry);
+  if(rev){ var s=c.createGain(); s.gain.value=rev; g.connect(s); s.connect(bus.wet); }
+  return g;
+}
+function envAD(p,t,a,peak,d){
+  p.cancelScheduledValues(t); p.setValueAtTime(0.0001,t);
+  p.exponentialRampToValueAtTime(Math.max(peak,0.0002),t+a);
+  p.exponentialRampToValueAtTime(0.0001,t+a+d);
+}
+/* o: {f, f2 (afina hacia), type, t, a, d, vol, rev, lp} */
+function tone(bus,o){
+  var c=bus.ctx, t=o.t, osc=c.createOscillator(), g=voiceOut(bus,o.vol,o.rev), node=osc;
+  osc.type=o.type||"sine"; osc.frequency.setValueAtTime(o.f,t);
+  if(o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2,t+(o.glide||o.d));
+  if(o.detune) osc.detune.value=o.detune;
+  if(o.lp){ var f=c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=o.lp; f.Q.value=o.q||0.7; osc.connect(f); node=f; }
+  node.connect(g); envAD(g.gain,t,o.a||0.005,o.vol,o.d);
+  osc.start(t); osc.stop(t+(o.a||0.005)+o.d+0.05);
+}
+/* o: {t, d, vol, type (bandpass/highpass), from, to, q, rev} */
+function noise(bus,o){
+  var c=bus.ctx, t=o.t, s=c.createBufferSource(), f=c.createBiquadFilter(), g=voiceOut(bus,o.vol,o.rev);
+  s.buffer=noiseBuf(c); f.type=o.type||"bandpass"; f.Q.value=o.q||1;
+  f.frequency.setValueAtTime(o.from,t);
+  if(o.to) f.frequency.exponentialRampToValueAtTime(o.to,t+o.d);
+  s.connect(f); f.connect(g); envAD(g.gain,t,o.a||0.003,o.vol,o.d);
+  s.start(t, Math.random()*0.5); s.stop(t+(o.a||0.003)+o.d+0.05);
+}
+/* acorde de sierras desafinadas por un filtro que se abre y se cierra: el "stab" */
+function stab(bus,o){
+  var c=bus.ctx, t=o.t, f=c.createBiquadFilter(), g=voiceOut(bus,o.vol,o.rev);
+  f.type="lowpass"; f.Q.value=o.q||2.2;
+  f.frequency.setValueAtTime(o.lo||300,t);
+  f.frequency.exponentialRampToValueAtTime(o.hi||2600,t+(o.open||0.03));
+  f.frequency.exponentialRampToValueAtTime(o.close||600,t+o.d);
+  f.connect(g); envAD(g.gain,t,o.a||0.006,o.vol,o.d);
+  o.notes.forEach(function(fr){ [-7,7].forEach(function(cents){
+    var osc=c.createOscillator(); osc.type="sawtooth"; osc.frequency.value=fr; osc.detune.value=cents;
+    osc.connect(f); osc.start(t); osc.stop(t+(o.a||0.006)+o.d+0.05);
+  }); });
+}
+function play(fn){
   if(!SND.on) return;
-  var c=actx(); if(!c) return;
-  try{
-    var o=c.createOscillator(), g=c.createGain(), t=c.currentTime;
-    o.type=type||"triangle"; o.frequency.value=freq;
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(vol||0.1,t+0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.12));
-    o.connect(g); g.connect(c.destination);
-    o.start(t); o.stop(t+(dur||0.12)+0.03);
-  }catch(e){}
+  var c=actx(); if(!c||!SND.bus) return;
+  try{ fn(SND.bus, c.currentTime+0.005); }catch(e){}
 }
-function sfxTab(){ blip(523,0.09,"triangle",0.09); setTimeout(function(){ blip(784,0.07,"triangle",0.05); },45); }
-function sfxTick(){ blip(880,0.045,"square",0.04); }
-function sfxOpen(){ blip(330,0.13,"sine",0.08); }
-function sfxPick(){ blip(660,0.06,"triangle",0.06); }
-/* un peldano por cada coleccion que llega: la barra de carga se escucha subir */
-function sfxBoot(i,n){
-  var f=262*Math.pow(2,(i-1)/Math.max(1,n));
-  blip(f,0.09,"triangle",0.05);
-  if(i===1) blip(131,0.5,"sine",0.05);
+/* clic seco: ruido en banda alta y un tono que cae, 30 ms */
+function click(bus,t,v){
+  v=v||1;
+  noise(bus,{t:t,d:0.028,vol:0.22*v,from:3400,q:1.4});
+  tone(bus,{t:t,f:2300,f2:1500,d:0.03,vol:0.05*v});
 }
-function fanfare(){
-  [[392,0],[523,110],[659,220],[784,330]].forEach(function(p){
-    setTimeout(function(){ blip(p[0],0.3,"triangle",0.12); }, p[1]);
-  });
-}
-/* bucle corto y propio, no una cancion de nadie */
+function sfxTick(){ play(function(b,t){ click(b,t,0.7); }); }
+/* cambio de vista: aire que barre de grave a agudo y un toque de cierre */
+function sfxTab(){ play(function(b,t){
+  noise(b,{t:t,d:0.17,a:0.04,vol:0.2,from:450,to:2800,q:0.9,rev:0.35});
+  tone(b,{t:t+0.13,f:1174.7,d:0.11,vol:0.045,rev:0.4});
+}); }
+/* abrir / cerrar: golpe grave corto con su clic */
+function sfxOpen(){ play(function(b,t){
+  tone(b,{t:t,f:190,f2:72,glide:0.09,d:0.16,vol:0.42});
+  click(b,t,0.6);
+}); }
+/* elegir algo: pulso de cristal, la nota y su quinta */
+function sfxPick(){ play(function(b,t){
+  tone(b,{t:t,f:1318.5,d:0.2,vol:0.07,rev:0.45});
+  tone(b,{t:t+0.012,f:1975.5,d:0.12,vol:0.03,rev:0.45});
+  click(b,t,0.45);
+}); }
+/* un peldano por cada coleccion que llega: sube por las notas de Fa menor 9 */
+var BOOT=[174.6,261.6,311.1,349.2,392.0,415.3,523.3,622.3,698.5,784.0,1046.5];
+function sfxBoot(i,n){ play(function(b,t){
+  var k=Math.min(BOOT.length-1,Math.round((i-1)*(BOOT.length-1)/Math.max(1,n-1)));
+  tone(b,{t:t,f:BOOT[k],d:0.16,vol:0.05,rev:0.5,lp:2400});
+  if(i===1) tone(b,{t:t,f:65,f2:41,glide:0.25,d:0.5,vol:0.38});
+}); }
+/* listo: acorde de Fa menor 9 con el filtro abriendose, bajo y un soplo de aire */
+function fanfare(){ play(function(b,t){
+  noise(b,{t:t,d:0.5,a:0.02,vol:0.09,type:"highpass",from:5000,rev:0.6});
+  tone(b,{t:t,f:58,f2:43.65,glide:0.12,d:0.7,vol:0.45});
+  stab(b,{t:t,notes:[87.31,130.8,207.7,311.1,392.0],vol:0.075,d:1.5,lo:260,hi:3200,open:0.09,close:520,q:3,rev:0.55});
+}); }
+/* bucle de entrada: 104 bpm, acordes sincopados (Fm9, Dbmaj9, Abmaj7, Eb6/9), bajo y hi-hats.
+   Se agenda entero al empezar y suena por su propio fader, asi se puede cortar con fundido. */
+var PROG=[
+  {root:87.31, notes:[174.6,207.7,261.6,311.1,392.0]},
+  {root:69.30, notes:[138.6,174.6,207.7,261.6,311.1]},
+  {root:103.8, notes:[207.7,261.6,311.1,392.0]},
+  {root:77.78, notes:[155.6,196.0,233.1,261.6,349.2]}
+];
 function startMusic(ms){
   if(!SND.on) return;
+  var c=actx(); if(!c||!SND.bus) return;
   stopMusic();
-  var notes=[220,261.63,329.63,392,329.63,261.63], i=0;
-  SND.music=setInterval(function(){
-    if(!SND.on){ stopMusic(); return; }
-    blip(notes[i%notes.length],0.34,"sine",0.04);
-    if(i%6===0) blip(110,0.45,"sine",0.045);
-    i++;
-  },330);
-  setTimeout(stopMusic, ms||12000);
+  try{
+    var fader=c.createGain(); fader.gain.value=0.0001; fader.connect(SND.bus.dry);
+    var send=c.createGain(); send.gain.value=1; send.connect(SND.bus.wet);
+    var mb={ctx:c, dry:fader, wet:send};
+    var t0=c.currentTime+0.05, e=60/104/2, dur=(ms||12000)/1000, n=Math.floor(dur/e);
+    fader.gain.exponentialRampToValueAtTime(1,t0+1.2);
+    fader.gain.setValueAtTime(1,t0+dur-2.2);
+    fader.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    for(var i=0;i<n;i++){
+      var t=t0+i*e, bar=Math.floor(i/8), pos=i%8, ch=PROG[Math.floor(bar/2)%PROG.length];
+      if(pos===0||pos===3||pos===6||(bar%2===1&&pos===5))
+        stab(mb,{t:t,notes:ch.notes,vol:0.032,d:0.24,lo:320,hi:1900,open:0.02,close:420,q:2.4,rev:0.35});
+      if(pos===0||pos===4) tone(mb,{t:t,f:ch.root*1.5,f2:ch.root,glide:0.05,d:0.34,vol:0.3});
+      if(pos%2===1) noise(mb,{t:t,d:0.035,vol:0.055,type:"highpass",from:7200});
+      if(pos===4) noise(mb,{t:t,d:0.09,vol:0.06,from:1800,q:0.8,rev:0.3});
+    }
+    SND.music={fader:fader, send:send, until:t0+dur};
+  }catch(e){}
 }
-function stopMusic(){ if(SND.music){ clearInterval(SND.music); SND.music=null; } }
+function stopMusic(){
+  var m=SND.music; if(!m) return; SND.music=null;
+  try{
+    var c=SND.ctx, t=c.currentTime;
+    m.fader.gain.cancelScheduledValues(t); m.fader.gain.setValueAtTime(Math.max(0.0001,m.fader.gain.value),t);
+    m.fader.gain.exponentialRampToValueAtTime(0.0001,t+0.25);
+    setTimeout(function(){ try{ m.fader.disconnect(); m.send.disconnect(); }catch(e){} },400);
+  }catch(e){}
+}
 function setSnd(on){
   SND.on=!!on;
   try{ localStorage.setItem("mesa_snd", SND.on?"1":"0"); }catch(e){}

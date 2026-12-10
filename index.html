@@ -383,7 +383,7 @@
     .noq{color:var(--warn);font-size:11px}
   </style>
   <section style="--sec:var(--accent)">
-    <div class="shead"><h2>Acciones y ETFs · EE.UU.</h2><button class="mini" data-go="ajustes">Editar</button></div>
+    <div class="shead"><h2>Acciones y ETFs · EE.UU.</h2><span class="asof" id="syncAsof" style="margin-left:auto"></span><button class="mini" data-go="ajustes">Editar</button></div>
     <div class="card posw">
       <div class="detail" id="detail" hidden>
         <div class="dethead">
@@ -659,7 +659,7 @@ function daysSince(iso){
 }
 
 /* ───────── estado ───────── */
-var S={ fx:null, uf:null, quotes:{}, holdings:[], accounts:[], watch:[], news:[], congress:[], brief:null, history:{}, meta:null, db:null, uid:null };
+var S={ sync:null, fx:null, uf:null, quotes:{}, holdings:[], accounts:[], watch:[], news:[], congress:[], brief:null, history:{}, meta:null, db:null, uid:null };
 function svgEl(t,a){
   var e=document.createElementNS("http://www.w3.org/2000/svg",t);
   if(a) for(var k in a){ if(a[k]!=null) e.setAttribute(k,a[k]); }
@@ -836,12 +836,14 @@ function renderDistro(){
   var sum=items.reduce(function(s,i){return s+i.v;},0);
   if(SEL.idx!=null && SEL.idx>=items.length) SEL.idx=null;
 
-  var hs=[];
+  /* un sub-segmento por ticker: si esta en dos perfiles de Racional, se suma */
+  var hs=[], hsBy={};
   S.holdings.forEach(function(h){
-    var v=holdValue(h);
-    if(isFinite(v.vClp)&&v.vClp>0) hs.push({tk:String(h.ticker||"").toUpperCase(),
-      name:(v.q&&v.q.name)?String(v.q.name):"", v:v.vClp,
-      cost:num(h.avgCostUsd), px:v.px, qty:v.qty, pl:v.pl, plPct:v.plPct});
+    var v=holdValue(h), tk=String(h.ticker||"").toUpperCase();
+    if(!(isFinite(v.vClp)&&v.vClp>0)) return;
+    if(hsBy[tk]){ hsBy[tk].v+=v.vClp; return; }
+    hsBy[tk]={tk:tk, name:(v.q&&v.q.name)?String(v.q.name):"", v:v.vClp};
+    hs.push(hsBy[tk]);
   });
   hs.sort(function(a,b){return b.v-a.v;});
 
@@ -1150,6 +1152,11 @@ function drawDetail(x){
 /* ───────── render: posiciones ───────── */
 function renderPositions(){
   var box=document.getElementById("positions"); clear(box);
+  var sa=document.getElementById("syncAsof");
+  if(sa){
+    sa.textContent = (S.sync && S.sync.at) ? "Racional "+ago(S.sync.at) : "";
+    sa.className = "asof"+((S.sync && S.sync.at && (Date.now()-new Date(S.sync.at).getTime())>3*864e5) ? " stale" : "");
+  }
   var det=document.getElementById("detail");
   if(!S.holdings.length){
     if(det) det.hidden=true;
@@ -1167,6 +1174,7 @@ function renderPositions(){
     var left=el("div",{},[ el("div",{class:"tk"},[ el("b",{text:tk}), el("em",{text:(v.q&&v.q.name)?String(v.q.name):""}) ]) ]);
     var meta = isFinite(v.qty) ? PCT.format(v.qty)+" × " + (isFinite(v.px)?usd(v.px):"?") : "";
     if(isFinite(num(h.avgCostUsd))) meta += "  ·  costo "+usd(num(h.avgCostUsd));
+    if(h.profile) meta += "  ·  perfil "+String(h.profile);
     left.appendChild(el("div",{class:"pmeta",text:meta}));
     if(!v.q) left.appendChild(el("div",{class:"noq",text:"sin precio — espera el próximo refresco"}));
     else if(v.q.asof) left.appendChild(el("div",{class:"asof",text:"precio "+ago(v.q.asof)+(v.q.source?" · "+v.q.source:"")}));
@@ -1317,8 +1325,10 @@ function renderRisk(){
   }
   row("Renta variable", pct(t.eq/t.all*100));
   row("Caja remunerada", pct(t.cash/t.all*100));
-  var biggest=null;
-  S.holdings.forEach(function(h){ var v=holdValue(h); if(isFinite(v.vClp)&&(!biggest||v.vClp>biggest.v)) biggest={tk:String(h.ticker||"").toUpperCase(),v:v.vClp}; });
+  var biggest=null, byTk={};
+  S.holdings.forEach(function(h){ var v=holdValue(h), tk=String(h.ticker||"").toUpperCase();
+    if(isFinite(v.vClp)) byTk[tk]=(byTk[tk]||0)+v.vClp; });
+  Object.keys(byTk).forEach(function(tk){ if(!biggest||byTk[tk]>biggest.v) biggest={tk:tk,v:byTk[tk]}; });
   if(biggest){
     var share=biggest.v/t.all*100;
     row("Mayor posición · "+biggest.tk, pct(share), share>35?"dn":"");
@@ -1499,7 +1509,7 @@ function renderLists(){
   S.holdings.forEach(function(h){
     var li=el("div",{class:"li"},[
       el("div",{},[ el("b",{text:String(h.ticker||"").toUpperCase()}),
-        el("span",{class:"m",text:"  "+PCT.format(num(h.qty))+(isFinite(num(h.avgCostUsd))?" @ "+usd(num(h.avgCostUsd)):"")}) ])
+        el("span",{class:"m",text:"  "+PCT.format(num(h.qty))+(isFinite(num(h.avgCostUsd))?" @ "+usd(num(h.avgCostUsd)):"")+(h.profile?"  ·  "+String(h.profile):"")}) ])
     ]);
     var b=el("button",{class:"del",type:"button",title:"Eliminar","aria-label":"Eliminar "+String(h.ticker||"")}); b.textContent="×";
     b.onclick=function(){ if(S.db) S.db.collection("holdings").doc(h.__id).delete(); };
@@ -1809,7 +1819,7 @@ document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeModal
 window.addEventListener("hashchange",function(){ show(location.hash.slice(1)); });
 
 /* ───────── pantalla de carga ───────── */
-var LOAD={done:0, total:11, ready:false, closed:false, seen:{}};
+var LOAD={done:0, total:12, ready:false, closed:false, seen:{}};
 function loadTick(path){
   if(LOAD.seen[path]) return;
   LOAD.seen[path]=true;
@@ -2023,6 +2033,7 @@ function docData(d){
   subDoc("market/uf", function(v){ S.uf = v; });
   subDoc("market/brief", function(v){ S.brief = v; });
   subDoc("meta/refresh", function(v){ S.meta = v; });
+  subDoc("meta/racional_sync", function(v){ S.sync = v; });
 })();
 
 })();

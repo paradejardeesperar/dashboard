@@ -193,6 +193,102 @@ function showSession(email){
   };
 }
 
+/* ---------- sincronizacion de Racional ----------
+   La usa la skill racional-posiciones desde Chrome, con la app abierta y la sesion iniciada:
+   le entrega lo que leyo de Racional y la app calcula y aplica la diferencia, escribiendo con
+   la sesion del usuario (RLS), sin llaves secretas en el computador.
+
+   mesaSync.sync({ asof, profiles: [{ name, main, totalUsd, positions: [
+       { ticker, name, qty, avgCostUsd, marketValueUsd } ] }] }, { dryRun, allowMassDelete })
+
+   Protecciones: solo toca documentos con account "Racional" y de los perfiles que vienen en
+   esta lectura; rechaza la lectura si la suma de valores no calza con totalUsd (falto una fila);
+   no borra mas de la mitad de un perfil sin allowMassDelete. */
+var SYNC_V = 1;
+function slug(x){ return String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 30); }
+function holdingId(profile, tk, name){
+  var base = tk ? String(tk).toUpperCase() : "SIN_TICKER_" + slug(name);
+  return profile.main ? base : slug(profile.name) + "_" + base;
+}
+function finiteOrNull(v){ var n = typeof v === "number" ? v : parseFloat(v); return isFinite(n) ? n : null; }
+function planSync(input, opt){
+  opt = opt || {};
+  if (!input || !Array.isArray(input.profiles) || !input.profiles.length) throw new Error("profiles vacio");
+  var asof = input.asof || new Date().toISOString();
+  var hold = C.holdings || {}, plan = { upserts: [], deletes: [], unchanged: 0, problems: [], profiles: [] };
+  input.profiles.forEach(function(pr){
+    var pname = String(pr.name || "").trim();
+    if (!pname) { plan.problems.push("un perfil viene sin nombre"); return; }
+    var pos = Array.isArray(pr.positions) ? pr.positions : [];
+    var sum = 0, bad = 0;
+    pos.forEach(function(x){ var mv = finiteOrNull(x.marketValueUsd); if (mv != null) sum += mv; else bad++; });
+    var tot = finiteOrNull(pr.totalUsd);
+    if (tot != null && pos.length && Math.abs(sum - tot) > Math.max(1, tot * 0.02)) {
+      plan.problems.push(pname + ": las filas suman USD " + sum.toFixed(2) + " y Racional dice USD " + tot.toFixed(2) + ". Falta alguna fila: no toco este perfil.");
+      return;
+    }
+    plan.profiles.push(pname);
+    var seen = {};
+    pos.forEach(function(x){
+      var tk = x.ticker ? String(x.ticker).toUpperCase().trim() : null;
+      if (tk && !/^[A-Z0-9.\-]{1,12}$/.test(tk)) { plan.problems.push(pname + ": ticker raro '" + tk + "', lo dejo fuera"); return; }
+      var qty = finiteOrNull(x.qty);
+      if (qty == null || qty <= 0) { plan.problems.push(pname + ": " + (tk || x.name) + " sin cantidad valida, lo dejo fuera"); return; }
+      var id = holdingId({ name: pname, main: !!pr.main }, tk, x.name);
+      seen[id] = 1;
+      var old = hold[id] || null;
+      var data = {
+        kind: "us_equity", ticker: tk, name: String(x.name || tk || ""), qty: qty,
+        avgCostUsd: finiteOrNull(x.avgCostUsd), currency: "USD", account: "Racional",
+        profile: pr.main ? null : pname, asof: asof, source: "Racional (lectura web)",
+        addedAt: (old && old.addedAt) || asof
+      };
+      var mv = finiteOrNull(x.marketValueUsd); if (mv != null) data.marketValueUsd = mv;
+      var same = old && Math.abs((finiteOrNull(old.qty) || 0) - qty) < 1e-9 &&
+        (finiteOrNull(old.avgCostUsd) === data.avgCostUsd || (old.avgCostUsd == null && data.avgCostUsd == null)) &&
+        (old.ticker || null) === tk;
+      if (same) { plan.unchanged++; return; }
+      plan.upserts.push({ id: id, data: data, change: old ? "editada" : "nueva",
+        before: old ? { qty: old.qty, avgCostUsd: old.avgCostUsd } : null });
+    });
+    var mine = Object.keys(hold).filter(function(id){
+      var d = hold[id] || {};
+      return d.account === "Racional" && ((d.profile || null) === (pr.main ? null : pname));
+    });
+    var gone = mine.filter(function(id){ return !seen[id]; });
+    if (gone.length && mine.length && gone.length > mine.length / 2 && !opt.allowMassDelete) {
+      plan.problems.push(pname + ": se borrarian " + gone.length + " de " + mine.length + " posiciones. No borro sin confirmacion (allowMassDelete).");
+    } else {
+      gone.forEach(function(id){ plan.deletes.push({ id: id, ticker: hold[id].ticker, profile: pname }); });
+    }
+  });
+  return plan;
+}
+async function runSync(input, opt){
+  opt = opt || {};
+  await start();
+  var plan = planSync(input, opt);
+  if (opt.dryRun) return { dryRun: true, plan: plan };
+  for (var i = 0; i < plan.upserts.length; i++) await write("holdings", plan.upserts[i].id, plan.upserts[i].data);
+  for (var j = 0; j < plan.deletes.length; j++) await remove("holdings", plan.deletes[j].id);
+  var log = { at: new Date().toISOString(), asof: input.asof || null, profiles: plan.profiles,
+    added: plan.upserts.filter(function(u){ return u.change === "nueva"; }).map(function(u){ return u.id; }),
+    updated: plan.upserts.filter(function(u){ return u.change === "editada"; }).map(function(u){ return u.id; }),
+    removed: plan.deletes.map(function(d){ return d.id; }), unchanged: plan.unchanged, problems: plan.problems };
+  await write("meta", "racional_sync", log);
+  return { dryRun: false, plan: plan, log: log };
+}
+window.mesaSync = {
+  version: SYNC_V,
+  status: async function(){
+    if (!sb) return { ready: false, reason: "sin config" };
+    var s = (await sb.auth.getSession()).data.session;
+    return { ready: !!s, email: s ? s.user.email : null, login: !s };
+  },
+  holdings: async function(){ await start(); return rows("holdings"); },
+  sync: runSync
+};
+
 window.claude = window.claude || {};
 window.claude.use = function(what){
   if (what === "db") return start();

@@ -32,3 +32,10 @@ tarea programada que refresca precios, guardada como secreto de su entorno.
 ## Instalar en el iPhone
 
 Abre la URL de GitHub Pages en Safari → Compartir → Agregar a pantalla de inicio.
+
+## Ticker destacado del día
+
+- `pick/score.py` (solo biblioteca estándar de Python) escanea ~1.000 acciones de EE.UU. (S&P 500, Nasdaq 100 y mid caps) con datos de stockanalysis.com y entrega los mejores candidatos por **precio** (fuerza relativa, tendencia, acumulación, sin estar estiradas), **empresa** (crecimiento, calidad, valoración, riesgo) y **encaje** (correlación con la cartera). No usa precios objetivo ni consenso de analistas.
+- La tarea programada de la mañana (días hábiles) lo corre, revisa noticias de los mejores, elige uno y lo escribe en la colección `picks` con id = fecha (`AAAA-MM-DD`).
+- La app lo muestra arriba en Mercado y compara cada pick anterior contra VOO desde el día en que se eligió. Para eso la tarea cotiza también los tickers de los picks de los últimos 120 días.
+- Probar a mano: `python3 pick/score.py --holdings holdings.json --out candidatos.json` (holdings.json = la respuesta de Supabase para `col=holdings`).

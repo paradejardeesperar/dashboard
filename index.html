@@ -485,6 +485,11 @@
     .pk-alt span{font-size:12.5px;padding:5px 10px;border-radius:999px;background:var(--panel2);color:var(--dim);line-height:1.35}
     .pk-alt b{color:var(--tx);margin-right:4px}
     .pk-hist .trow b.up{color:var(--up)} .pk-hist .trow b.dn{color:var(--dn)}
+    .pk-so{padding:11px 13px;border-radius:11px;background:color-mix(in srgb,var(--accent3) 11%,var(--panel2))}
+    .pk-so-t{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+    .pk-so-t b{font-family:var(--money);font-size:24px;letter-spacing:.02em;color:var(--accent3);font-weight:400}
+    .pk-so-t span{font-size:12.5px;color:var(--dim)}
+    .pk-so-r{font-size:14px;line-height:1.5;margin-top:5px}
     .pk-note{font-size:12px;color:var(--faint);line-height:1.6;margin-top:13px}
     .pk-note a{color:var(--dim);text-decoration:underline;text-underline-offset:2px}
   </style>
@@ -1543,6 +1548,20 @@ function renderPick(){
   if(isFinite(num(p.invalidation))) box.appendChild(el("div",{class:"pk-inv",
     text:"Horizonte "+(p.horizon||"2 a 3 trimestres")+". La idea se invalida si cierra bajo "+usd(num(p.invalidation))+
       (isFinite(num(p.entry))?" ("+signed(num(p.invalidation)/num(p.entry)-1)+" desde la entrada)":"")+"."}));
+  // segunda opcion: un destacado anterior que sigue igual de fuerte (los tickers no se repiten como principal)
+  var so=p.secondOption;
+  if(so && so.ticker){
+    var orig=all.filter(function(x){ return String(x.ticker).toUpperCase()===String(so.ticker).toUpperCase() && x!==p; }).pop();
+    var r2=orig?pickRet(orig):{r:NaN};
+    box.appendChild(el("div",{class:"pk-h",text:"Segunda opción · sigue fuerte"}));
+    var sb=el("div",{class:"pk-so"});
+    sb.appendChild(el("div",{class:"pk-so-t"},[
+      el("b",{text:String(so.ticker).toUpperCase()}),
+      el("span",{text:(orig?"destacado el "+dstr(orig.date)+(isFinite(r2.r)?" · "+signed(r2.r)+" desde entonces":""):"destacado antes")})
+    ]));
+    if(so.reason) sb.appendChild(el("div",{class:"pk-so-r",text:String(so.reason)}));
+    box.appendChild(sb);
+  }
   var ru=Array.isArray(p.runnersUp)?p.runnersUp:[];
   if(ru.length){
     box.appendChild(el("div",{class:"pk-h",text:"También en el radar"}));

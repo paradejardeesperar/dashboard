@@ -12,7 +12,9 @@ recomendaciones de terceros. Sí usa datos (precios, estados financieros y las
 proyecciones de crecimiento, que son estimaciones y se marcan como tales).
 
 Solo biblioteca estándar. Uso:
-  python3 score.py --holdings holdings.json [--exclude VOO,NVDA] [--top 6] --out candidatos.json
+  python3 score.py --holdings holdings.json [--previous KNSA,HAS] [--exclude X] [--top 6] --out candidatos.json
+--previous: tickers ya destacados. Nunca vuelven a candidates (no se repiten), pero se puntúan igual:
+los que siguen a la altura de los candidatos nuevos salen en stillStrong, para mostrarlos como segunda opción.
 holdings.json: lo que devuelve Supabase (lista de {id, data:{ticker, qty}}) o una lista de {ticker, qty}.
 """
 import argparse, concurrent.futures as cf, datetime as dt, json, math, re, sys, time, urllib.request
@@ -20,7 +22,7 @@ import argparse, concurrent.futures as cf, datetime as dt, json, math, re, sys, 
 BASE = "https://stockanalysis.com"
 UA = {"User-Agent": "curl/8.5.0", "Accept": "*/*"}
 LISTS = ["list/sp-500-stocks", "list/nasdaq-100-stocks", "list/mid-cap-stocks"]
-VERSION = 1
+VERSION = 2
 
 # ───────────────────────── red ─────────────────────────
 def get(path, tries=3, timeout=25):
@@ -257,7 +259,7 @@ def signals(m, f, fit_corr, earn):
 # ───────────────────────── principal ─────────────────────────
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--holdings"); ap.add_argument("--exclude", default="")
+    ap.add_argument("--holdings"); ap.add_argument("--exclude", default=""); ap.add_argument("--previous", default="")
     ap.add_argument("--top", type=int, default=6); ap.add_argument("--stage2", type=int, default=40)
     ap.add_argument("--out", default="candidatos.json"); ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args()
@@ -266,9 +268,10 @@ def main():
     holdings = json.load(open(a.holdings)) if a.holdings else []
     held, port, weights = portfolio(holdings)
     excl = held | {x.strip().upper() for x in a.exclude.split(",") if x.strip()}
+    prev = {x.strip().upper() for x in a.previous.split(",") if x.strip()} - excl
 
     uni = universe()
-    tks = [t for t in uni if t not in excl]
+    tks = [t for t in uni if t not in excl] + sorted(t for t in prev if t not in uni)
     if a.limit: tks = tks[:a.limit]
     spy_rows = history("SPY", etf=True)
     if not spy_rows: sys.exit("sin historial de SPY")
@@ -312,13 +315,12 @@ def main():
         m["techPct"], m["fundPct"] = tr[i], fr[i]
     short.sort(key=lambda m: m["total"], reverse=True)
 
-    out = []
-    for m in short[:a.top]:
+    def card(m):
         f = m["f"]; earn = next_earnings(f.get("earningsDate") or "", today)
         sg, rk = signals(m, f, m["corr"], earn)
         ov = overview(m["ticker"])
         inval = max(m["sma50"] * 0.97, m["price"] * 0.85)
-        out.append(dict(
+        return dict(
             ticker=m["ticker"], name=uni.get(m["ticker"]), sector=ov.get("sector"), industry=ov.get("industry"),
             price=round(m["price"], 2), lastDate=hist[m["ticker"]][-1]["t"],
             score=dict(total=round(m["total"], 3), tech=round(m["techPct"], 3), fund=round(m["fundPct"], 3), fit=round(m["fit"], 3)),
@@ -327,16 +329,22 @@ def main():
             corrPortfolio=None if m["corr"] is None or math.isnan(m["corr"]) else round(m["corr"], 3),
             nextEarnings=earn[0], daysToEarnings=earn[1],
             invalidation=round(inval, 2), signals=sg, risks=rk,
-            closes=[round(r["c"], 2) for r in hist[m["ticker"]][-126:]]))
+            closes=[round(r["c"], 2) for r in hist[m["ticker"]][-126:]])
+    fresh = [m for m in short if m["ticker"] not in prev][:a.top]
+    out = [card(m) for m in fresh]
+    bar = fresh[min(2, len(fresh) - 1)]["total"] if fresh else 1.0  # "muy buena": a la altura del 3.er candidato nuevo
+    still = [card(m) for m in short if m["ticker"] in prev and m["total"] >= bar][:3]
     res = dict(version=VERSION, generatedAt=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                dataAsof=spy["last"], universe=len(uni), scanned=len(tks), passedLiquidity=len(ms), stage2=len(short),
                spy=dict(r63=round(spy["r63"], 4), r126=round(spy["r126"], 4)),
                bench=dict(ticker="VOO", close=voo[-1]["c"], date=voo[-1]["t"]) if voo else None,
-               excluded=sorted(excl), portfolioWeights={k: round(v, 4) for k, v in weights.items()},
-               seconds=round(time.time() - t0, 1), candidates=out)
+               excluded=sorted(excl), previous=sorted(prev), portfolioWeights={k: round(v, 4) for k, v in weights.items()},
+               seconds=round(time.time() - t0, 1), candidates=out, stillStrong=still)
     json.dump(res, open(a.out, "w"), ensure_ascii=False, indent=1)
     for c in out:
         print(f"{c['ticker']:6} {c['score']['total']:.3f}  tec {c['score']['tech']:.2f} emp {c['score']['fund']:.2f} enc {c['score']['fit']:.2f}  {c['name']}")
+    for c in still:
+        print(f"  (ya destacado, sigue fuerte) {c['ticker']} {c['score']['total']:.3f}")
     print(f"{len(uni)} en el universo, {len(ms)} líquidos, {round(time.time() - t0)} s", file=sys.stderr)
 
 if __name__ == "__main__":

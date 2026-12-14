@@ -289,6 +289,17 @@ window.mesaSync = {
   sync: runSync
 };
 
+/* Para el chat: la app le pasa a la funcion mesa-chat el token de la sesion, nada mas. */
+window.mesaAuth = {
+  fnUrl: CFG.url ? CFG.url.replace(/\/$/, "") + "/functions/v1/" : null,
+  anonKey: CFG.anonKey || null,
+  token: async function(){
+    if (!sb) return null;
+    var s = (await sb.auth.getSession()).data.session;
+    return s ? s.access_token : null;
+  }
+};
+
 window.claude = window.claude || {};
 window.claude.use = function(what){
   if (what === "db") return start();

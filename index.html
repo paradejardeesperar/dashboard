@@ -194,7 +194,86 @@
   <button data-go="mercado" aria-label="Reporte y mercado" title="Reporte y mercado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20h17"/><path d="M4.5 15.5l4.5-4.5 3.2 3.2L20 7"/><path d="M20 7h-4.6M20 7v4.6"/></svg></button>
   <button data-go="dinero" aria-current="true" aria-label="Mi cartera" title="Mi cartera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2.5 2.5 0 0 1 2.5-2.5H17A2 2 0 0 1 19 7.5V9"/><path d="M3 8v9a2.5 2.5 0 0 0 2.5 2.5H19A2 2 0 0 0 21 17.5V15"/><path d="M21.5 9.5H17a2.5 2.5 0 0 0 0 5h4.5z"/></svg></button>
   <button data-go="ajustes" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.6l1.5 2.3 2.7-.5.4 2.7 2.5 1.1-1.3 2.4 1.3 2.4-2.5 1.1-.4 2.7-2.7-.5L12 21.4l-1.5-2.3-2.7.5-.4-2.7-2.5-1.1L6.2 13 4.9 10.6l2.5-1.1.4-2.7 2.7.5z"/></svg></button>
+  <button class="chatfab" id="chatFab" type="button" aria-label="Abrir el analista" title="Preguntarle al analista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8 8 0 0 1-11.7 7.1L3.5 20.5l1.4-5A8 8 0 1 1 20.5 12z"/><path d="M8.5 11h7M8.5 14.2h4.5"/></svg></button>
 </nav>
+
+<style>
+  nav .chatfab{position:absolute;right:max(10px,calc(var(--sar) + 8px));top:18px;width:46px;height:46px;border-radius:50%;
+    border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));background:var(--panel2);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;padding:0;transform:none;box-shadow:none}
+  nav .chatfab:hover{border-color:var(--accent);color:var(--accent)}
+  nav .chatfab svg{width:23px;height:23px}
+  @media(max-width:389px){ nav{gap:8px} nav button[data-go]:not(:nth-child(2)){width:68px} nav .chatfab{width:42px;height:42px;top:20px;right:max(7px,var(--sar))} }
+  @media(max-width:359px){ nav{gap:6px} nav button[data-go]:not(:nth-child(2)){width:58px} nav button[data-go]:nth-child(2){width:84px} }
+  @media(max-height:500px) and (orientation:landscape){ nav .chatfab{top:10px;width:42px;height:42px} }
+  .chat{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:var(--bg);
+    padding:var(--sat) var(--sar) 0 var(--sal)}
+  @media(min-width:900px){
+    .chat{inset:auto 22px 22px auto;width:440px;height:min(720px,calc(100dvh - 44px));border:1px solid var(--line);
+      border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.45);overflow:hidden;padding:0}
+  }
+  .chathd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .chathd b{flex:1;font-size:16px}
+  .chathd b small{display:block;font-weight:400;font-size:12px;color:var(--faint)}
+  .chatx{background:none;border:0;color:var(--dim);font-size:26px;line-height:1;width:40px;height:40px;padding:0}
+  .chatlog{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:12px;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .cm{max-width:92%;font-size:15.5px;line-height:1.55;overflow-wrap:anywhere}
+  .cm.u{align-self:flex-end;background:var(--accent);color:#04121d;padding:9px 13px;border-radius:16px 16px 4px 16px;white-space:pre-wrap}
+  @media(prefers-color-scheme:light){ .cm.u{color:#fff} }
+  .cm.a{align-self:flex-start;background:var(--panel);border:1px solid var(--line);padding:10px 14px;border-radius:16px 16px 16px 4px}
+  .cm.a p{margin:0 0 .6em}.cm.a p:last-child{margin-bottom:0}
+  .cm.a ul,.cm.a ol{margin:.2em 0 .6em;padding-left:1.3em}
+  .cm.a li{margin:.15em 0}
+  .cm.a h4{font-size:15.5px;margin:.7em 0 .3em}
+  .cm.a code{font-size:.9em;background:var(--panel2);padding:1px 5px;border-radius:5px}
+  .cm.a a{color:var(--accent)}
+  .cm.a table{border-collapse:collapse;font-size:13.5px;margin:.4em 0 .7em;display:block;overflow-x:auto;max-width:100%}
+  .cm.a th,.cm.a td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .cm.a th{color:var(--dim);font-weight:600}
+  .cm.err{align-self:center;color:var(--dn);font-size:14px;text-align:center}
+  .cst{font-size:13px;color:var(--faint);font-style:italic;align-self:flex-start;padding-left:4px}
+  .cst::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);
+    margin-right:8px;vertical-align:middle;animation:cpulse 1s ease-in-out infinite alternate}
+  @keyframes cpulse{from{opacity:.25}to{opacity:1}}
+  .csrc{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .csrc a{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px;
+    text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .csrc a:hover{border-color:var(--accent);color:var(--accent)}
+  .chatempty{margin:auto 0;text-align:center;color:var(--dim);font-size:15px;line-height:1.6;padding:10px 6px}
+  .chatempty b{display:block;color:var(--tx);font-size:18px;margin-bottom:4px}
+  .csug{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+  .csug button{background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--tx);
+    padding:10px 13px;font-size:14.5px;text-align:left}
+  .csug button:hover{border-color:var(--accent)}
+  .chatin{display:flex;gap:8px;align-items:flex-end;padding:10px 12px calc(10px + var(--sab));border-top:1px solid var(--line);background:var(--panel)}
+  @media(min-width:900px){ .chatin{padding-bottom:12px} }
+  .chatin textarea{flex:1;resize:none;background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:14px;
+    padding:10px 12px;font-family:inherit;font-size:16px;line-height:1.4;max-height:140px;min-height:44px}
+  .chatin textarea:focus{outline:none;border-color:var(--accent)}
+  .chatsend{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#04121d;padding:0;
+    display:flex;align-items:center;justify-content:center;flex:none}
+  @media(prefers-color-scheme:light){ .chatsend{color:#fff} }
+  .chatsend:disabled{opacity:.4}
+  .chatsend svg{width:20px;height:20px}
+  .chatfoot{font-size:11.5px;color:var(--faint);text-align:center;padding:0 12px 6px;background:var(--panel)}
+  .pk-ask{margin-top:12px}
+  body.chatopen{overflow:hidden}
+</style>
+
+<div class="chat" id="chat" role="dialog" aria-modal="true" aria-labelledby="chatTitle" hidden>
+  <div class="chathd">
+    <b id="chatTitle">Analista<small>Claude con tu cartera, datos de mercado y la web</small></b>
+    <button class="mini" id="chatNew" type="button">Nueva</button>
+    <button class="chatx" id="chatClose" type="button" aria-label="Cerrar">×</button>
+  </div>
+  <div class="chatlog" id="chatLog" aria-live="polite"></div>
+  <form class="chatin" id="chatForm">
+    <textarea id="chatIn" rows="1" placeholder="Pregunta por un ticker o tu cartera" aria-label="Tu pregunta" enterkeyhint="send"></textarea>
+    <button class="chatsend" id="chatSend" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
+  </form>
+  <div class="chatfoot">Análisis, no órdenes: la app no compra ni vende.</div>
+</div>
 
 <div class="loadwrap" id="loader">
   <div class="loadcard">
@@ -1584,6 +1663,9 @@ function renderPick(){
     });
     box.appendChild(hw);
   }
+  var ask=el("button",{class:"mini pk-ask",type:"button",text:"Preguntarle al analista"});
+  ask.onclick=function(){ chatOpen("¿Qué opinas del destacado de hoy, "+String(p.ticker).toUpperCase()+"? ¿Encaja con mi cartera?"); };
+  box.appendChild(ask);
   var src=Array.isArray(p.sources)?p.sources:[];
   var note=el("div",{class:"pk-note"});
   note.appendChild(document.createTextNode("Elegido entre "+(p.universe||"~1.000")+" acciones por precio, empresa y encaje con tu cartera; "+
@@ -1773,6 +1855,245 @@ function renderWatch(){
 var RAF=0;
 function scheduleRender(){ if(RAF) return; RAF=requestAnimationFrame(function(){ RAF=0; renderAll(); }); }
 function renderAll(){ if(RAF){ cancelAnimationFrame(RAF); RAF=0; } renderHead(); renderDistro(); renderPositions(); renderAccounts(); renderWatch(); renderRisk(); renderPick(); renderBrief(); renderCongress(); renderLists(); }
+
+/* ───────── analista (chat con Claude) ─────────
+   La conversacion vive en este telefono (localStorage) en el formato de la API, tal cual vuelve:
+   solo se agrega al final, nunca se edita, porque el modelo exige que el historial no cambie.
+   La llave de Anthropic vive en Supabase; la app solo manda el token de la sesion. */
+var CHAT={msgs:[], busy:false, ctrl:null, KEY:"mesa_chat_v1"};
+try{ var _c=JSON.parse(localStorage.getItem(CHAT.KEY)||"null"); if(_c&&Array.isArray(_c.msgs)) CHAT.msgs=_c.msgs; }catch(e){}
+function chatSave(){
+  try{
+    var j=JSON.stringify({msgs:CHAT.msgs, at:new Date().toISOString()});
+    if(j.length<3e6) localStorage.setItem(CHAT.KEY,j); else localStorage.removeItem(CHAT.KEY);
+  }catch(e){}
+}
+function r2(n){ return isFinite(n)?Math.round(n*100)/100:null; }
+function chatContext(){
+  var fx=fxRate(), rows={}, totUsd=0;
+  S.holdings.forEach(function(h){
+    var k=String(h.ticker||h.name||"").toUpperCase(); if(!k) return;
+    var v=holdValue(h), o=rows[k]||(rows[k]={ticker:k,nombre:h.name||null,cantidad:0,costo_usd:0,valor_usd:0,cuentas:[]});
+    if(isFinite(v.qty)) o.cantidad+=v.qty;
+    if(isFinite(v.cost)) o.costo_usd+=v.cost;
+    if(isFinite(v.vUsd)){ o.valor_usd+=v.vUsd; totUsd+=v.vUsd; }
+    var who=[h.account,h.profile].filter(Boolean).join(" · "); if(who&&o.cuentas.indexOf(who)<0) o.cuentas.push(who);
+    if(v.q){ o.precio=num(v.q.price); o.var_dia_pct=r2(num(v.q.changePct)); o.precio_fecha=v.q.asof||null; }
+  });
+  var pos=Object.keys(rows).map(function(k){
+    var o=rows[k];
+    o.costo_prom_usd=o.cantidad?r2(o.costo_usd/o.cantidad):null;
+    o.ganancia_pct=o.costo_usd>0?r2((o.valor_usd/o.costo_usd-1)*100):null;
+    o.peso_pct=totUsd?r2(o.valor_usd/totUsd*100):null;
+    o.valor_usd=r2(o.valor_usd); o.costo_usd=r2(o.costo_usd); o.cantidad=+o.cantidad.toFixed(6);
+    return o;
+  }).sort(function(a,b){ return (b.valor_usd||0)-(a.valor_usd||0); });
+  var cuentas=S.accounts.map(function(a){ var b=acctClp(a); return {nombre:a.name||"Cuenta", saldo_clp:isFinite(b)?Math.round(b):null}; });
+  var watch=S.watch.map(function(w){ var k=String(w.ticker||"").toUpperCase(), q=S.quotes[k];
+    return {ticker:k, nombre:w.name||null, precio:q?num(q.price):null, var_dia_pct:q?r2(num(q.changePct)):null}; });
+  var picks=S.picks.filter(function(p){ return p&&p.ticker&&p.date; })
+    .sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); }).slice(0,5)
+    .map(function(p,i){ var r=pickRet(p); var o={fecha:p.date, ticker:p.ticker, nombre:p.name||null, entrada:num(p.entry)||null,
+      invalidacion:num(p.invalidation)||null, desde_entonces_pct:r&&isFinite(r.a)?r2(r.a):null, vs_voo_pct:r&&isFinite(r.b)?r2(r.b):null};
+      if(i===0){ o.titular=p.headline||null; o.tesis=p.thesis||null; o.riesgos=p.risks||null; o.segunda_opcion=p.secondOption||null; }
+      return o; });
+  var ctx={
+    hoy:new Date().toISOString(),
+    dolar_clp:isFinite(fx)?fx:null,
+    cartera_total_usd:r2(totUsd),
+    posiciones:pos, cuentas_pesos:cuentas, seguimiento:watch, ticker_destacado:picks,
+    reporte_del_dia:S.brief?{fecha:S.brief.asof||null,titular:S.brief.headline||null,puntos:S.brief.bullets||null,agenda:S.brief.calendar||null}:null,
+    noticias:S.news.slice(0,10).map(function(n){ return {titulo:n.title, fuente:n.source||null, fecha:n.publishedAt||null}; })
+  };
+  var j=JSON.stringify(ctx);
+  if(j.length>60000) j=j.slice(0,60000);
+  return "<contexto_mesa>\n"+j+"\n</contexto_mesa>";
+}
+
+/* markdown minimo a DOM, sin innerHTML */
+function mdInline(parent, s){
+  var rx=/(\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|`([^`]+)`|\[([^\]]+)\]\((https:\/\/[^)\s]+)\))/g, last=0, m;
+  while((m=rx.exec(s))){
+    if(m.index>last) parent.appendChild(document.createTextNode(s.slice(last,m.index)));
+    if(m[2]!=null) parent.appendChild(el("b",{text:m[2]}));
+    else if(m[3]!=null) parent.appendChild(el("i",{text:m[3]}));
+    else if(m[4]!=null) parent.appendChild(el("code",{text:m[4]}));
+    else { var u=safeHttps(m[6]); parent.appendChild(u?el("a",{href:u,target:"_blank",rel:"noopener noreferrer",text:m[5]}):document.createTextNode(m[5])); }
+    last=rx.lastIndex;
+  }
+  if(last<s.length) parent.appendChild(document.createTextNode(s.slice(last)));
+  return parent;
+}
+function mdRender(box, text){
+  clear(box);
+  var lines=String(text||"").replace(/\r/g,"").split("\n"), i=0, para=[];
+  function flush(){ if(para.length){ box.appendChild(mdInline(el("p"),para.join(" "))); para=[]; } }
+  function cells(l){ return l.replace(/^\s*\|/,"").replace(/\|\s*$/,"").split("|").map(function(c){ return c.trim(); }); }
+  while(i<lines.length){
+    var l=lines[i], m;
+    if(!l.trim()){ flush(); i++; continue; }
+    if((m=/^\s{0,3}#{1,6}\s+(.*)$/.exec(l))){ flush(); box.appendChild(mdInline(el("h4"),m[1])); i++; continue; }
+    if(/^\s*\|.*\|\s*$/.test(l) && i+1<lines.length && /^\s*\|?[\s:\-|]+\|?\s*$/.test(lines[i+1]) && lines[i+1].indexOf("-")>=0){
+      flush(); var t=el("table"), hr=el("tr"); cells(l).forEach(function(c){ hr.appendChild(mdInline(el("th"),c)); });
+      t.appendChild(el("thead",{},[hr])); var tb=el("tbody"); i+=2;
+      while(i<lines.length && /^\s*\|.*\|\s*$/.test(lines[i])){ var tr=el("tr"); cells(lines[i]).forEach(function(c){ tr.appendChild(mdInline(el("td"),c)); }); tb.appendChild(tr); i++; }
+      t.appendChild(tb); box.appendChild(t); continue;
+    }
+    if(/^\s*([-*•]|\d+[.)])\s+/.test(l)){
+      flush(); var ord=/^\s*\d/.test(l), list=el(ord?"ol":"ul");
+      while(i<lines.length && /^\s*([-*•]|\d+[.)])\s+/.test(lines[i])){
+        list.appendChild(mdInline(el("li"),lines[i].replace(/^\s*([-*•]|\d+[.)])\s+/,""))); i++;
+      }
+      box.appendChild(list); continue;
+    }
+    para.push(l.trim()); i++;
+  }
+  flush();
+}
+function chatText(content){
+  if(typeof content==="string") return content;
+  return (content||[]).filter(function(b){ return b&&b.type==="text"; }).map(function(b){ return b.text; }).join("");
+}
+function chatSources(contents){
+  var seen={}, out=[];
+  contents.forEach(function(c){ (Array.isArray(c)?c:[]).forEach(function(b){
+    (b&&b.type==="text"&&Array.isArray(b.citations)?b.citations:[]).forEach(function(ci){
+      var u=safeHttps(ci&&ci.url); if(u&&!seen[u]){ seen[u]=1; out.push({url:u,title:ci.title||u.replace(/^https:\/\/(www\.)?/,"").split("/")[0]}); }
+    });
+  }); });
+  return out;
+}
+function chatUserText(m){
+  if(typeof m.content==="string") return m.content;
+  var t=(m.content||[]).filter(function(b){ return b&&b.type==="text"&&b.text.indexOf("<contexto_mesa>")!==0; });
+  return t.length ? t.map(function(b){ return b.text; }).join("\n") : null;
+}
+function chatScroll(){ var lg=document.getElementById("chatLog"); lg.scrollTop=lg.scrollHeight; }
+function chatBubble(kind){ var b=el("div",{class:"cm "+kind}); document.getElementById("chatLog").appendChild(b); return b; }
+function chatAddSources(b, src){
+  if(!src.length) return;
+  var w=el("div",{class:"csrc"});
+  src.slice(0,8).forEach(function(s){ w.appendChild(el("a",{href:s.url,target:"_blank",rel:"noopener noreferrer",text:s.title})); });
+  b.appendChild(w);
+}
+function chatSuggestions(){
+  var out=["¿Cómo está mi cartera hoy y qué me debería preocupar?"];
+  var p=S.picks.filter(function(p){ return p&&p.ticker&&p.date; }).sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); })[0];
+  if(p) out.push("¿Qué opinas del destacado de hoy, "+String(p.ticker).toUpperCase()+"? ¿Encaja con lo que tengo?");
+  var big=S.holdings.map(function(h){ return {t:String(h.ticker||"").toUpperCase(), v:holdValue(h).vUsd}; })
+    .filter(function(x){ return x.t&&isFinite(x.v); }).sort(function(a,b){ return b.v-a.v; });
+  if(big.length) out.push("Analiza "+big[0].t+": cómo viene, qué tan cara está y qué riesgos tiene.");
+  out.push("¿Qué pasó hoy en el mercado que afecte a mis posiciones?");
+  return out.slice(0,4);
+}
+function chatRenderAll(){
+  var lg=document.getElementById("chatLog"); clear(lg);
+  if(!CHAT.msgs.length){
+    var e=el("div",{class:"chatempty"},[el("b",{text:"Pregúntale al analista"}),
+      document.createTextNode("Conoce tu cartera, puede leer los números de cualquier ticker de EE.UU. y buscar noticias. Opina con datos, sin copiar recomendaciones de terceros.")]);
+    var sg=el("div",{class:"csug"});
+    chatSuggestions().forEach(function(q){ var b=el("button",{type:"button",text:q}); b.onclick=function(){ chatSend(q); }; sg.appendChild(b); });
+    e.appendChild(sg); lg.appendChild(e); return;
+  }
+  // agrupa: cada pregunta del usuario y todas las vueltas del asistente que la responden
+  var group=null;
+  function close(){ if(!group) return; var b=chatBubble("a"); var txt=group.map(chatText).join("\n\n").trim();
+    mdRender(b, txt||"(sin texto)"); chatAddSources(b, chatSources(group)); group=null; }
+  CHAT.msgs.forEach(function(m){
+    if(m.role==="user"){
+      var t=chatUserText(m);
+      if(t!=null){ close(); chatBubble("u").textContent=t; }
+    } else { (group=group||[]).push(m.content); }
+  });
+  close();
+  chatScroll();
+}
+function chatOpen(prefill){
+  var c=document.getElementById("chat"); c.hidden=false; document.body.classList.add("chatopen");
+  chatRenderAll();
+  var ta=document.getElementById("chatIn");
+  if(prefill){ ta.value=prefill; }
+  if(!("ontouchstart" in window) || prefill) setTimeout(function(){ ta.focus(); },50);
+  try{ sfxOpen(); }catch(e){}
+}
+function chatClose(){
+  document.getElementById("chat").hidden=true; document.body.classList.remove("chatopen");
+}
+function chatBusy(on){
+  CHAT.busy=on; document.getElementById("chatSend").disabled=on; document.getElementById("chatNew").disabled=on;
+}
+async function chatSend(q){
+  q=String(q||"").trim(); if(!q||CHAT.busy) return;
+  var A=window.mesaAuth;
+  var lg=document.getElementById("chatLog");
+  if(!CHAT.msgs.length) clear(lg);
+  var userMsg={role:"user", content: CHAT.msgs.length ? [{type:"text",text:q}] : [{type:"text",text:chatContext()},{type:"text",text:q}]};
+  chatBubble("u").textContent=q;
+  var st=el("div",{class:"cst",text:"Pensando…"}); lg.appendChild(st);
+  var bub=null, txt="", pend=0;
+  chatScroll(); chatBusy(true);
+  function paint(){ pend=0; if(!bub){ bub=chatBubble("a"); lg.insertBefore(bub, st); } mdRender(bub, txt); chatScroll(); }
+  function fail(msg){
+    if(st.parentNode) st.parentNode.removeChild(st);
+    lg.appendChild(el("div",{class:"cm err",text:msg})); chatScroll();
+  }
+  try{
+    if(!A||!A.fnUrl) throw new Error("El analista funciona solo con la app conectada a Supabase.");
+    var tok=await A.token(); if(!tok) throw new Error("Inicia sesión para usar el analista.");
+    CHAT.ctrl=("AbortController" in window)?new AbortController():null;
+    var res=await fetch(A.fnUrl+"mesa-chat",{method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok,"apikey":A.anonKey||""},
+      body:JSON.stringify({messages:CHAT.msgs.concat([userMsg])}), signal:CHAT.ctrl?CHAT.ctrl.signal:undefined});
+    if(!res.ok){
+      var em="El analista respondió "+res.status+".";
+      try{ var ej=await res.json(); if(ej&&ej.error) em=ej.error; else if(ej&&ej.message) em=ej.message; }catch(e){}
+      if(res.status===404) em="Falta instalar la función mesa-chat en Supabase.";
+      throw new Error(em);
+    }
+    var rd=res.body.getReader(), dec=new TextDecoder(), buf="", done=null, err=null;
+    for(;;){
+      var r=await rd.read(); if(r.done) break;
+      buf+=dec.decode(r.value,{stream:true});
+      var nl;
+      while((nl=buf.indexOf("\n"))>=0){
+        var line=buf.slice(0,nl); buf=buf.slice(nl+1); if(!line.trim()) continue;
+        var ev; try{ ev=JSON.parse(line); }catch(e){ continue; }
+        if(ev.t==="text"){ txt+=ev.d; if(!pend) pend=requestAnimationFrame(paint); st.textContent="Escribiendo…"; }
+        else if(ev.t==="status"){ st.textContent=ev.d; lg.appendChild(st); chatScroll(); }
+        else if(ev.t==="done"){ done=ev; }
+        else if(ev.t==="error"){ err=ev.d; }
+      }
+    }
+    if(err) throw new Error(err);
+    if(!done||!Array.isArray(done.add)||!done.add.length) throw new Error("La respuesta llegó incompleta. Intenta de nuevo.");
+    CHAT.msgs.push(userMsg); done.add.forEach(function(m){ CHAT.msgs.push(m); }); chatSave();
+    if(pend) cancelAnimationFrame(pend);
+    if(st.parentNode) st.parentNode.removeChild(st);
+    chatRenderAll();
+    try{ sfxTick(); }catch(e){}
+  }catch(e){
+    if(pend) cancelAnimationFrame(pend);
+    fail(e && e.name==="AbortError" ? "Cancelado." : (e&&e.message)||"No se pudo conectar con el analista.");
+    // la pregunta no queda en el historial: se puede volver a mandar
+    var ta=document.getElementById("chatIn"); if(!ta.value) ta.value=q;
+  }finally{ CHAT.ctrl=null; chatBusy(false); }
+}
+(function(){
+  var fab=document.getElementById("chatFab"); if(!fab) return;
+  fab.addEventListener("click",function(){ chatOpen(); });
+  document.getElementById("chatClose").addEventListener("click",chatClose);
+  document.getElementById("chatNew").addEventListener("click",function(){
+    if(CHAT.busy) return; CHAT.msgs=[]; chatSave(); chatRenderAll(); document.getElementById("chatIn").focus();
+  });
+  var ta=document.getElementById("chatIn");
+  function grow(){ ta.style.height="auto"; ta.style.height=Math.min(140,ta.scrollHeight+2)+"px"; }
+  ta.addEventListener("input",grow);
+  ta.addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); var v=ta.value; ta.value=""; grow(); chatSend(v); }
+  });
+  document.getElementById("chatForm").addEventListener("submit",function(e){ e.preventDefault(); var v=ta.value; ta.value=""; grow(); chatSend(v); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!document.getElementById("chat").hidden) chatClose(); });
+})();
 
 /* ───────── sonido: todo sintetizado con Web Audio, sin archivos ───────── */
 /* Paleta: clics de ruido filtrado, aire en los cambios de vista, un golpe grave al abrir,
@@ -1976,7 +2297,7 @@ function show(v,dir){
       n.style.animation="";
     }
   });
-  Array.prototype.forEach.call(document.querySelectorAll("nav button"),function(b){
+  Array.prototype.forEach.call(document.querySelectorAll("nav button[data-go]"),function(b){
     b.setAttribute("aria-current", b.getAttribute("data-go")===v ? "true":"false");
   });
   if(location.hash.slice(1)!==v) location.hash=v;

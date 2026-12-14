@@ -9,6 +9,7 @@ App estática (sin build) publicada en GitHub Pages, con los datos en Supabase.
 - `config.js` — URL y llave pública del proyecto de Supabase.
 - `sw.js`, `manifest.webmanifest`, `icons/` — lo que la hace instalable en el iPhone.
 - `supabase/schema.sql` — la tabla `docs` y su regla de seguridad (cada fila solo la ve su dueño).
+- `supabase/functions/mesa-chat/index.ts` — el analista (chat con Claude). Corre en Supabase, no en el navegador.
 - `dev/serve.py` + `dev/data.json` — servidor local con datos FICTICIOS (`python3 dev/serve.py`).
 - `bg-*.jpg` — el fondo ya horneado (foto + degradado + film de color). Se regenera con
   `node dev/bake.js` a partir de `dev/bg-photo.jpg`. No vuelvas a mezclar capas en vivo con
@@ -39,3 +40,28 @@ Abre la URL de GitHub Pages en Safari → Compartir → Agregar a pantalla de in
 - La tarea programada de la mañana (todos los días) lo corre con `--previous` = todos los destacados anteriores: un ticker nunca se repite como principal. Si uno anterior sigue entre los 3 mejores, sale en `stillStrong` y la tarea puede mostrarlo como `secondOption`. Luego revisa noticias de los mejores, elige uno y lo escribe en la colección `picks` con id = fecha (`AAAA-MM-DD`).
 - La app lo muestra arriba en Mercado y compara cada pick anterior contra VOO desde el día en que se eligió. Para eso la tarea cotiza también los tickers de los picks de los últimos 120 días.
 - Probar a mano: `python3 pick/score.py --holdings holdings.json --out candidatos.json` (holdings.json = la respuesta de Supabase para `col=holdings`).
+
+## Analista (chat)
+
+El botón redondo a la derecha de la barra de abajo abre un chat con Claude (modelo `claude-opus-5-5`).
+La primera pregunta de cada conversación lleva un resumen de lo que muestra la app (posiciones con
+peso y ganancia, cuentas en pesos, seguimiento, destacado, reporte, titulares). Claude además puede
+leer los números de cualquier ticker de EE.UU. en stockanalysis.com y buscar en la web. Tiene
+prohibido usar ratings, precios objetivo o recomendaciones de medios como argumento, y no da órdenes.
+
+La conversación se guarda solo en el teléfono, en el formato exacto que devuelve la API: se agrega
+al final y nunca se edita (el modelo lo exige). "Nueva" la borra.
+
+Instalarlo (una vez):
+
+1. Llave de Anthropic: platform.claude.com → API keys → Create key. Necesita saldo cargado
+   (Billing). Es aparte de la suscripción de Claude.
+2. Supabase → Edge Functions → Deploy a new function → Via Editor. Nombre: `mesa-chat`.
+   Pega el contenido de `supabase/functions/mesa-chat/index.ts` y Deploy.
+3. En la función → Details → apaga "Verify JWT with legacy secret" (la función verifica la
+   sesión por su cuenta) y guarda.
+4. Edge Functions → Secrets → agrega `ANTHROPIC_API_KEY` con la llave, y `MESA_OWNER` con tu id
+   de usuario (Authentication → Users → tu usuario → UID) para que nadie más pueda usarla.
+
+Costo aproximado: entre 5 y 20 centavos de dólar por pregunta; más si busca mucho en la web o la
+conversación se alarga (cada pregunta reenvía la conversación entera, aunque con caché).

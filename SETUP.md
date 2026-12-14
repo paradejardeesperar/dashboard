@@ -9,7 +9,7 @@ App estática (sin build) publicada en GitHub Pages, con los datos en Supabase.
 - `config.js` — URL y llave pública del proyecto de Supabase.
 - `sw.js`, `manifest.webmanifest`, `icons/` — lo que la hace instalable en el iPhone.
 - `supabase/schema.sql` — la tabla `docs` y su regla de seguridad (cada fila solo la ve su dueño).
-- `supabase/functions/mesa-chat/index.ts` — el analista (chat con Claude). Corre en Supabase, no en el navegador.
+- `supabase/functions/mesa-chat/index.ts` — el analista (chat con Gemini). Corre en Supabase, no en el navegador.
 - `dev/serve.py` + `dev/data.json` — servidor local con datos FICTICIOS (`python3 dev/serve.py`).
 - `bg-*.jpg` — el fondo ya horneado (foto + degradado + film de color). Se regenera con
   `node dev/bake.js` a partir de `dev/bg-photo.jpg`. No vuelvas a mezclar capas en vivo con
@@ -43,25 +43,27 @@ Abre la URL de GitHub Pages en Safari → Compartir → Agregar a pantalla de in
 
 ## Analista (chat)
 
-El botón redondo a la derecha de la barra de abajo abre un chat con Claude (modelo `claude-opus-5-5`).
-La primera pregunta de cada conversación lleva un resumen de lo que muestra la app (posiciones con
-peso y ganancia, cuentas en pesos, seguimiento, destacado, reporte, titulares). Claude además puede
-leer los números de cualquier ticker de EE.UU. en stockanalysis.com y buscar en la web. Tiene
-prohibido usar ratings, precios objetivo o recomendaciones de medios como argumento, y no da órdenes.
+El botón redondo a la derecha de la barra de abajo abre un chat con Gemini (API de Google, plan
+gratis). La función elige sola el modelo Flash estable más nuevo; para fijar otro, agrega el
+secreto `GEMINI_MODEL`. La primera pregunta de cada conversación lleva un resumen de lo que muestra
+la app (posiciones con peso y ganancia, cuentas en pesos, seguimiento, destacado, reporte,
+titulares). Gemini además puede leer los números de cualquier ticker de EE.UU. en stockanalysis.com
+y buscar en Google. Tiene prohibido usar ratings, precios objetivo o recomendaciones de medios como
+argumento, y no da órdenes.
 
-La conversación se guarda solo en el teléfono, en el formato exacto que devuelve la API: se agrega
-al final y nunca se edita (el modelo lo exige). "Nueva" la borra.
+La conversación se guarda solo en el teléfono, en el formato que devuelve la API (incluidas las
+firmas de razonamiento de Gemini, que hay que devolverle tal cual). "Nueva" la borra.
 
 Instalarlo (una vez):
 
-1. Llave de Anthropic: platform.claude.com → API keys → Create key. Necesita saldo cargado
-   (Billing). Es aparte de la suscripción de Claude.
+1. Llave: aistudio.google.com → Get API key → Create API key. Sin tarjeta = plan gratis.
 2. Supabase → Edge Functions → Deploy a new function → Via Editor. Nombre: `mesa-chat`.
    Pega el contenido de `supabase/functions/mesa-chat/index.ts` y Deploy.
 3. En la función → Details → apaga "Verify JWT with legacy secret" (la función verifica la
    sesión por su cuenta) y guarda.
-4. Edge Functions → Secrets → agrega `ANTHROPIC_API_KEY` con la llave, y `MESA_OWNER` con tu id
+4. Edge Functions → Secrets → agrega `GEMINI_API_KEY` con la llave, y `MESA_OWNER` con tu id
    de usuario (Authentication → Users → tu usuario → UID) para que nadie más pueda usarla.
 
-Costo aproximado: entre 5 y 20 centavos de dólar por pregunta; más si busca mucho en la web o la
-conversación se alarga (cada pregunta reenvía la conversación entera, aunque con caché).
+Plan gratis: tiene un tope de consultas por minuto y por día (cada pregunta usa entre 1 y 4
+llamadas). Si se acaba, el chat lo dice y vuelve a funcionar más tarde. Google puede usar lo que
+se manda en el plan gratis para mejorar sus productos, y eso incluye el resumen de la cartera.

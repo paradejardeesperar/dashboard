@@ -263,7 +263,7 @@
 
 <div class="chat" id="chat" role="dialog" aria-modal="true" aria-labelledby="chatTitle" hidden>
   <div class="chathd">
-    <b id="chatTitle">Analista<small>Claude con tu cartera, datos de mercado y la web</small></b>
+    <b id="chatTitle">Analista<small>Gemini con tu cartera, datos de mercado y la web</small></b>
     <button class="mini" id="chatNew" type="button">Nueva</button>
     <button class="chatx" id="chatClose" type="button" aria-label="Cerrar">×</button>
   </div>
@@ -1856,15 +1856,15 @@ var RAF=0;
 function scheduleRender(){ if(RAF) return; RAF=requestAnimationFrame(function(){ RAF=0; renderAll(); }); }
 function renderAll(){ if(RAF){ cancelAnimationFrame(RAF); RAF=0; } renderHead(); renderDistro(); renderPositions(); renderAccounts(); renderWatch(); renderRisk(); renderPick(); renderBrief(); renderCongress(); renderLists(); }
 
-/* ───────── analista (chat con Claude) ─────────
+/* ───────── analista (chat con Gemini) ─────────
    La conversacion vive en este telefono (localStorage) en el formato de la API, tal cual vuelve:
    solo se agrega al final, nunca se edita, porque el modelo exige que el historial no cambie.
-   La llave de Anthropic vive en Supabase; la app solo manda el token de la sesion. */
-var CHAT={msgs:[], busy:false, ctrl:null, KEY:"mesa_chat_v1"};
-try{ var _c=JSON.parse(localStorage.getItem(CHAT.KEY)||"null"); if(_c&&Array.isArray(_c.msgs)) CHAT.msgs=_c.msgs; }catch(e){}
+   La llave de Gemini vive en Supabase; la app solo manda el token de la sesion. */
+var CHAT={msgs:[], src:{}, busy:false, ctrl:null, KEY:"mesa_chat_v2"};
+try{ localStorage.removeItem("mesa_chat_v1"); var _c=JSON.parse(localStorage.getItem(CHAT.KEY)||"null"); if(_c&&Array.isArray(_c.msgs)){ CHAT.msgs=_c.msgs; CHAT.src=_c.src||{}; } }catch(e){}
 function chatSave(){
   try{
-    var j=JSON.stringify({msgs:CHAT.msgs, at:new Date().toISOString()});
+    var j=JSON.stringify({msgs:CHAT.msgs, src:CHAT.src, at:new Date().toISOString()});
     if(j.length<3e6) localStorage.setItem(CHAT.KEY,j); else localStorage.removeItem(CHAT.KEY);
   }catch(e){}
 }
@@ -1950,23 +1950,17 @@ function mdRender(box, text){
   }
   flush();
 }
-function chatText(content){
-  if(typeof content==="string") return content;
-  return (content||[]).filter(function(b){ return b&&b.type==="text"; }).map(function(b){ return b.text; }).join("");
+function chatText(m){
+  return (m.parts||[]).filter(function(p){ return p&&typeof p.text==="string"&&!p.thought; }).map(function(p){ return p.text; }).join("");
 }
-function chatSources(contents){
+function chatSources(list){
   var seen={}, out=[];
-  contents.forEach(function(c){ (Array.isArray(c)?c:[]).forEach(function(b){
-    (b&&b.type==="text"&&Array.isArray(b.citations)?b.citations:[]).forEach(function(ci){
-      var u=safeHttps(ci&&ci.url); if(u&&!seen[u]){ seen[u]=1; out.push({url:u,title:ci.title||u.replace(/^https:\/\/(www\.)?/,"").split("/")[0]}); }
-    });
-  }); });
+  (list||[]).forEach(function(s){ var u=safeHttps(s&&s.url); if(u&&!seen[u]){ seen[u]=1; out.push({url:u,title:String(s.title||"fuente")}); } });
   return out;
 }
 function chatUserText(m){
-  if(typeof m.content==="string") return m.content;
-  var t=(m.content||[]).filter(function(b){ return b&&b.type==="text"&&b.text.indexOf("<contexto_mesa>")!==0; });
-  return t.length ? t.map(function(b){ return b.text; }).join("\n") : null;
+  var t=(m.parts||[]).filter(function(p){ return p&&typeof p.text==="string"&&p.text.indexOf("<contexto_mesa>")!==0; });
+  return t.length ? t.map(function(p){ return p.text; }).join("\n") : null;
 }
 function chatScroll(){ var lg=document.getElementById("chatLog"); lg.scrollTop=lg.scrollHeight; }
 function chatBubble(kind){ var b=el("div",{class:"cm "+kind}); document.getElementById("chatLog").appendChild(b); return b; }
@@ -1996,14 +1990,14 @@ function chatRenderAll(){
     e.appendChild(sg); lg.appendChild(e); return;
   }
   // agrupa: cada pregunta del usuario y todas las vueltas del asistente que la responden
-  var group=null;
-  function close(){ if(!group) return; var b=chatBubble("a"); var txt=group.map(chatText).join("\n\n").trim();
-    mdRender(b, txt||"(sin texto)"); chatAddSources(b, chatSources(group)); group=null; }
-  CHAT.msgs.forEach(function(m){
+  var group=null, gsrc=[];
+  function close(){ if(!group) return; var b=chatBubble("a"); var txt=group.map(chatText).filter(Boolean).join("\n\n").trim();
+    mdRender(b, txt||"(sin texto)"); chatAddSources(b, chatSources(gsrc)); group=null; gsrc=[]; }
+  CHAT.msgs.forEach(function(m,i){
     if(m.role==="user"){
       var t=chatUserText(m);
       if(t!=null){ close(); chatBubble("u").textContent=t; }
-    } else { (group=group||[]).push(m.content); }
+    } else { (group=group||[]).push(m); if(CHAT.src[i]) gsrc=gsrc.concat(CHAT.src[i]); }
   });
   close();
   chatScroll();
@@ -2027,7 +2021,7 @@ async function chatSend(q){
   var A=window.mesaAuth;
   var lg=document.getElementById("chatLog");
   if(!CHAT.msgs.length) clear(lg);
-  var userMsg={role:"user", content: CHAT.msgs.length ? [{type:"text",text:q}] : [{type:"text",text:chatContext()},{type:"text",text:q}]};
+  var userMsg={role:"user", parts: CHAT.msgs.length ? [{text:q}] : [{text:chatContext()},{text:q}]};
   chatBubble("u").textContent=q;
   var st=el("div",{class:"cst",text:"Pensando…"}); lg.appendChild(st);
   var bub=null, txt="", pend=0;
@@ -2043,7 +2037,7 @@ async function chatSend(q){
     CHAT.ctrl=("AbortController" in window)?new AbortController():null;
     var res=await fetch(A.fnUrl+"mesa-chat",{method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok,"apikey":A.anonKey||""},
-      body:JSON.stringify({messages:CHAT.msgs.concat([userMsg])}), signal:CHAT.ctrl?CHAT.ctrl.signal:undefined});
+      body:JSON.stringify({contents:CHAT.msgs.concat([userMsg])}), signal:CHAT.ctrl?CHAT.ctrl.signal:undefined});
     if(!res.ok){
       var em="El analista respondió "+res.status+".";
       try{ var ej=await res.json(); if(ej&&ej.error) em=ej.error; else if(ej&&ej.message) em=ej.message; }catch(e){}
@@ -2066,7 +2060,9 @@ async function chatSend(q){
     }
     if(err) throw new Error(err);
     if(!done||!Array.isArray(done.add)||!done.add.length) throw new Error("La respuesta llegó incompleta. Intenta de nuevo.");
-    CHAT.msgs.push(userMsg); done.add.forEach(function(m){ CHAT.msgs.push(m); }); chatSave();
+    CHAT.msgs.push(userMsg); done.add.forEach(function(m){ CHAT.msgs.push(m); });
+    if(Array.isArray(done.sources)&&done.sources.length) CHAT.src[CHAT.msgs.length-1]=done.sources;
+    chatSave();
     if(pend) cancelAnimationFrame(pend);
     if(st.parentNode) st.parentNode.removeChild(st);
     chatRenderAll();
@@ -2083,7 +2079,7 @@ async function chatSend(q){
   fab.addEventListener("click",function(){ chatOpen(); });
   document.getElementById("chatClose").addEventListener("click",chatClose);
   document.getElementById("chatNew").addEventListener("click",function(){
-    if(CHAT.busy) return; CHAT.msgs=[]; chatSave(); chatRenderAll(); document.getElementById("chatIn").focus();
+    if(CHAT.busy) return; CHAT.msgs=[]; CHAT.src={}; chatSave(); chatRenderAll(); document.getElementById("chatIn").focus();
   });
   var ta=document.getElementById("chatIn");
   function grow(){ ta.style.height="auto"; ta.style.height=Math.min(140,ta.scrollHeight+2)+"px"; }

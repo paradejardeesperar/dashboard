@@ -475,9 +475,10 @@
     .tk em{font-style:normal;font-size:13.5px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
     .pmeta{font-size:13.5px;color:var(--dim);margin-top:4px;font-variant-numeric:tabular-nums}
     .pval{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-    /* los saldos van en tono neutro: verde y rojo quedan solo para ganancias y perdidas */
     .pval b{display:block;font-weight:400;font-size:21.5px;font-family:var(--money);letter-spacing:.01em;
       color:var(--tx)}
+    /* el saldo se pinta segun el resultado de la posicion */
+    .pval b.up{color:var(--up)} .pval b.dn{color:var(--dn)}
     .pval b.dn{color:var(--dn)}
     /* valor en USD y resultado en lineas propias: en una sola no caben en un telefono */
     .pval span{display:block;font-size:13.5px}
@@ -1476,6 +1477,8 @@ function renderPositions(){
     if(sp) left.appendChild(sp);
 
     var big=el("b",{text:clp(v.vClp)});
+    /* el saldo de cada posicion se pinta segun su resultado: verde si gana, rojo si pierde */
+    if(isFinite(v.pl)) big.className = v.pl>=0 ? "up" : "dn";
     var right=el("div",{class:"pval"},[ big ]);
     if(isFinite(v.vUsd)) right.appendChild(el("span",{class:"asof",text:usd(v.vUsd)}));
     if(isFinite(v.pl)){
@@ -2893,7 +2896,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v14";
+var APPV = "v15";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

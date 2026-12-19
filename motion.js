@@ -1,13 +1,17 @@
 /* Movimiento de Mesa: GSAP (animaciones) y Lenis (scroll suave en computador).
-   Todo es opcional: si las librerías no cargan, o el sistema pide reducir el movimiento,
-   MOTION.on queda en false y la app se ve igual que antes, sin animar nada.
+   Todo es opcional: si las librerías no cargan, si en Ajustes se apagan, o si el sistema pide reducir el
+   movimiento y en Ajustes no se forzaron, MOTION.on queda en false y la app se ve igual que antes, sin animar nada.
    Regla: se anima lo que cambia por un gesto del usuario (abrir, cambiar de pestaña, elegir
    un tramo) o al abrir la app; nunca las actualizaciones en vivo que llegan de Supabase. */
 (function(){
   var M = window.MOTION = { on:false, lenis:null };
   var g = window.gsap;
   var mq = function(q){ return !!(window.matchMedia && matchMedia(q).matches); };
-  if(!g || mq("(prefers-reduced-motion: reduce)")) return;
+  /* preferencia de la app (Ajustes → Animaciones): "1" siempre, "0" nunca, vacío = lo que diga el sistema */
+  var pref = null; try{ pref = localStorage.getItem("mesa_motion"); }catch(e){}
+  M.pref = pref;
+  M.sysReduce = mq("(prefers-reduced-motion: reduce)");
+  if(!g || pref === "0" || (pref !== "1" && M.sysReduce)) return;
   M.on = true;
   document.documentElement.classList.add("motion");
   g.defaults({ ease:"power3.out", duration:0.5 });

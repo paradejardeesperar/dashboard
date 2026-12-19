@@ -49,6 +49,13 @@ Abre la URL de GitHub Pages en Safari → Compartir → Agregar a pantalla de in
 - Probar a mano: `python3 pick/guide.py --holdings holdings.json --settings settings.json --out guia.json`.
 - Los niveles son puntos de partida para revisar, no órdenes. La app no compra ni vende nada.
 
+## Movimiento (GSAP y Lenis)
+
+- `vendor/gsap.min.js` (GSAP 3.15, licencia estándar gratuita de GreenSock) y `vendor/lenis.min.js` (Lenis 1.3, MIT), copiados tal cual desde npm. `motion.js` es el único que los usa.
+- Si no cargan, o el teléfono tiene activado *Reducir movimiento*, `MOTION.on` queda en false y la app se ve igual que sin ellos.
+- Qué anima: el total que cuenta hacia arriba al abrir, la entrada en cascada al cambiar de pestaña, la barra de distribución al abrir un segmento, la línea de los gráficos al cambiar de ticker o tramo, y los desplegables de la guía. Las actualizaciones en vivo de Supabase no se animan.
+- Solo en computador: scroll suave con la rueda (Lenis) y una luz que sigue al cursor sobre las tarjetas. En el iPhone el scroll sigue siendo el nativo.
+
 ## Analista (chat)
 
 El botón redondo a la derecha de la barra de abajo abre un chat con Gemini (API de Google, plan

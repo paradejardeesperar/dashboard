@@ -1,7 +1,7 @@
 /* Service worker: guarda la app (no tus datos) para que abra sin conexion.
    La pagina se pide primero a la red, asi cada cambio publicado llega al abrir;
    si no hay red, sale la ultima version guardada. Supabase nunca pasa por aqui. */
-var V = "mesa-v12";
+var V = "mesa-v13";
 var SHELL = ["./", "index.html", "db.js", "config.js", "vendor/supabase.js", "vendor/gsap.min.js", "vendor/lenis.min.js", "motion.js", "bg-dark.jpg", "bg-light.jpg", "bg-dark-tall.jpg", "bg-light-tall.jpg",
              "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-32.png"];
 self.addEventListener("install", function(e){
@@ -15,7 +15,9 @@ self.addEventListener("activate", function(e){
 self.addEventListener("fetch", function(e){
   var u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(function(r){
+  /* cache:"no-cache" pregunta siempre al servidor (GitHub Pages pide guardar 10 minutos); si no cambio,
+     responde 304 y cuesta casi nada. Asi una version nueva llega al abrir y no 10 minutos despues. */
+  e.respondWith(fetch(e.request, { cache:"no-cache" }).then(function(r){
     if (r && r.ok) { var cp = r.clone(); caches.open(V).then(function(c){ c.put(e.request, cp); }); }
     return r;
   }).catch(function(){

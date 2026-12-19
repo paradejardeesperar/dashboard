@@ -49,6 +49,18 @@ Abre la URL de GitHub Pages en Safari → Compartir → Agregar a pantalla de in
 - Probar a mano: `python3 pick/guide.py --holdings holdings.json --settings settings.json --out guia.json`.
 - Los niveles son puntos de partida para revisar, no órdenes. La app no compra ni vende nada.
 
+## Precios cada 15 minutos (GitHub Actions)
+
+`scripts/precios.py` lo corre `.github/workflows/precios.yml` cada 15 minutos de lunes a viernes entre 13:00 y 21:59 UTC, que cubre la bolsa de EE. UU. abierta. No usa Claude. Lee de Supabase los tickers de holdings, watchlist y los picks de los últimos 120 días, saca el precio de stockanalysis.com y escribe solo en `quotes`, `market/fx` y `market/uf`. La tarea programada de Claude sigue dos veces al día con el reporte, el destacado, el Congreso, el historial y la guía.
+
+Para activarlo, en GitHub ve a Settings → Secrets and variables → Actions → New repository secret y crea:
+
+- `SUPABASE_URL`: `https://smcacexkrhadtdcaulif.supabase.co`
+- `SUPABASE_SECRET_KEY`: la llave secreta de Supabase (Project Settings → API Keys → Secret keys). Nunca la pegues en el código ni en el chat.
+- `MESA_OWNER`: tu id de usuario (Supabase → Authentication → Users).
+
+Para probarlo: pestaña Actions → Precios → Run workflow. GitHub pausa los cron de un repo público tras 60 días sin commits; si pasa, se reactiva con el botón "Enable workflow".
+
 ## Movimiento (GSAP y Lenis)
 
 - `vendor/gsap.min.js` (GSAP 3.15, licencia estándar gratuita de GreenSock) y `vendor/lenis.min.js` (Lenis 1.3, MIT), copiados tal cual desde npm. `motion.js` es el único que los usa.

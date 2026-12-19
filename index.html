@@ -63,8 +63,14 @@
     border:1px solid var(--line);border-radius:var(--r)}
   /* tarjeta principal de cada seccion: lavado del color de la seccion arriba a la derecha (como el destacado).
      El color sale de --sec, el mismo de la barrita del titulo, para que cada bloque se reconozca por su color */
-  .card.tint{background-image:radial-gradient(120% 340px at 100% 0%,color-mix(in srgb,var(--sec,var(--accent)) 15%,transparent),transparent 70%);
-    border-color:color-mix(in srgb,var(--sec,var(--accent)) 28%,var(--line))}
+  .card.tint{background-image:
+      radial-gradient(140% 460px at 100% 0%,color-mix(in srgb,var(--sec,var(--accent)) 30%,transparent),transparent 72%),
+      linear-gradient(180deg,color-mix(in srgb,var(--sec,var(--accent)) 9%,transparent),transparent 260px);
+    border-color:color-mix(in srgb,var(--sec,var(--accent)) 45%,var(--line));
+    box-shadow:inset 0 2px 0 color-mix(in srgb,var(--sec,var(--accent)) 70%,transparent)}
+  @media(prefers-color-scheme:light){ .card.tint{background-image:
+      radial-gradient(140% 460px at 100% 0%,color-mix(in srgb,var(--sec,var(--accent)) 22%,transparent),transparent 72%),
+      linear-gradient(180deg,color-mix(in srgb,var(--sec,var(--accent)) 7%,transparent),transparent 260px)} }
   .up{color:var(--up)}.dn{color:var(--dn)}
   .ibtn{width:23px;height:23px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--panel2);
     color:var(--dim);font-size:13px;font-weight:700;font-style:italic;line-height:1;display:inline-flex;
@@ -2904,7 +2910,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v18";
+var APPV = "v19";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

@@ -61,6 +61,10 @@
   button{font:inherit;color:inherit;cursor:pointer}
   .card{background:color-mix(in srgb,var(--panel) 89%,transparent);
     border:1px solid var(--line);border-radius:var(--r)}
+  /* tarjeta principal de cada seccion: lavado del color de la seccion arriba a la derecha (como el destacado).
+     El color sale de --sec, el mismo de la barrita del titulo, para que cada bloque se reconozca por su color */
+  .card.tint{background-image:radial-gradient(120% 340px at 100% 0%,color-mix(in srgb,var(--sec,var(--accent)) 15%,transparent),transparent 70%);
+    border-color:color-mix(in srgb,var(--sec,var(--accent)) 28%,var(--line))}
   .up{color:var(--up)}.dn{color:var(--dn)}
   .ibtn{width:23px;height:23px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--panel2);
     color:var(--dim);font-size:13px;font-weight:700;font-style:italic;line-height:1;display:inline-flex;
@@ -446,7 +450,7 @@
   </style>
   <section style="--sec:var(--accent2)">
     <div class="shead"><h2>Distribución</h2></div>
-    <div class="card distro">
+    <div class="card distro tint">
       <div class="annotTop" id="annotTop"></div>
       <div class="bars" id="bars"></div>
       <div class="annot" id="annot"></div>
@@ -492,7 +496,7 @@
   </style>
   <section style="--sec:var(--accent)">
     <div class="shead"><h2>Acciones y ETFs · EE.UU.</h2><span class="asof" id="syncAsof" style="margin-left:auto"></span><button class="mini" data-go="ajustes">Editar</button></div>
-    <div class="card posw">
+    <div class="card posw tint">
       <div class="detail" id="detail" hidden>
         <div class="dethead">
           <div class="chhead" id="chhead"></div>
@@ -527,9 +531,9 @@
     .g3c b{display:block;font-size:17px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
     .aname{display:flex;align-items:center;gap:9px;min-width:0}
   </style>
-  <section style="--sec:var(--teal)">
+  <section style="--sec:var(--up)">
     <div class="shead"><h2>Cuentas remuneradas</h2><button class="mini" data-go="ajustes">Editar</button></div>
-    <div class="card" id="accounts"></div>
+    <div class="card tint" id="accounts"></div>
   </section>
 
   <style>
@@ -547,7 +551,7 @@
   </style>
   <section style="--sec:var(--accent3)">
     <div class="shead"><h2>Watchlist</h2><span class="asof" id="wlAsof"></span></div>
-    <div class="card" id="watch"></div>
+    <div class="card tint" id="watch"></div>
   </section>
 
   <style>
@@ -600,7 +604,7 @@
   </style>
   <section class="gsec" style="--sec:var(--teal)">
     <div class="shead"><h2>Guía del portafolio</h2><span class="asof" id="guideAsof"></span></div>
-    <div class="card gd" id="guide"></div>
+    <div class="card gd tint" id="guide"></div>
   </section>
 
   <style>
@@ -673,9 +677,9 @@
     .bsrc{margin-top:13px;padding-top:11px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint);line-height:1.7}
     .bsrc a{color:var(--dim);text-decoration:underline;text-underline-offset:2px}
   </style>
-  <section>
-    <div class="shead" style="--sec:var(--accent)"><h2>Reporte del día</h2><span class="asof" id="briefAsof"></span></div>
-    <div class="card brf" id="brief"></div>
+  <section style="--sec:var(--accent)">
+    <div class="shead"><h2>Reporte del día</h2><span class="asof" id="briefAsof"></span></div>
+    <div class="card brf tint" id="brief"></div>
   </section>
 
   <style>
@@ -704,9 +708,9 @@
     .rnrow a{color:var(--accent);text-decoration:none;font-size:12px}
     .disc{padding:14px 17px;font-size:12.5px;color:var(--faint);line-height:1.6;border-top:1px solid var(--line)}
   </style>
-  <section>
-    <div class="shead" style="--sec:var(--accent3)"><h2>Congreso EE.UU. · qué se transó</h2><span class="asof" id="congAsof"></span></div>
-    <div class="card" id="congress"></div>
+  <section style="--sec:var(--accent2)">
+    <div class="shead"><h2>Congreso EE.UU. · qué se transó</h2><span class="asof" id="congAsof"></span></div>
+    <div class="card tint" id="congress"></div>
   </section>
 </div>
 
@@ -2900,7 +2904,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v17";
+var APPV = "v18";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

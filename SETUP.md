@@ -43,9 +43,9 @@ Abre la URL de GitHub Pages en Safari → Compartir → Agregar a pantalla de in
 
 ## Guía del portafolio
 
-- `pick/guide.py` (usa `score.py`) calcula por perfil (cada persona por separado) pesos, riesgo (volatilidad, beta, caída máxima), concentración, solapamiento con los ETF y niveles mecánicos por posición: **salir bajo** (soporte por volatilidad, mínimo de 3 meses y media de 200 días) y **recortar sobre** (precio en que la posición supera el tope por acción según el perfil de riesgo).
+- `pick/guide.py` (usa `score.py`) junta todas las cuentas en una sola cartera (el mismo ticker en dos cuentas se suma) y calcula pesos, riesgo (volatilidad, beta, caída máxima), concentración, solapamiento con los ETF y niveles mecánicos por posición: **salir bajo** (soporte por volatilidad, mínimo de 3 meses y media de 200 días) y **recortar sobre** (precio en que la posición supera el tope por acción según el perfil de riesgo).
 - La tarea programada de la mañana la reescribe una vez por semana (o antes si cambias tu perfil de inversionista o la sincronización de Racional trae posiciones nuevas o cerradas): corre `guide.py`, revisa noticias de cada posición y escribe `guides/<AAAA-MM-DD>` con rol, acción, peso objetivo, horizonte y niveles por ticker, cantidad de posiciones objetivo, reparto del aporte mensual, lo que falta y los riesgos. No usa ratings ni precios objetivo de terceros.
-- La app la muestra al final de Dinero. En Ajustes → *Perfil de inversionista* cada persona deja su riesgo, horizonte, aporte mensual en CLP y objetivo; la guía siguiente lo usa (sin perfil supone moderado, más de 10 años).
+- La app la muestra al final de Dinero. En Ajustes → *Perfil de inversionista* (uno solo, `settings/investor`) dejas el riesgo, horizonte, aporte mensual en CLP y objetivo; la guía siguiente lo usa (sin perfil supone moderado, más de 10 años).
 - Probar a mano: `python3 pick/guide.py --holdings holdings.json --settings settings.json --out guia.json`.
 - Los niveles son puntos de partida para revisar, no órdenes. La app no compra ni vende nada.
 

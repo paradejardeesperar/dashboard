@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Números duros para la guía del portafolio de Mesa.
 
-Lee la respuesta cruda de Supabase de holdings (y, si hay, los perfiles de inversionista) y,
-para CADA perfil por separado (cada perfil es la cartera de una persona), calcula:
+Lee la respuesta cruda de Supabase de holdings (y, si hay, el perfil de inversionista) y,
+tratando TODAS las cuentas como una sola cartera (el mismo ticker en dos cuentas se suma), calcula:
   - por posición: valor, peso, ganancia, rendimientos, volatilidad, beta y correlación con el
     resto, caída desde el máximo, medias móviles, fundamentales, y dos niveles mecánicos:
       exitBelow  nivel de revisión/salida por riesgo (volatilidad y media de 200 días)
@@ -22,7 +22,7 @@ import argparse, concurrent.futures as cf, datetime as dt, json, math, os, re, s
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import score as S  # mismas funciones de red y matemática que el ticker destacado
 
-VERSION = 1
+VERSION = 2
 BROAD = {"VOO", "SPY", "IVV", "VTI", "ITOT", "SCHB", "VT", "ACWI", "VXUS", "SPLG", "QQQ", "QQQM", "VUG", "SCHG",
          "SCHD", "VYM", "VIG", "DIA", "RSP", "IWM", "VO", "VOT", "VB", "VEA", "VWO", "IEFA", "IEMG"}
 CAP = {"conservador": 0.10, "moderado": 0.15, "agresivo": 0.20}  # peso máximo de UNA acción
@@ -172,15 +172,14 @@ def main():
         try: q = float(d.get("qty"))
         except (TypeError, ValueError): continue
         if not tk or q <= 0: continue
-        nm = d.get("profile") or "Principal"
-        p = profiles.setdefault(nm, {}).setdefault(tk, {"qty": 0.0, "cost": 0.0})
+        p = profiles.setdefault("Cartera", {}).setdefault(tk, {"qty": 0.0, "cost": 0.0})
         p["qty"] += q
         try: p["cost"] += q * float(d.get("avgCostUsd"))
         except (TypeError, ValueError): pass
-    invest = {}
+    invest = None  # settings/investor (uno solo para toda la cartera)
     if a.settings and os.path.exists(a.settings):
         for r in json.load(open(a.settings)):
-            if str(r.get("id", "")).startswith("investor_"): invest[r["id"][9:]] = r.get("data")
+            if r.get("id") == "investor": invest = r.get("data")
     tickers = sorted({t for p in profiles.values() for t in p})
     data = {}
     def load(t):
@@ -199,7 +198,7 @@ def main():
         for t, d in ex.map(load, tickers): data[t] = d
     spy = S.history("SPY", etf=True) or []
     out = dict(version=VERSION, generatedAt=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-               source="stockanalysis.com", profiles=[analyze(n, p, invest.get(slug(n)), data, spy) for n, p in profiles.items()])
+               source="stockanalysis.com", profiles=[analyze(n, p, invest, data, spy) for n, p in profiles.items()])
     json.dump(out, open(a.out, "w"), ensure_ascii=False, indent=1)
     for p in out["profiles"]:
         po = p["portfolio"]

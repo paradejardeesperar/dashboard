@@ -524,11 +524,7 @@
   <style>
     @media(min-width:900px){ #v-dinero>section.gsec{grid-column:1/-1;grid-row:auto} }
     .gd{padding:18px}
-    .gtabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-    .gtabs button{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;
       color:var(--dim);font-size:13.5px;font-weight:600}
-    .gtabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#04121d}
-    @media(prefers-color-scheme:light){ .gtabs button[aria-pressed="true"]{color:#fff} }
     .ghead{font-size:19px;font-weight:700;line-height:1.35;margin-bottom:8px}
     .gsum p{font-size:15px;line-height:1.6;color:var(--dim);margin-bottom:8px}
     .gkpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 18px}
@@ -722,17 +718,14 @@
 
   <form class="card" id="fInv">
     <h3>Perfil de inversionista</h3>
-    <p class="hint">La guía del portafolio lo usa para decidir cuánto riesgo es razonable, cuántos tickers tener y cuánto aportar. Uno por persona.</p>
+    <p class="hint">La guía del portafolio lo usa para decidir cuánto riesgo es razonable, cuántos tickers tener y cuánto aportar. Vale para toda la cartera.</p>
     <div class="frow">
-      <div class="f"><label for="iWho">Persona</label><select id="iWho"></select></div>
       <div class="f"><label for="iRisk">Tolerancia al riesgo</label><select id="iRisk">
         <option value="conservador">Conservador</option><option value="moderado" selected>Moderado</option><option value="agresivo">Agresivo</option>
       </select></div>
-    </div>
-    <div class="frow">
       <div class="f"><label for="iYears">Horizonte (años)</label><input id="iYears" type="number" min="1" max="60" step="1" placeholder="10"></div>
-      <div class="f"><label for="iMonthly">Aporte mensual posible CLP</label><input id="iMonthly" type="number" min="0" step="1000" placeholder="100000"></div>
     </div>
+    <div class="f"><label for="iMonthly">Aporte mensual posible CLP</label><input id="iMonthly" type="number" min="0" step="1000" placeholder="100000"></div>
     <div class="f"><label for="iGoal">Objetivo</label><select id="iGoal">
       <option value="crecer">Hacer crecer el patrimonio a largo plazo</option>
       <option value="meta">Juntar para una meta con fecha</option>
@@ -1934,8 +1927,6 @@ function renderAll(){ if(RAF){ cancelAnimationFrame(RAF); RAF=0; } renderHead();
 /* ───────── guía del portafolio ─────────
    La escribe la tarea programada (col "guides", id = fecha) a partir de pick/guide.py.
    Aquí solo se muestra; los niveles de precio se comparan contra el precio de hoy. */
-var GUIDE={who:null};
-try{ GUIDE.who=localStorage.getItem("mesa_guide_who"); }catch(e){}
 var G_ROLE={nucleo:["Núcleo","var(--accent)"], crecimiento:["Crecimiento","var(--accent2)"], tactica:["Táctica","var(--accent3)"],
   ingresos:["Ingresos","var(--teal)"], revisar:["Revisar","var(--warn)"], salir:["Salir","var(--dn)"]};
 var G_ACT={acumular:["Acumular","var(--up)"], mantener:["Mantener","var(--dim)"], esperar:["Esperar","var(--faint)"],
@@ -1955,16 +1946,7 @@ function renderGuide(){
     box.appendChild(el("div",{class:"empty",text:"Todavía no hay guía. La escribe la tarea programada una vez por semana; si llenas tu perfil de inversionista en Ajustes, la arma con eso."}));
     return;
   }
-  var ps=g.profiles, cur=ps.filter(function(p){ return p.profile===GUIDE.who; })[0]||ps[0];
-  if(ps.length>1){
-    var tabs=el("div",{class:"gtabs",role:"group","aria-label":"Cartera"});
-    ps.forEach(function(p){
-      var b=el("button",{type:"button",text:p.profile,"aria-pressed":p===cur?"true":"false"});
-      b.onclick=function(){ GUIDE.who=p.profile; try{ localStorage.setItem("mesa_guide_who",p.profile); }catch(e){} renderGuide(); try{ sfxTick(); }catch(e){} };
-      tabs.appendChild(b);
-    });
-    box.appendChild(tabs);
-  }
+  var cur=g.profiles[0];
   if(cur.headline) box.appendChild(el("div",{class:"ghead",text:cur.headline}));
   var sm=el("div",{class:"gsum"});
   (Array.isArray(cur.summary)?cur.summary:[cur.summary]).filter(Boolean).forEach(function(t){ sm.appendChild(el("p",{text:String(t)})); });
@@ -2048,45 +2030,31 @@ function renderGuide(){
   var note=el("div",{class:"pk-note",text:[cur.assumptions, "Revisión del "+dstr(g.date)+(g.nextReview?" · próxima: "+dstr(g.nextReview):"")+
     ". Los niveles de salida y recorte salen de la volatilidad, las medias de 200 días y un tope de peso por posición; no son órdenes y la app no compra ni vende."].filter(Boolean).join(" ")});
   var ask=el("button",{class:"mini",type:"button",text:"Conversarlo con el analista"});
-  ask.onclick=function(){ chatOpen("Sobre la guía del portafolio de "+cur.profile+": "); };
+  ask.onclick=function(){ chatOpen("Sobre la guía del portafolio: "); };
   ft.appendChild(note); ft.appendChild(ask);
   box.appendChild(ft);
 }
 
-/* perfil de inversionista (Ajustes) */
-function gSlug(s){ return String(s||"principal").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")||"principal"; }
-function invPeople(){
-  var m={}; S.holdings.forEach(function(h){ m[h.profile||"Principal"]=1; });
-  var o=Object.keys(m); return o.length?o:["Principal"];
-}
+/* perfil de inversionista (Ajustes): uno solo para toda la cartera, en settings/investor */
+var INV_SEEN=null;
 function invFill(){
-  var sel=document.getElementById("iWho"); if(!sel) return;
-  var cur=sel.value, ppl=invPeople();
-  if(sel.options.length!==ppl.length || Array.prototype.some.call(sel.options,function(o,i){ return o.value!==ppl[i]; })){
-    clear(sel); ppl.forEach(function(p){ sel.appendChild(el("option",{value:p,text:p})); });
-    if(ppl.indexOf(cur)>=0) sel.value=cur;
-    invLoad();
-  }
-}
-function invLoad(){
-  var who=document.getElementById("iWho").value;
-  var d=S.settings.filter(function(x){ return x.__id==="investor_"+gSlug(who); })[0]||{};
+  var d=S.settings.filter(function(x){ return x.__id==="investor"; })[0]||{};
+  var key=d.updatedAt||"";
+  if(INV_SEEN===key) return; INV_SEEN=key;
   document.getElementById("iRisk").value=d.risk||"moderado";
   document.getElementById("iYears").value=isFinite(num(d.horizonYears))?num(d.horizonYears):"";
   document.getElementById("iMonthly").value=isFinite(num(d.monthlyClp))?num(d.monthlyClp):"";
   document.getElementById("iGoal").value=d.goal||"crecer";
   document.getElementById("iNote").value=d.note||"";
 }
-document.getElementById("iWho").addEventListener("change",invLoad);
 document.getElementById("fInv").addEventListener("submit",function(e){
   e.preventDefault();
   if(!S.db){ flash("mInv","Base de datos no disponible en esta vista.",false); return; }
-  var who=document.getElementById("iWho").value||"Principal";
   var yrs=parseInt(document.getElementById("iYears").value,10), mon=parseFloat(document.getElementById("iMonthly").value);
-  S.db.collection("settings").doc("investor_"+gSlug(who)).set({ profile:who, risk:document.getElementById("iRisk").value,
+  S.db.collection("settings").doc("investor").set({ risk:document.getElementById("iRisk").value,
     horizonYears:isFinite(yrs)?yrs:null, monthlyClp:isFinite(mon)?mon:null, goal:document.getElementById("iGoal").value,
     note:document.getElementById("iNote").value.trim().slice(0,200)||null, updatedAt:new Date().toISOString() })
-   .then(function(){ flash("mInv","Perfil de "+who+" guardado. La próxima guía lo va a usar.",true); })
+   .then(function(){ flash("mInv","Perfil guardado. La próxima guía lo va a usar.",true); })
    .catch(function(){ flash("mInv","No se pudo guardar.",false); });
 });
 

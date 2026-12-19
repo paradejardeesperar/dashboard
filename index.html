@@ -24,10 +24,10 @@
 <script src="vendor/supabase.js"></script>
 <script src="db.js"></script>
 <style>
-  /* Anton (SIL OFL, copiada de @fontsource/anton) para la palabra DASHBOARD de la pantalla de carga.
-     Va con nombre propio para no cambiar los montos, que usan --money. */
+  /* Anton (SIL OFL, copiada de @fontsource/anton): la fuente de los montos y de la palabra DASHBOARD.
+     Va incluida en la app porque el iPhone no la trae instalada. */
   @font-face{font-family:"Anton Mesa";src:url("fonts/anton-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:block}
-  :root{--money:"Anton","Haettenschweiler","Arial Narrow",Impact,system-ui,sans-serif;
+  :root{--money:"Anton Mesa","Anton","Haettenschweiler","Arial Narrow",Impact,system-ui,sans-serif;
     --bg:#060d16;--panel:#101c2a;--panel2:#1a2938;--line:#32465a;--tx:#f3f8fc;--dim:#b2c4d3;--faint:#8c9fb0;
     --up:#2fe3a0;--dn:#ff7b89;--accent:#4fb3ff;--accent2:#a78bfa;--accent3:#ffb54d;--teal:#2dd4bf;--warn:#ffc94d;
     --moneyc:#8fe34f;--r:14px;
@@ -89,7 +89,7 @@
     transition:opacity .45s ease}
   .loadwrap.gone{opacity:0;pointer-events:none}
   .loadcard{width:min(420px,88vw);text-align:center}
-  .ldlogo{font-family:"Anton Mesa",var(--money);font-size:64px;letter-spacing:.02em;color:var(--moneyc);line-height:1}
+  .ldlogo{font-family:var(--money);font-size:64px;letter-spacing:.02em;color:var(--moneyc);line-height:1}
   .ldsub{margin-top:8px;font-size:14px;color:var(--faint);letter-spacing:.04em}
   .ldbarw{margin-top:26px;height:14px;border-radius:999px;background:var(--panel2);
     border:1px solid var(--line);overflow:hidden}
@@ -2900,7 +2900,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v16";
+var APPV = "v17";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

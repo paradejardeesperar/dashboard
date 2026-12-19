@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dashboard</title>
+<script>try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -36,10 +37,16 @@
     --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
     --sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
     --gut:14px;--navpad:max(13px,var(--sab));--navh:calc(11px + 60px + var(--navpad))}
-  @media(prefers-color-scheme:light){:root{--bg:#eaeef4;--panel:#fff;--panel2:#e4eaf1;--line:#bbc9d7;--tx:#06101a;
+  /* tema: sigue al sistema, salvo que en Ajustes se elija claro u oscuro (atributo data-theme en <html>).
+     Cada regla de modo claro va dos veces: dentro del @media si no se forzó oscuro, y suelta si se forzó claro */
+  @media(prefers-color-scheme:light){html:not([data-theme="dark"]){--bg:#eaeef4;--panel:#fff;--panel2:#e4eaf1;--line:#bbc9d7;--tx:#06101a;
     --dim:#364b5e;--faint:#516677;--up:#046549;--dn:#b21d31;--accent:#0f5fb8;--accent2:#6433cf;--accent3:#a85b06;
     --teal:#0b7a6f;--moneyc:#2f7d1f}}
+  html[data-theme="light"]{--bg:#eaeef4;--panel:#fff;--panel2:#e4eaf1;--line:#bbc9d7;--tx:#06101a;
+    --dim:#364b5e;--faint:#516677;--up:#046549;--dn:#b21d31;--accent:#0f5fb8;--accent2:#6433cf;--accent3:#a85b06;
+    --teal:#0b7a6f;--moneyc:#2f7d1f}
   :root{color-scheme:light dark}
+  html[data-theme="dark"]{color-scheme:dark} html[data-theme="light"]{color-scheme:light}
   [hidden]{display:none!important}
   *{box-sizing:border-box;margin:0}
   /* sin fondo en html: el del body pasa al lienzo y la foto (body::after) queda visible */
@@ -68,9 +75,12 @@
       linear-gradient(180deg,color-mix(in srgb,var(--sec,var(--accent)) 9%,transparent),transparent 260px);
     border-color:color-mix(in srgb,var(--sec,var(--accent)) 45%,var(--line));
     box-shadow:inset 0 2px 0 color-mix(in srgb,var(--sec,var(--accent)) 70%,transparent)}
-  @media(prefers-color-scheme:light){ .card.tint{background-image:
+  @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) .card.tint{background-image:
       radial-gradient(140% 460px at 100% 0%,color-mix(in srgb,var(--sec,var(--accent)) 22%,transparent),transparent 72%),
       linear-gradient(180deg,color-mix(in srgb,var(--sec,var(--accent)) 7%,transparent),transparent 260px)} }
+  html[data-theme="light"] .card.tint{background-image:
+      radial-gradient(140% 460px at 100% 0%,color-mix(in srgb,var(--sec,var(--accent)) 22%,transparent),transparent 72%),
+      linear-gradient(180deg,color-mix(in srgb,var(--sec,var(--accent)) 7%,transparent),transparent 260px)}
   .up{color:var(--up)}.dn{color:var(--dn)}
   .ibtn{width:23px;height:23px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--panel2);
     color:var(--dim);font-size:13px;font-weight:700;font-style:italic;line-height:1;display:inline-flex;
@@ -138,11 +148,13 @@
      a ~20 fps en PC. Para regenerarlas: dev/bake.js */
   body::after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
     background:var(--bg) url("bg-dark.jpg") center/cover no-repeat;transform:translateZ(0)}
-  @media(prefers-color-scheme:light){ body::after{background-image:url("bg-light.jpg")} }
+  @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) body::after{background-image:url("bg-light.jpg")} }
+  html[data-theme="light"] body::after{background-image:url("bg-light.jpg")}
   /* pantalla vertical (telefono): version horneada en vertical, asi el film cae donde caia antes */
   @media(orientation:portrait){
     body::after{background-image:url("bg-dark-tall.jpg")}
-    @media(prefers-color-scheme:light){ body::after{background-image:url("bg-light-tall.jpg")} }
+    @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) body::after{background-image:url("bg-light-tall.jpg")} }
+    html[data-theme="light"] body::after{background-image:url("bg-light-tall.jpg")}
   }
   /* deslizar entre pestanas */
   .view{animation:slidein .22s ease}
@@ -214,7 +226,8 @@
   nav button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#04121d;
     transform:translateY(-5px);
     box-shadow:0 5px 0 color-mix(in srgb,var(--accent) 50%,#000),0 9px 18px rgba(0,0,0,.3)}
-  @media(prefers-color-scheme:light){ nav button[aria-current="true"]{color:#fff} }
+  @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) nav button[aria-current="true"]{color:#fff} }
+  html[data-theme="light"] nav button[aria-current="true"]{color:#fff}
   @media (prefers-reduced-motion:reduce){ nav button{transition:none} }
   @media(max-height:500px) and (orientation:landscape){
     :root{--navh:calc(8px + 48px + var(--navpad))}
@@ -253,7 +266,8 @@
     overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .cm{max-width:92%;font-size:15.5px;line-height:1.55;overflow-wrap:anywhere}
   .cm.u{align-self:flex-end;background:var(--accent);color:#04121d;padding:9px 13px;border-radius:16px 16px 4px 16px;white-space:pre-wrap}
-  @media(prefers-color-scheme:light){ .cm.u{color:#fff} }
+  @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) .cm.u{color:#fff} }
+  html[data-theme="light"] .cm.u{color:#fff}
   .cm.a{align-self:flex-start;background:var(--panel);border:1px solid var(--line);padding:10px 14px;border-radius:16px 16px 16px 4px}
   .cm.a p{margin:0 0 .6em}.cm.a p:last-child{margin-bottom:0}
   .cm.a ul,.cm.a ol{margin:.2em 0 .6em;padding-left:1.3em}
@@ -286,7 +300,8 @@
   .chatin textarea:focus{outline:none;border-color:var(--accent)}
   .chatsend{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#04121d;padding:0;
     display:flex;align-items:center;justify-content:center;flex:none}
-  @media(prefers-color-scheme:light){ .chatsend{color:#fff} }
+  @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) .chatsend{color:#fff} }
+  html[data-theme="light"] .chatsend{color:#fff}
   .chatsend:disabled{opacity:.4}
   .chatsend svg{width:20px;height:20px}
   .chatfoot{font-size:11.5px;color:var(--faint);text-align:center;padding:0 12px 6px;background:var(--panel)}
@@ -764,6 +779,11 @@
     <h3 style="font-size:14px;font-weight:650;margin-bottom:4px">Animaciones</h3>
     <p class="hint" id="motHint">El total que cuenta al abrir, la barra que se reacomoda, los gráficos que se dibujan y la entrada de las pestañas.</p>
     <button class="ldsnd" id="stMot" type="button" style="margin-top:0">Animaciones</button>
+  </div>
+  <div class="card" style="padding:16px;margin-bottom:16px">
+    <h3 style="font-size:14px;font-weight:650;margin-bottom:4px">Tema</h3>
+    <p class="hint">Claro u oscuro. «Según el sistema» sigue al modo del teléfono o del computador.</p>
+    <button class="ldsnd" id="stTheme" type="button" style="margin-top:0">Tema</button>
   </div>
   <p class="hint" id="appVer" style="text-align:center;margin:-4px 0 16px"></p>
 
@@ -2724,6 +2744,27 @@ function loadClose(){
   };
 })();
 
+/* tema: según el sistema, claro u oscuro. Se aplica al tiro, sin recargar */
+(function(){
+  var b=document.getElementById("stTheme"); if(!b) return;
+  var lbl={"":"Tema: según el sistema","light":"Tema: claro","dark":"Tema: oscuro"};
+  function cur(){ var t=document.documentElement.getAttribute("data-theme"); return t==="dark"||t==="light"?t:""; }
+  function metas(t){
+    [].forEach.call(document.querySelectorAll('meta[name="theme-color"]'),function(m){
+      if(!m.getAttribute("data-media")) m.setAttribute("data-media",m.getAttribute("media")||"");
+      if(t){ m.removeAttribute("media"); m.content = t==="dark" ? "#060d16" : "#eaeef4"; }
+      else { m.setAttribute("media",m.getAttribute("data-media")); m.content = /dark/.test(m.getAttribute("data-media")) ? "#060d16" : "#eaeef4"; }
+    });
+  }
+  function apply(t){
+    if(t) document.documentElement.setAttribute("data-theme",t); else document.documentElement.removeAttribute("data-theme");
+    try{ if(t) localStorage.setItem("mesa_theme",t); else localStorage.removeItem("mesa_theme"); }catch(e){}
+    metas(t); b.textContent=lbl[t];
+  }
+  metas(cur()); b.textContent=lbl[cur()];
+  b.onclick=function(){ var t=cur(); apply(t==="" ? "dark" : t==="dark" ? "light" : ""); try{ sfxTick(); }catch(e){} };
+})();
+
 /* ───────── formularios ───────── */
 function flash(id,txt,ok){
   var m=document.getElementById(id); m.textContent=txt;
@@ -2910,7 +2951,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v19";
+var APPV = "v20";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

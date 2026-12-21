@@ -173,6 +173,14 @@
   .lenis.lenis-stopped{overflow:clip}
   .lenis [data-lenis-prevent]{overscroll-behavior:contain}
   @keyframes slidein{from{opacity:0;transform:translateX(var(--dir,14px))}to{opacity:1;transform:none}}
+  /* Contorno neón que recorre el borde de los botones a velocidad fija (110 px/s, en cualquier tamaño).
+     Solo con animaciones prendidas; sin ellas los botones conservan su borde normal. */
+  .neon{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+  .neon rect{fill:none}
+  .neon .nt{stroke:color-mix(in srgb,var(--nc) 30%,transparent);stroke-width:1}
+  .neon .ng{stroke:var(--nc);stroke-width:5;stroke-opacity:.3;stroke-linecap:round}
+  .neon .nr{stroke:color-mix(in srgb,var(--nc) 55%,#fff);stroke-width:1.6;stroke-linecap:round}
+  .nz{border-color:transparent!important;--nc:var(--sec,var(--accent))}
 </style>
 </head>
 <body>
@@ -571,34 +579,38 @@
     .coin.img b{opacity:0}
     .coin.more{font:700 10px/1 var(--money);color:#cbd5e1;box-shadow:0 0 0 1.5px var(--line)}
     .sectfig .cv{font-size:11px;fill:var(--faint);font-variant-numeric:tabular-nums}
-    /* lluvia de monedas al elegir: caen por todo el recuadro girando sobre su eje, con canto de verdad (capas en 3D) */
+    /* lluvia de monedas al elegir: caen por el recuadro dando tumbos en 3D y terminan en una tina de agua con olas */
     #sectors{position:relative}
-    /* de fondo: detrás del gráfico y la lista, algo apagadas para que el texto se siga leyendo */
-    .srain{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0;opacity:.8}
-    .srain canvas{position:absolute;inset:0;width:100%;height:100%}
+    .srain{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0}
+    .srain canvas{position:absolute;left:0;bottom:0;width:100%}
     #sectors>*:not(.srain){position:relative;z-index:1}
-    .rc{position:absolute;top:0;left:0;width:var(--s);height:var(--s);perspective:380px;will-change:transform,opacity;backface-visibility:hidden}
-    .rc3{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:rcSpin var(--spin) linear infinite}
+    .rc{position:absolute;top:0;left:0;width:var(--s);height:var(--s);perspective:420px;will-change:transform,opacity;opacity:.92}
+    .rcx,.rc3{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+    .rcx{animation:rcTumX var(--px) linear infinite}
+    .rc3{animation:rcSpin var(--py) linear infinite}
     .rc3>*{position:absolute;inset:0;border-radius:50%}
-    .rc3 .coin{--cz:var(--s);width:100%;height:100%;backface-visibility:hidden}
-    /* filtro negro encima del logo: monedas de fondo, más sobrias */
-    .rc3 .coin::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(0,0,0,.22),rgba(0,0,0,.5))}
-    /* el canto: discos apilados en profundidad, más claros al centro como metal */
-    /* canto metálico: sombreado de cilindro (claro arriba y abajo, oscuro al medio), teñido del color del sector */
-    .rc3 i{background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 35%,#e8edf3) 0%,color-mix(in srgb,var(--cc) var(--k),#0a0f15) 45%,
-      color-mix(in srgb,var(--cc) 30%,#05080c) 60%,color-mix(in srgb,var(--cc) 40%,#c9d2dc) 100%)}
-    /* cara pulida: aro de metal + reflejo que cruza la moneda a la par del giro */
-    .rc3 .coin .rim{position:absolute;inset:0;border-radius:50%;z-index:2;
-      background:conic-gradient(from 30deg,#ffffffd0,#5b6570 18%,#f4f7fa 32%,#2a3038 50%,#e6ebf0 66%,#4a535d 82%,#ffffffd0);
-      -webkit-mask:radial-gradient(circle,transparent calc(50% - 3px),#000 calc(50% - 2.5px));mask:radial-gradient(circle,transparent calc(50% - 3px),#000 calc(50% - 2.5px));opacity:.85}
+    /* cara: metal anodizado del color de la marca (no plata), con el logo encima y un filtro oscuro */
+    .rc3 .coin{--cz:var(--s);width:100%;height:100%;backface-visibility:hidden;box-shadow:none;
+      background:radial-gradient(circle at 50% 50%,transparent 58%,rgba(0,0,0,.35) 100%),
+        conic-gradient(from 20deg,color-mix(in srgb,var(--mc) 70%,#fff),color-mix(in srgb,var(--mc) 55%,#000) 22%,color-mix(in srgb,var(--mc) 85%,#fff) 38%,
+        color-mix(in srgb,var(--mc) 45%,#000) 60%,color-mix(in srgb,var(--mc) 75%,#fff) 80%,color-mix(in srgb,var(--mc) 70%,#fff))}
+    .rc3 .coin::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(0,0,0,.18),rgba(0,0,0,.48))}
+    /* brillo dinámico: una franja que cruza con el giro en Y y un destello que sube y baja con el giro en X */
     .rc3 .coin .gl{position:absolute;inset:0;border-radius:50%;z-index:3;mix-blend-mode:screen;
-      background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.08) 40%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.08) 60%,transparent 70%) 0 0/300% 100% no-repeat;
-      animation:glare var(--spin) linear infinite}
-    .rc3 .coin.rb .gl{animation-delay:calc(var(--spin)/-2)}
-    @keyframes glare{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
-    .rc3 .coin .sp{position:absolute;inset:0;border-radius:50%;z-index:2;
-      background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 38%),radial-gradient(circle at 70% 80%,rgba(255,255,255,.08),transparent 40%)}
+      background:linear-gradient(110deg,transparent 28%,rgba(255,255,255,.1) 40%,rgba(255,255,255,.85) 50%,rgba(255,255,255,.1) 60%,transparent 72%) 0 0/320% 100% no-repeat;
+      animation:glare var(--py) linear infinite}
+    .rc3 .coin .hl{position:absolute;inset:0;border-radius:50%;z-index:3;mix-blend-mode:screen;
+      background:radial-gradient(ellipse 60% 35% at 50% 50%,rgba(255,255,255,.55),transparent 70%) 0 0/100% 300% no-repeat;
+      animation:glareY var(--px) ease-in-out infinite}
+    .rc3 .coin.rb .gl{animation-delay:calc(var(--py)/-2)}
+    .rc3 .coin.rb .hl{animation-delay:calc(var(--px)/-2)}
+    @keyframes glare{0%{background-position:125% 0;opacity:.3}45%{opacity:1}60%,100%{background-position:-25% 0;opacity:.2}}
+    @keyframes glareY{0%,100%{background-position:0 120%;opacity:.2}50%{background-position:0 -20%;opacity:.9}}
+    /* canto: discos apilados con sombreado de cilindro, del mismo metal */
+    .rc3 i{background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 60%,#fff) 0%,color-mix(in srgb,var(--mc) var(--k),#000) 45%,
+      color-mix(in srgb,var(--mc) 40%,#000) 62%,color-mix(in srgb,var(--mc) 70%,#fff) 100%)}
     @keyframes rcSpin{to{transform:rotateY(360deg)}}
+    @keyframes rcTumX{from{transform:rotateX(var(--x0)) rotateZ(var(--z0))}to{transform:rotateX(calc(var(--x0) + 360deg)) rotateZ(var(--z0))}}
     /* la fila de empresas que componen lo elegido */
     .sdeck{margin:4px 0 6px;padding:10px 2px 4px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
     .sdh{display:flex;align-items:baseline;gap:8px;padding:0 4px 8px;font-size:13px;min-width:0}
@@ -2332,90 +2344,140 @@ function logoColor(tk,fb,cb){
   im.onerror=function(){ cb(fb); };
   im.src=LOGO_URL+encodeURIComponent(tk)+".png";
 }
-/* Lluvia de monedas: las empresas de lo elegido caen por el recuadro girando, y al tocar el suelo
-   revientan en agua del color de su logo. Las que pesan más, más grandes y más veces (máx. un tercio).
-   Solo con animaciones prendidas; se limpia sola. */
+/* Color vivo: misma tonalidad, pero saturado y luminoso (para el agua) */
+function vivid(c){
+  var m=/rgb\((\d+),(\d+),(\d+)\)/.exec(c), r,g,b;
+  if(m){ r=+m[1]; g=+m[2]; b=+m[3]; } else if(/^#[0-9a-f]{6}$/i.test(c)){ var n=parseInt(c.slice(1),16); r=n>>16; g=(n>>8)&255; b=n&255; } else return [80,160,255];
+  r/=255; g/=255; b/=255; var mx=Math.max(r,g,b), mn=Math.min(r,g,b), h=0, l=(mx+mn)/2, d=mx-mn, sa=d?d/(1-Math.abs(2*l-1)):0;
+  if(d){ h= mx===r?((g-b)/d)%6 : mx===g?(b-r)/d+2 : (r-g)/d+4; h*=60; if(h<0) h+=360; }
+  sa=Math.max(sa,0.85); l=Math.min(0.62,Math.max(0.5,l));
+  var C=(1-Math.abs(2*l-1))*sa, X=C*(1-Math.abs((h/60)%2-1)), q=l-C/2, o=[[C,X,0],[X,C,0],[0,C,X],[0,X,C],[X,0,C],[C,0,X]][Math.floor(h/60)%6];
+  return [Math.round((o[0]+q)*255),Math.round((o[1]+q)*255),Math.round((o[2]+q)*255)];
+}
+/* Lluvia de monedas: las empresas de lo elegido caen por el recuadro dando tumbos, aceleran como algo que cae
+   de verdad y se hunden en una tina de agua del color de sus logos, que se llena, hace olas y salpica.
+   Las que pesan más, más grandes y más veces (máx. un tercio). Solo con animaciones prendidas; se limpia sola. */
 var RAIN=null;
 function coinRain(box,o){
   if(RAIN){ RAIN.stop(); RAIN=null; }
   var H=box.offsetHeight, Wd=box.offsetWidth; if(!H||!Wd) return;
   var rain=el("div",{class:"srain","aria-hidden":"true"}); box.insertBefore(rain,box.firstChild);
-  var dpr=Math.min(2,window.devicePixelRatio||1), cv=el("canvas"); cv.width=Wd*dpr; cv.height=H*dpr; rain.appendChild(cv);
+  var CH=Math.min(H,340), LV=Math.round(Math.min(46,Math.max(30,H*0.04)));   /* alto del lienzo del agua y nivel de la tina */
+  var dpr=Math.min(2,window.devicePixelRatio||1), cv=el("canvas"); cv.width=Wd*dpr; cv.height=CH*dpr; cv.style.height=CH+"px"; rain.appendChild(cv);
   var g=cv.getContext("2d"); g.scale(dpr,dpr);
   var tks=o.unds.slice(0,14), tot=0; tks.forEach(function(t){ tot+=o.und[t]; });
-  var n=Math.max(14,Math.min(26,Math.round(Wd/22))), list=[];
+  var n=Math.max(14,Math.min(24,Math.round(Wd/24))), list=[];
   tks.forEach(function(t){ var k=Math.max(1,Math.min(Math.ceil(n/3),Math.round(o.und[t]/tot*n))); for(var i=0;i<k;i++) list.push(t); });
   if(list.length>n) list.length=n;
   while(list.length<Math.min(n,tks.length*3)) list.push(tks[list.length%tks.length]);
   list.sort(function(){ return Math.random()-.5; });
-  var cols={}; tks.forEach(function(t){ cols[t]=o.c; logoColor(t,o.c,function(c){ cols[t]=c; }); });
-  var lanes=list.length, coins=[], drops=[], pools=[];
+  var cols={}, faces={};
+  tks.forEach(function(t){ cols[t]=o.c; faces[t]=[];
+    logoColor(t,o.c,function(c){ cols[t]=c; faces[t].forEach(function(f){ f.style.setProperty("--mc",c); }); }); });
+  var lanes=list.length, coins=[];
   list.forEach(function(t,i){
-    var w=o.und[t]/tot, sz=Math.round(26+Math.min(1,Math.sqrt(w)*1.6)*22+Math.random()*6);
-    var th=Math.max(5,Math.round(sz*0.17)), c3=el("div",{class:"rc3",style:"--spin:"+(1.1+Math.random()*1.1).toFixed(2)+"s"});
-    /* canto: un disco por pixel de grosor (máx. 10), así de canto se ve macizo y no a rayas */
-    var nd=Math.min(10,th+1);
-    for(var z=0;z<nd;z++){ var zz=-th/2+th*z/(nd-1), k=Math.round(30+40*(1-Math.abs(zz)/(th/2+0.01)));
+    var w=o.und[t]/tot, sz=Math.round(28+Math.min(1,Math.sqrt(w)*1.6)*22+Math.random()*6);
+    var th=Math.max(5,Math.round(sz*0.17)), nd=Math.min(10,th+1);
+    var py=(0.9+Math.random()*1.0).toFixed(2), px=(1.6+Math.random()*1.8).toFixed(2);
+    var c3=el("div",{class:"rc3"});
+    for(var z=0;z<nd;z++){ var zz=-th/2+th*z/(nd-1), k=Math.round(35+35*(1-Math.abs(zz)/(th/2+0.01)));
       c3.appendChild(el("i",{style:"transform:translateZ("+zz.toFixed(2)+"px);--k:"+k+"%"})); }
     var f=coin(t,o.c); f.style.transform="translateZ("+(th/2+0.6)+"px)"; f.classList.add("rf");
     var b=coin(t,o.c); b.style.transform="rotateY(180deg) translateZ("+(th/2+0.6)+"px)"; b.classList.add("rb");
-    [f,b].forEach(function(face){ face.appendChild(el("u",{class:"sp"})); face.appendChild(el("u",{class:"rim"})); face.appendChild(el("u",{class:"gl"})); });
+    [f,b].forEach(function(face){ face.appendChild(el("u",{class:"gl"})); face.appendChild(el("u",{class:"hl"})); });
     c3.appendChild(f); c3.appendChild(b);
-    var rc=el("div",{class:"rc",style:"--s:"+sz+"px;--cc:"+o.c},[c3]); rain.appendChild(rc);
+    var rx=el("div",{class:"rcx",style:"--x0:"+Math.round(Math.random()*360)+"deg;--z0:"+Math.round((Math.random()-.5)*50)+"deg"},[c3]);
+    var rc=el("div",{class:"rc",style:"--s:"+sz+"px;--cc:"+o.c+";--mc:"+(cols[t]||o.c)+";--py:"+py+"s;--px:"+px+"s"},[rx]);
+    faces[t].push(rc); rain.appendChild(rc);
     coins.push({t:t,el:rc,s:sz,x:(i+0.2+Math.random()*0.6)/lanes*Wd,
-      del:Math.random()*1.5, dur:(1.7+Math.random()*0.9+(1-w)*0.3)/0.6,   /* 40% más lenta que antes */
-      sway:(Math.random()-.5)*60, rot:(Math.random()-.5)*24, done:false});
+      del:Math.random()*1.6, dur:(2.5+Math.random()*1.1+(1-w)*0.4),
+      sway:(Math.random()-.5)*70, rot:(Math.random()-.5)*40, done:false});
     rc.style.transform="translate3d(-999px,-200px,0)";
   });
-  function splash(cn){
-    var c=cols[cn.t]||o.c, x=cn.x+cn.sway, y=H-2, m=cn.s/36;
-    for(var i=0;i<14+Math.round(m*6);i++){ var a=-Math.PI/2+(Math.random()-.5)*2.3, v=(120+Math.random()*260)*Math.sqrt(m);
-      drops.push({x:x+(Math.random()-.5)*cn.s*.5,y:y-2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:1.4+Math.random()*2.6*m,c:c,life:1}); }
-    pools.push({x:x,c:c,w:cn.s*.6,a:0.9,t:0});
+  /* ── la tina: columnas de agua con resortes (olas que se propagan) y color que se mezcla ── */
+  var NC=Math.max(40,Math.round(Wd/4)), dx=Wd/(NC-1), hgt=new Float32Array(NC), vel=new Float32Array(NC),
+      ld=new Float32Array(NC), rd=new Float32Array(NC), base=vivid(o.c), CR=[],CG=[],CB=[];
+  for(var q=0;q<NC;q++){ CR[q]=base[0]; CG[q]=base[1]; CB[q]=base[2]; }
+  var level=0, drops=[], bubbles=[];
+  var first=Infinity, lastHit=0; coins.forEach(function(cn){ first=Math.min(first,cn.del+cn.dur); lastHit=Math.max(lastHit,cn.del+cn.dur); });
+  function surf(x){ var i=Math.max(0,Math.min(NC-1,Math.round(x/dx))); return CH-level+hgt[i]; }
+  function hit(cn){
+    var c=vivid(cols[cn.t]||o.c), x=cn.x+cn.sway, ci=Math.round(x/dx), rad=Math.max(2,Math.round(cn.s*0.6/dx)), m=cn.s/36;
+    for(var i=ci-rad;i<=ci+rad;i++){ if(i<0||i>=NC) continue; var f=1-Math.abs(i-ci)/(rad+1); vel[i]+=7*m*f; }
+    var cr=Math.round(cn.s*1.6/dx);
+    for(i=ci-cr;i<=ci+cr;i++){ if(i<0||i>=NC) continue; var a=0.85*(1-Math.abs(i-ci)/(cr+1));
+      CR[i]+= (c[0]-CR[i])*a; CG[i]+=(c[1]-CG[i])*a; CB[i]+=(c[2]-CB[i])*a; }
+    var y=surf(x), nn=26+Math.round(m*16);
+    for(i=0;i<nn;i++){ var an=-Math.PI/2+(Math.random()-.5)*1.9, v=(260+Math.random()*420)*Math.sqrt(m);
+      drops.push({x:x+(Math.random()-.5)*cn.s*.6,y:y-2,vx:Math.cos(an)*v,vy:Math.sin(an)*v,r:1.6+Math.random()*2.8*m,c:c,life:1}); }
+    for(i=0;i<8;i++) bubbles.push({x:x+(Math.random()-.5)*cn.s,y:y+6+Math.random()*LV*.6,r:1+Math.random()*2.5,vy:-(20+Math.random()*40),life:1});
   }
-  /* la caída la anima el navegador (Web Animations, en la tarjeta gráfica): 60 puntos de la curva por moneda,
-     así va fluida a 60 o 120 cuadros aunque el teléfono esté ocupado. Al terminar, la moneda revienta. */
-  var pending=coins.length, raf=0, running=false, t0=null, last=null;
+  function step(){
+    for(var i=0;i<NC;i++){ var acc=-0.022*hgt[i]-0.018*vel[i]; hgt[i]+=vel[i]; vel[i]+=acc; }
+    for(var j=0;j<6;j++){
+      for(i=0;i<NC;i++){ if(i>0){ ld[i]=0.24*(hgt[i]-hgt[i-1]); vel[i-1]+=ld[i]; } if(i<NC-1){ rd[i]=0.24*(hgt[i]-hgt[i+1]); vel[i+1]+=rd[i]; } }
+      for(i=0;i<NC;i++){ if(i>0) hgt[i-1]+=ld[i]; if(i<NC-1) hgt[i+1]+=rd[i]; }
+    }
+    for(i=0;i<NC;i++){ if(hgt[i]>LV*0.9) hgt[i]=LV*0.9; if(hgt[i]<-LV*1.6) hgt[i]=-LV*1.6; }
+    for(i=1;i<NC-1;i++){ CR[i]+=((CR[i-1]+CR[i+1])/2-CR[i])*0.06; CG[i]+=((CG[i-1]+CG[i+1])/2-CG[i])*0.06; CB[i]+=((CB[i-1]+CB[i+1])/2-CB[i])*0.06; }
+  }
+  function drawWater(){
+    if(level<=0.5) return;
+    var top=CH-level;
+    g.beginPath(); g.moveTo(0,CH); g.lineTo(0,top+hgt[0]);
+    for(var i=1;i<NC;i++){ var xm=(i-0.5)*dx; g.quadraticCurveTo((i-1)*dx,top+hgt[i-1],xm,top+(hgt[i-1]+hgt[i])/2); }
+    g.lineTo(Wd,top+hgt[NC-1]); g.lineTo(Wd,CH); g.closePath();
+    var gr=g.createLinearGradient(0,0,Wd,0), st=Math.max(1,Math.round(NC/40));
+    for(i=0;i<NC;i+=st) gr.addColorStop(i/(NC-1),"rgb("+(CR[i]|0)+","+(CG[i]|0)+","+(CB[i]|0)+")");
+    g.globalAlpha=0.92; g.fillStyle=gr; g.fill();
+    var sh=g.createLinearGradient(0,top-LV,0,CH); sh.addColorStop(0,"rgba(255,255,255,.35)"); sh.addColorStop(0.35,"rgba(255,255,255,0)"); sh.addColorStop(1,"rgba(0,0,20,.35)");
+    g.globalAlpha=1; g.fillStyle=sh; g.fill();
+    g.beginPath(); g.moveTo(0,top+hgt[0]);
+    for(i=1;i<NC;i++){ var xm2=(i-0.5)*dx; g.quadraticCurveTo((i-1)*dx,top+hgt[i-1],xm2,top+(hgt[i-1]+hgt[i])/2); }
+    g.strokeStyle="rgba(255,255,255,.8)"; g.lineWidth=1.6; g.shadowColor="rgba(255,255,255,.9)"; g.shadowBlur=8; g.stroke(); g.shadowBlur=0;
+  }
+  /* caída: la anima el navegador (Web Animations) con 70 puntos de una curva que acelera fuerte, como algo que cae */
+  var pending=coins.length, raf=0, t0=null, last=null, acc0=0;
   coins.forEach(function(cn){
-    var floor=H-cn.s*0.5-2, fr=[], N=60;
-    for(var i=0;i<=N;i++){ var e=i/N; e=e*e*(1.35-0.35*e);
-      var y=-cn.s-20+(floor+cn.s+20)*e, sw=cn.sway*Math.sin(e*Math.PI*0.9);
-      fr.push({transform:"translate3d("+(cn.x+sw-cn.s/2).toFixed(2)+"px,"+(y-cn.s/2).toFixed(2)+"px,0) rotate("+(cn.rot*(1-2*e)).toFixed(2)+"deg)"}); }
-    cn.sway=cn.sway*Math.sin(Math.PI*0.9);
+    var floorY=H-LV-cn.s*0.15, fr=[], N=70;
+    for(var i=0;i<=N;i++){ var k=i/N, e=0.08*k+0.92*Math.pow(k,2.7);
+      var y=-cn.s-30+(floorY+cn.s+30)*e, sw=cn.sway*Math.sin(k*Math.PI*0.85);
+      fr.push({transform:"translate3d("+(cn.x+sw-cn.s/2).toFixed(2)+"px,"+(y-cn.s/2).toFixed(2)+"px,0) rotate("+(cn.rot*(1-2*k)).toFixed(2)+"deg)"}); }
+    cn.sway=cn.sway*Math.sin(Math.PI*0.85);
     var endT=fr[N].transform;
     if(!cn.el.animate){ pending--; cn.done=true; return; }
     var an=cn.el.animate(fr,{duration:cn.dur*1000,delay:cn.del*1000,easing:"linear",fill:"both"});
     an.onfinish=function(){ if(cn.done) return; cn.done=true; pending--;
-      cn.el.animate([{transform:endT,opacity:1},{transform:endT+" translateY("+(cn.s*0.35)+"px) scale(1.4,.12)",opacity:0}],{duration:150,easing:"ease-in",fill:"forwards"});
-      splash(cn); go(); };
+      cn.el.animate([{transform:endT,opacity:.92},{transform:endT+" translateY("+(cn.s*0.9)+"px) scale(.9,.7)",opacity:0}],{duration:320,easing:"ease-in",fill:"forwards"});
+      hit(cn); };
   });
-  function go(){ if(!running){ running=true; last=null; raf=requestAnimationFrame(frame); } }
   function frame(ts){
-    if(last===null) last=ts; var dt=Math.min(0.033,(ts-last)/1000); last=ts;
-    var alive=false;
-    g.clearRect(0,0,Wd,H);
-    /* charcos: se abren y se escurren */
-    pools.forEach(function(p){ p.t+=dt; p.w+=dt*70; p.a=Math.max(0,0.9-p.t*0.55); if(p.a<=0) return; alive=true;
-      var gr=g.createRadialGradient(p.x,H,0,p.x,H,p.w); gr.addColorStop(0,p.c); gr.addColorStop(1,"rgba(0,0,0,0)");
-      g.globalAlpha=p.a*0.8; g.fillStyle=gr; g.beginPath(); g.ellipse(p.x,H,p.w,Math.max(3,p.w*0.16),0,Math.PI,0); g.fill(); });
-    /* gotas: suben con la salpicadura, caen y se estiran con la velocidad */
-    drops.forEach(function(d){ if(d.life<=0) return; alive=true;
-      d.vy+=1100*dt; d.x+=d.vx*dt; d.y+=d.vy*dt; d.vx*=0.995;
-      if(d.y>H+6) { d.life=0; return; }
-      if(d.y>H-3&&d.vy>0){ d.life-=dt*2.2; }
-      var sp=Math.sqrt(d.vx*d.vx+d.vy*d.vy), st=Math.min(3.2,1+sp/260);
-      g.globalAlpha=Math.max(0,Math.min(1,d.life))*0.95; g.fillStyle=d.c;
+    if(t0===null){ t0=last=ts; } var t=(ts-t0)/1000, dt=Math.min(0.05,(ts-last)/1000); last=ts;
+    /* la tina se llena justo antes de la primera moneda y se vacía al final */
+    var target = t<first-0.6 ? 0 : (t<lastHit+1.8 ? LV : Math.max(0,LV*(1-(t-lastHit-1.8)/0.9)));
+    level+=(target-level)*Math.min(1,dt*6);
+    acc0+=dt; var ns=0; while(acc0>=1/60 && ns<4){ step(); acc0-=1/60; ns++; }
+    g.clearRect(0,0,Wd,CH);
+    drawWater();
+    var alive=t<lastHit+2.9;
+    bubbles.forEach(function(b){ if(b.life<=0) return; b.y+=b.vy*dt; b.life-=dt*1.2; var s0=surf(b.x); if(b.y<s0+2) b.life=0;
+      g.globalAlpha=Math.max(0,b.life)*0.7; g.strokeStyle="#fff"; g.lineWidth=1; g.beginPath(); g.arc(b.x,b.y,b.r,0,Math.PI*2); g.stroke(); });
+    drops.forEach(function(d){ if(d.life<=0) return;
+      d.vy+=1500*dt; d.x+=d.vx*dt; d.y+=d.vy*dt;
+      if(d.vy>0&&d.y>surf(d.x)){ d.life=0; var ci=Math.round(d.x/dx); if(ci>=0&&ci<NC) vel[ci]+=d.r*0.35; return; }
+      if(d.y>CH+10||d.x<-10||d.x>Wd+10){ d.life=0; return; }
+      var sp=Math.sqrt(d.vx*d.vx+d.vy*d.vy), stt=Math.min(3.6,1+sp/240);
+      g.globalAlpha=0.95; g.fillStyle="rgb("+d.c[0]+","+d.c[1]+","+d.c[2]+")";
       g.save(); g.translate(d.x,d.y); g.rotate(Math.atan2(d.vy,d.vx)-Math.PI/2);
-      g.beginPath(); g.ellipse(0,0,d.r,d.r*st,0,0,Math.PI*2); g.fill();
-      g.globalAlpha*=0.55; g.fillStyle="#fff"; g.beginPath(); g.arc(-d.r*.3,-d.r*st*.25,d.r*.32,0,Math.PI*2); g.fill();
+      g.beginPath(); g.ellipse(0,0,d.r,d.r*stt,0,0,Math.PI*2); g.fill();
+      g.globalAlpha=0.6; g.fillStyle="#fff"; g.beginPath(); g.arc(-d.r*.3,-d.r*stt*.25,d.r*.3,0,Math.PI*2); g.fill();
       g.restore(); });
     g.globalAlpha=1;
-    if(alive) raf=requestAnimationFrame(frame);
-    else { running=false; if(pending<=0) stop(); }
+    if(alive) raf=requestAnimationFrame(frame); else stop();
   }
   function stop(){ cancelAnimationFrame(raf); coins.forEach(function(cn){ cn.done=true; }); if(rain.parentNode) rain.remove(); if(RAIN===api) RAIN=null; }
   var api={stop:stop}; RAIN=api;
-  if(pending<=0) stop();
+  raf=requestAnimationFrame(frame);
 }
 function renderSectors(){
   var box=document.getElementById("sectors"); if(!box) return;
@@ -3599,7 +3661,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v31";
+var APPV = "v32";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){
@@ -3618,6 +3680,49 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   });
 }
 (function(){ var n=document.getElementById("appVer"); if(n) n.textContent="Versión de la app: "+APPV; })();
+</script>
+<script>
+/* Neón en los botones: un trazo de luz recorre el perímetro de cada botón a la misma velocidad.
+   Se anima con Web Animations y solo mientras el botón está en pantalla. */
+(function(){
+  if(!(window.MOTION&&MOTION.on)||!window.ResizeObserver||!window.IntersectionObserver||!Element.prototype.animate) return;
+  var SPEED=110, NS="http://www.w3.org/2000/svg", SKIP=".bars .seg,.bars .ss";
+  function mk(t,c){ var e=document.createElementNS(NS,t); if(c) e.setAttribute("class",c); return e; }
+  var ro=new ResizeObserver(function(es){ es.forEach(function(e){ size(e.target); }); });
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ var n=e.target.__neon; if(!n) return;
+    n.vis=e.isIntersecting; n.anims.forEach(function(a){ if(n.vis) a.play(); else a.pause(); }); }); });
+  function size(b){
+    var n=b.__neon; if(!n) return; var w=b.offsetWidth, h=b.offsetHeight; if(!w||!h) return;
+    if(n.w===w&&n.h===h) return; n.w=w; n.h=h;
+    var cs=getComputedStyle(b), rad=Math.min(parseFloat(cs.borderTopLeftRadius)||0,w/2,h/2), i=0.75;
+    var rw=w-2*i, rh=h-2*i, rr=Math.max(0,rad-i), per=2*(rw+rh)-(8-2*Math.PI)*rr;
+    n.rects.forEach(function(r){ r.setAttribute("x",i); r.setAttribute("y",i); r.setAttribute("width",rw); r.setAttribute("height",rh); r.setAttribute("rx",rr); r.setAttribute("ry",rr); });
+    var dash=Math.max(14,Math.min(60,per*0.22)), off=-Math.random()*per;
+    n.anims.forEach(function(a){ a.cancel(); }); n.anims=[];
+    [n.rects[1],n.rects[2]].forEach(function(r){
+      r.style.strokeDasharray=dash+" "+(per-dash);
+      var a=r.animate([{strokeDashoffset:off},{strokeDashoffset:off-per}],{duration:per/SPEED*1000,iterations:Infinity});
+      if(!n.vis) a.pause(); n.anims.push(a); });
+  }
+  function neonize(b){
+    if(b.__neon||b.matches(SKIP)) return;
+    if(getComputedStyle(b).position==="static") b.style.position="relative";
+    var svg=mk("svg","neon"); svg.setAttribute("aria-hidden","true");
+    var rects=[mk("rect","nt"),mk("rect","ng"),mk("rect","nr")]; rects.forEach(function(r){ svg.appendChild(r); });
+    b.appendChild(svg); b.classList.add("nz");
+    b.__neon={svg:svg,rects:rects,anims:[],vis:false,w:0,h:0};
+    ro.observe(b); io.observe(b);
+  }
+  function scan(){
+    document.querySelectorAll("button:not(.nz)").forEach(neonize);
+    /* si un botón cambió su texto (sonido, tema...) el trazo se borró: se vuelve a poner */
+    document.querySelectorAll("button.nz").forEach(function(b){ var n=b.__neon; if(n&&n.svg.parentNode!==b){ b.appendChild(n.svg); n.w=0; size(b); } });
+  }
+  var pend=0;
+  new MutationObserver(function(){ if(pend) return; pend=requestAnimationFrame(function(){ pend=0; scan(); }); })
+    .observe(document.body,{childList:true,subtree:true});
+  scan();
+})();
 </script>
 </body>
 </html>

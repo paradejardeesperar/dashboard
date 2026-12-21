@@ -65,7 +65,7 @@ Para probarlo: pestaña Actions → Precios → Run workflow. GitHub pausa los c
 
 La sección Gastos se llena sola con los avisos de compra y transferencia que el banco manda por correo (Banco de Chile y Copec Pay). Nada se conecta al banco ni usa sus claves: un script de Google en tu Gmail manda esos avisos a la función `mesa-gastos`, que saca monto, comercio, fecha y últimos 4 dígitos y los guarda en la colección `gastos`. La publicidad se descarta. Si un aviso no se entiende, aparece como "Sin leer bien" para ajustar las reglas.
 
-1. **Función en Supabase.** Despliega `supabase/functions/mesa-gastos` igual que `mesa-chat` (Edge Functions → Deploy new function, pega `index.ts`) y apaga "Verify JWT".
+1. **Función en Supabase.** Despliega `supabase/functions/mesa-gastos` igual que `mesa-chat` (Edge Functions → Deploy new function, pega `index.ts`). Supabase la dejó con el nombre `mesa_gastos` (guion bajo), que es el que usa el script y apaga "Verify JWT".
 2. **Script de Google.** En script.google.com crea un proyecto nuevo, pega `scripts/gastos-gmail.gs` y ejecuta `generarLlave`. En el registro aparece una llave larga.
 3. **Secretos de la función** (Edge Functions → Secrets): `GASTOS_TOKEN` = esa llave, y `MESA_OWNER` = tu id de usuario (ya lo tienes para el chat).
 4. De vuelta en el script, ejecuta `instalar` y acepta los permisos. Queda revisando cada 10 minutos. Para traer los últimos 90 días, ejecuta `cargarHistorial`.

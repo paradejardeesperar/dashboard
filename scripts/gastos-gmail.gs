@@ -15,7 +15,7 @@
  * No lee otros correos que los de REMITENTES, no borra nada y no responde correos.
  */
 
-var URL_FUNCION = "https://smcacexkrhadtdcaulif.supabase.co/functions/v1/mesa-gastos";
+var URL_FUNCION = "https://smcacexkrhadtdcaulif.supabase.co/functions/v1/mesa_gastos";
 // Quién manda los avisos. Si tu banco usa otra dirección, agrégala aquí.
 var REMITENTES = ["bancochile.cl", "bancoedwards.cl", "copec.cl", "copecpay.cl"];
 var ETIQUETA = "mesa-registrado";

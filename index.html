@@ -36,7 +36,7 @@
        Pasan por variables para poder simularlas en pruebas */
     --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
     --sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
-    --gut:14px;--navpad:max(13px,var(--sab));--navh:calc(11px + 60px + var(--navpad))}
+    --gut:14px;--navpad:max(13px,var(--sab));--navh:calc(6px + 56px + var(--navpad))}
   /* tema: sigue al sistema, salvo que en Ajustes se elija claro u oscuro (atributo data-theme en <html>).
      Cada regla de modo claro va dos veces: dentro del @media si no se forzó oscuro, y suelta si se forzó claro */
   @media(prefers-color-scheme:light){html:not([data-theme="dark"]){--bg:#eaeef4;--panel:#fff;--panel2:#e4eaf1;--line:#bbc9d7;--tx:#06101a;
@@ -114,7 +114,7 @@
   .ldbarw{margin-top:26px;height:14px;border-radius:999px;background:var(--panel2);
     border:1px solid var(--line);overflow:hidden}
   .ldbar{display:block;height:100%;width:0;border-radius:999px;
-    background:linear-gradient(90deg,var(--accent),var(--moneyc));transition:width .35s ease}
+    background:linear-gradient(90deg,var(--accent),var(--moneyc))}
   .ldfoot{display:flex;justify-content:space-between;margin-top:9px;font-size:12.5px;color:var(--faint);
     font-variant-numeric:tabular-nums}
   .ldgo{margin-top:24px;width:100%;padding:15px 18px;border:0;border-radius:13px;font-size:17px;
@@ -158,20 +158,12 @@
   }
   /* deslizar entre pestanas */
   .view{animation:slidein .22s ease}
-  /* deslizar con el dedo: la pestaña siguiente entra como una hoja, con su propia foto de fondo encima de la actual */
+  /* deslizar: las pestañas forman una tira; la vecina se pone al lado (misma capa, sin fondo propio) y las dos
+     se mueven juntas con el dedo */
   main{touch-action:pan-y pinch-zoom}
-  .swov{position:fixed;inset:0;z-index:45;overflow:hidden;pointer-events:none;will-change:transform;
-    background:var(--bg) url("bg-dark.jpg") center/cover no-repeat;box-shadow:0 0 40px rgba(0,0,0,.55)}
-  @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) .swov{background-image:url("bg-light.jpg")} }
-  html[data-theme="light"] .swov{background-image:url("bg-light.jpg")}
-  @media(orientation:portrait){
-    .swov{background-image:url("bg-dark-tall.jpg")}
-    @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) .swov{background-image:url("bg-light-tall.jpg")} }
-    html[data-theme="light"] .swov{background-image:url("bg-light-tall.jpg")}
-  }
+  .swov{position:fixed;inset:0;z-index:45;overflow:hidden;pointer-events:none;will-change:transform}
   .swov .view,.view.swcur{animation:none!important}
-  .swov::after{content:"";position:absolute;inset:0;pointer-events:none;background:#000;opacity:var(--sh,0)}
-  .view.swcur{will-change:transform,opacity;transform-origin:50% 40vh}
+  .view.swcur{will-change:transform}
   /* con GSAP cargado (motion.js) la entrada la anima GSAP en cascada, no esta animación */
   .motion .view{animation:none}
   /* la barra la mueve GSAP: sin transición CSS de left/width, que lo frenaría */
@@ -232,34 +224,49 @@
 
 
 <style>
-  nav{position:fixed;bottom:0;left:0;right:0;background:color-mix(in srgb,var(--panel) 94%,transparent);
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;align-items:center;gap:9px;z-index:50;
-    padding:11px max(12px,var(--sar)) var(--navpad) max(12px,var(--sal))}
-  nav button{width:64px;height:56px;background:var(--panel2);border:1px solid var(--line);border-radius:13px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);padding:0;
-    transition:transform .13s ease,background .13s ease,color .13s ease}
-  nav button:nth-child(3){width:78px;height:62px;border-radius:15px}
-  nav button svg{width:22px;height:22px;display:block;pointer-events:none}
-  nav button:nth-child(3) svg{width:26px;height:26px}
+  /* barra de pestañas: una hilera continua. Un resaltado viaja a la pestaña activa (y sigue al dedo al deslizar);
+     Inicio es una ficha más grande y de color, que sobresale de la barra */
+  nav{position:fixed;bottom:0;left:0;right:0;z-index:50;display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;align-items:end;
+    background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);padding:6px max(8px,var(--sar)) var(--navpad) max(8px,var(--sal))}
+  @media(min-width:700px){ nav{padding-left:calc(50vw - 330px);padding-right:calc(50vw - 330px)} }
+  nav button{position:relative;z-index:1;height:56px;width:auto;min-width:0;background:none;border:0;border-radius:14px;padding:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--faint);transition:color .25s ease}
+  nav button svg{width:23px;height:23px;display:block;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
   nav button span{font-size:10.5px;font-weight:650;letter-spacing:.02em;line-height:1;pointer-events:none}
-  nav button:hover{color:var(--tx);border-color:var(--accent)}
-  nav button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#04121d;
-    transform:translateY(-5px);
-    box-shadow:0 5px 0 color-mix(in srgb,var(--accent) 50%,#000),0 9px 18px rgba(0,0,0,.3)}
-  @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) nav button[aria-current="true"]{color:#fff} }
-  html[data-theme="light"] nav button[aria-current="true"]{color:#fff}
-  @media (prefers-reduced-motion:reduce){ nav button{transition:none} }
+  @media(hover:hover){ nav button:hover{color:var(--tx)} }
+  nav button[aria-current="true"]{color:var(--tx)}
+  nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.14)}
+  nav button[aria-current="true"] span{color:var(--accent)}
+  .navind{position:absolute;z-index:0;top:6px;height:56px;left:0;width:0;border-radius:15px;pointer-events:none;
+    background:color-mix(in srgb,var(--accent) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 32%,transparent);
+    transition:left .34s cubic-bezier(.2,.8,.2,1),width .34s cubic-bezier(.2,.8,.2,1)}
+  .navind.drag{transition:none}
+  /* Inicio: ficha de color que sobresale */
+  nav button[data-go="inicio"]{height:56px;justify-content:flex-end;padding-bottom:3px}
+  nav button[data-go="inicio"] .hm{position:absolute;left:50%;top:-24px;width:62px;height:58px;margin-left:-31px;border-radius:19px;
+    display:grid;place-items:center;color:#04121d;
+    background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent) 45%,color-mix(in srgb,var(--accent) 60%,var(--accent2)));
+    box-shadow:0 0 0 4px color-mix(in srgb,var(--panel) 94%,transparent),0 8px 20px color-mix(in srgb,var(--accent) 40%,transparent);
+    transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s ease}
+  nav button[data-go="inicio"] .hm svg{width:28px;height:28px;transform:none!important}
+  nav button[data-go="inicio"][aria-current="true"] .hm{transform:translateY(-3px) scale(1.06);
+    box-shadow:0 0 0 4px color-mix(in srgb,var(--panel) 94%,transparent),0 0 0 6px color-mix(in srgb,var(--accent) 55%,transparent),0 10px 26px color-mix(in srgb,var(--accent) 55%,transparent)}
+  @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) nav button[data-go="inicio"] .hm{color:#fff} }
+  html[data-theme="light"] nav button[data-go="inicio"] .hm{color:#fff}
+  @media (prefers-reduced-motion:reduce){ nav button,nav button svg,.navind{transition:none} }
   @media(max-height:500px) and (orientation:landscape){
-    :root{--navh:calc(8px + 48px + var(--navpad))}
-    nav{padding-top:8px;padding-bottom:max(8px,var(--sab))}
-    nav button{height:46px}
-    nav button:nth-child(3){height:50px}
+    :root{--navh:calc(6px + 46px + var(--navpad))}
+    nav{padding-bottom:max(6px,var(--sab))}
+    nav button,.navind{height:46px}
+    nav button[data-go="inicio"] .hm{top:-14px;height:48px}
   }
 </style>
 <nav>
   <button data-go="mercado" aria-label="Mercado" title="Mercado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20h17"/><path d="M4.5 15.5l4.5-4.5 3.2 3.2L20 7"/><path d="M20 7h-4.6M20 7v4.6"/></svg><span>Mercado</span></button>
   <button data-go="cartera" aria-label="Cartera" title="Cartera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v8.5h8.5"/><path d="M20.3 15.2A8.5 8.5 0 1 1 8.8 3.9"/><path d="M15 3.8a8.5 8.5 0 0 1 5.2 5.2"/></svg><span>Cartera</span></button>
-  <button data-go="inicio" aria-current="true" aria-label="Inicio" title="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2.5 2.5 0 0 1 2.5-2.5H17A2 2 0 0 1 19 7.5V9"/><path d="M3 8v9a2.5 2.5 0 0 0 2.5 2.5H19A2 2 0 0 0 21 17.5V15"/><path d="M21.5 9.5H17a2.5 2.5 0 0 0 0 5h4.5z"/></svg><span>Inicio</span></button>
+  <button data-go="inicio" aria-current="true" aria-label="Inicio" title="Inicio"><i class="hm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2.5 2.5 0 0 1 2.5-2.5H17A2 2 0 0 1 19 7.5V9"/><path d="M3 8v9a2.5 2.5 0 0 0 2.5 2.5H19A2 2 0 0 0 21 17.5V15"/><path d="M21.5 9.5H17a2.5 2.5 0 0 0 0 5h4.5z"/></svg></i><span>Inicio</span></button>
+  <i class="navind" aria-hidden="true"></i>
   <button data-go="plan" aria-label="Plan" title="Plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg><span>Plan</span></button>
   <button data-go="gastos" aria-label="Gastos" title="Gastos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-1.2-.8-1.2.8-2.4-1.6L6 20.5z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg><span>Gastos</span></button>
 </nav>
@@ -295,8 +302,7 @@
   @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) .setfab[aria-pressed="true"]{color:#fff} }
   html[data-theme="light"] .setfab[aria-pressed="true"]{color:#fff}
   body.chatopen .setfab,body.chatopen .chatfab{visibility:hidden}
-  @media(max-width:389px){ nav{gap:6px} nav button{width:58px} nav button:nth-child(3){width:70px} }
-  @media(max-width:350px){ nav{gap:4px} nav button{width:54px} nav button span{font-size:9.5px} }
+  @media(max-width:350px){ nav button span{font-size:9.5px} }
   .chat{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:var(--bg);
     padding:var(--sat) var(--sar) 0 var(--sal)}
   @media(min-width:900px){
@@ -400,12 +406,18 @@
   /* sub-pestañas: solo en pantalla chica; en el computador se ve todo junto */
   .subtabs{display:none}
   @media(max-width:899px){
-    .subtabs{display:flex;gap:4px;margin:-4px 0 20px;padding:4px;border-radius:13px;
-      background:color-mix(in srgb,var(--panel) 75%,transparent);border:1px solid var(--line);
-      backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-    .subtabs button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;color:var(--dim);font-size:14px;font-weight:650;
-      transition:background .2s ease,color .2s ease}
-    .subtabs button[aria-selected="true"]{background:var(--panel2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line),0 2px 8px rgba(0,0,0,.25)}
+    .subtabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin:-2px 0 22px}
+    .subtabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;height:76px;padding:0 4px;
+      border-radius:18px;border:1px solid color-mix(in srgb,var(--line) 85%,transparent);
+      background:color-mix(in srgb,var(--panel) 78%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+      color:var(--dim);font-size:13px;font-weight:650;transition:background .25s ease,color .25s ease,border-color .25s ease,transform .3s cubic-bezier(.3,1.6,.5,1)}
+    .subtabs button svg{width:24px;height:24px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+    .subtabs button span{line-height:1}
+    .subtabs button[aria-selected="true"]{color:var(--tx);border-color:color-mix(in srgb,var(--accent) 70%,transparent);
+      background:color-mix(in srgb,var(--accent) 17%,color-mix(in srgb,var(--panel) 85%,transparent));
+      box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 22%,transparent);transform:translateY(-2px)}
+    .subtabs button[aria-selected="true"] svg{color:var(--accent);transform:scale(1.12)}
+    .subtabs button:active{transform:scale(.96)}
     .view[data-sub]>section:not(.subon){display:none}
   }
   section{margin-bottom:28px}
@@ -636,7 +648,7 @@
 <!-- ───────────── CARTERA ───────────── -->
 <div class="view" id="v-cartera" hidden>
   <div class="phead"><h1>Cartera</h1><div class="phsub" id="phCartera"></div></div>
-  <div class="subtabs" role="tablist"><button type="button" role="tab" data-sub="s-pos" aria-selected="true">Posiciones</button><button type="button" role="tab" data-sub="s-sect" aria-selected="false">Sectores</button><button type="button" role="tab" data-sub="s-risk" aria-selected="false">Riesgo</button></div>
+  <div class="subtabs" role="tablist"><button type="button" role="tab" data-sub="s-pos" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10"/><circle cx="19" cy="17.5" r="1.3" fill="currentColor"/></svg><span>Posiciones</span></button><button type="button" role="tab" data-sub="s-sect" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v8.5h8.5"/><path d="M20.3 15.2A8.5 8.5 0 1 1 8.8 3.9"/><path d="M15 3.8a8.5 8.5 0 0 1 5.2 5.2"/></svg><span>Sectores</span></button><button type="button" role="tab" data-sub="s-risk" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M12 8v4.5"/><circle cx="12" cy="15.8" r=".9" fill="currentColor"/></svg><span>Riesgo</span></button></div>
   <style>
     .pos{display:flex;flex-direction:column}
     .prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);
@@ -841,7 +853,7 @@
 <!-- ───────────── MERCADO ───────────── -->
 <div class="view" id="v-mercado" hidden>
   <div class="phead"><h1>Mercado</h1><div class="phsub" id="phMercado"></div></div>
-  <div class="subtabs" role="tablist"><button type="button" role="tab" data-sub="s-brief" aria-selected="true">Reporte</button><button type="button" role="tab" data-sub="s-cong" aria-selected="false">Congreso</button></div>
+  <div class="subtabs" role="tablist"><button type="button" role="tab" data-sub="s-brief" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11.5v15H6.5A1.5 1.5 0 0 1 5 18z"/><path d="M16.5 8.5H19v9.5a1.5 1.5 0 0 1-3 0"/><path d="M8 8.5h5.5M8 12h5.5M8 15.5h3.5"/></svg><span>Reporte</span></button><button type="button" role="tab" data-sub="s-cong" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17M5 17.5h14"/><path d="M6.5 17.5V10M10 17.5V10M14 17.5V10M17.5 17.5V10"/><path d="M4.5 10h15L12 4z"/></svg><span>Congreso</span></button></div>
   <style>
     .brf{padding:17px}
     .bhead{font-size:21.5px;font-weight:650;line-height:1.3;letter-spacing:-.015em;margin-bottom:15px}
@@ -896,7 +908,7 @@
 <!-- ───────────── PLAN ───────────── -->
 <div class="view" id="v-plan" hidden>
   <div class="phead"><h1>Plan</h1><div class="phsub" id="phPlan"></div></div>
-  <div class="subtabs" role="tablist"><button type="button" role="tab" data-sub="s-guide" aria-selected="true">Guía</button><button type="button" role="tab" data-sub="s-pick" aria-selected="false">Destacado</button><button type="button" role="tab" data-sub="s-watch" aria-selected="false">Watchlist</button></div>
+  <div class="subtabs" role="tablist"><button type="button" role="tab" data-sub="s-guide" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Guía</span></button><button type="button" role="tab" data-sub="s-pick" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/></svg><span>Destacado</span></button><button type="button" role="tab" data-sub="s-watch" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Watchlist</span></button></div>
   <style>
     .gd{padding:18px}
       color:var(--dim);font-size:13.5px;font-weight:600}
@@ -3624,6 +3636,7 @@ function show(v,dir,instant){
   Array.prototype.forEach.call(document.querySelectorAll("nav button[data-go]"),function(b){
     b.setAttribute("aria-current", b.getAttribute("data-go")===v ? "true":"false");
   });
+  navInd(VIEWS.indexOf(v));
   var sf=document.getElementById("setFab");
   if(sf){ sf.setAttribute("aria-pressed",v==="ajustes"?"true":"false");
     sf.querySelector("span").textContent=v==="ajustes"?"Cerrar ajustes":"Ajustes";
@@ -3646,47 +3659,71 @@ Array.prototype.forEach.call(document.querySelectorAll(".subtabs"),function(t){
 });
 (function(){ var sf=document.getElementById("setFab"); if(sf) sf.addEventListener("click",function(e){
   e.preventDefault(); show(CURV==="ajustes"?PREVV:"ajustes"); }); })();
-/* deslizar de lado a lado para cambiar de pestana: la pestaña actual sigue al dedo y se guarda
-   (se corre un poco, se achica y se oscurece) mientras la siguiente entra entera desde el borde */
-var SW={live:false};
+/* deslizar de lado a lado para cambiar de pestana: como una tira de páginas. La vecina se pone pegada al borde
+   de la actual y las dos se mueven juntas, 1 a 1 con el dedo. El resaltado de la barra viaja a la par.
+   Tocar una pestaña de la barra hace el mismo recorrido, animado. */
+var SW={live:false}, slideTo=null;
+function navInd(pos,drag){
+  var nav=document.querySelector("nav"), ind=nav&&nav.querySelector(".navind"); if(!ind) return;
+  ind.classList.toggle("drag",!!drag);
+  if(pos==null||pos<0){ ind.style.opacity="0"; return; }
+  var bs=VIEWS.map(function(v){ return nav.querySelector('button[data-go="'+v+'"]'); });
+  pos=Math.max(0,Math.min(VIEWS.length-1,pos));
+  var i=Math.floor(pos), f=pos-i, a=bs[i], b=bs[Math.min(i+1,bs.length-1)];
+  var nr=nav.getBoundingClientRect(), ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect();
+  var la=ra.left-nr.left, lb=rb.left-nr.left, w=ra.width+(rb.width-ra.width)*f;
+  ind.style.opacity="1"; ind.style.left=(la+(lb-la)*f+4)+"px"; ind.style.width=Math.max(0,w-8)+"px";
+}
+window.addEventListener("resize",function(){ navInd(VIEWS.indexOf(CURV)); });
 (function(){
   var m=document.querySelector("main");
   if(!m) return;
-  var ov=null, inner=null, nb=null, home=null, cur=null, side=0, W=0, raf=0, busy=false;
+  var ov=null, inner=null, nb=null, home=null, cur=null, side=0, W=0, raf=0, busy=false, from=-1;
   var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   function overlay(){ if(ov) return; ov=el("div",{class:"swov","aria-hidden":"true"}); inner=el("div",{class:"wrap"}); ov.appendChild(inner); document.body.appendChild(ov); }
   function park(){ /* devuelve la pestaña vecina a su lugar */
     if(!nb) return; nb.hidden=true; if(home&&home.parent) home.parent.insertBefore(nb,home.next); nb=null; home=null; side=0;
     if(ov) ov.style.display="none"; }
-  function prep(sgn){ /* sgn -1: dedo hacia la izquierda, entra la de la derecha */
-    if(side===sgn) return true; park();
-    var i=VIEWS.indexOf(CURV), nx=i-sgn; if(i<0||nx<0||nx>=VIEWS.length) return false;
-    overlay(); nb=document.getElementById("v-"+VIEWS[nx]); home={parent:nb.parentNode,next:nb.nextSibling};
-    inner.appendChild(nb); nb.hidden=false; ov.style.display="block"; side=sgn; return true; }
+  function place(idx,sgn){ /* sgn -1: entra desde la derecha */
+    park(); overlay(); nb=document.getElementById("v-"+VIEWS[idx]); home={parent:nb.parentNode,next:nb.nextSibling};
+    inner.appendChild(nb); nb.hidden=false; ov.style.display="block"; side=sgn; }
+  function prep(sgn){
+    if(side===sgn) return true;
+    var i=VIEWS.indexOf(CURV), nx=i-sgn; if(i<0||nx<0||nx>=VIEWS.length){ park(); return false; }
+    place(nx,sgn); return true; }
   function paint(dx){
-    var has=side!==0&&(dx===0||side===(dx<0?-1:1)), p=Math.min(1,Math.abs(dx)/W);
-    if(!has){ dx=dx*0.22; p=0; } /* borde: sin pestaña al otro lado, un rebote corto */
-    cur.style.transform="translate3d("+(has?dx*0.28:dx)+"px,0,0) scale("+(1-0.06*p)+")";
-    cur.style.opacity=String(1-0.35*p);
-    if(has&&ov){ ov.style.transform="translate3d("+((side<0?W:-W)+dx)+"px,0,0)"; ov.style.setProperty("--sh",String(0.25*(1-p))); }
+    var has=side!==0&&(dx===0||side===(dx<0?-1:1));
+    if(!has) dx=dx*0.22; /* borde: sin pestaña al otro lado, un rebote corto */
+    cur.style.transform="translate3d("+dx+"px,0,0)";
+    if(has&&ov) ov.style.transform="translate3d("+((side<0?W:-W)+dx)+"px,0,0)";
+    if(from>=0){ var to=side?from-side:from; navInd(has?from+(to-from)*Math.min(1,Math.abs(dx)/W):from,true); }
   }
-  function clean(){ if(cur){ cur.style.transform=""; cur.style.opacity=""; cur.style.transition=""; cur.classList.remove("swcur"); }
-    if(ov){ ov.style.transform=""; ov.style.transition=""; } cur=null; }
+  function clean(){ if(cur){ cur.style.transform=""; cur.style.transition=""; cur.classList.remove("swcur"); }
+    if(ov){ ov.style.transform=""; ov.style.transition=""; } cur=null; from=-1; }
   function finish(go,step,vel){
     busy=true;
-    var to=go?(step>0?-W:W):0, now=SW.dx, rest=Math.abs(to-now);
-    var ms=RM?1:Math.max(160,Math.min(380,rest/Math.max(0.9,Math.abs(vel||0))));
-    var ease="cubic-bezier(.2,.75,.25,1)";
-    cur.style.transition="transform "+ms+"ms "+ease+",opacity "+ms+"ms "+ease;
+    var to=go?(side<0?-W:W):0, rest=Math.abs(to-SW.dx);
+    var ms=RM?1:Math.max(180,Math.min(420,rest/Math.max(1.1,Math.abs(vel||0))));
+    var ease="cubic-bezier(.22,.8,.3,1)";
+    cur.style.transition="transform "+ms+"ms "+ease;
     if(ov&&side) ov.style.transition="transform "+ms+"ms "+ease;
-    requestAnimationFrame(function(){ paint(to); });
+    var ind=document.querySelector("nav .navind"); if(ind) ind.classList.remove("drag");
+    var target=go&&nb?nb.id.slice(2):null;
+    requestAnimationFrame(function(){ SW.dx=to; paint(to); navInd(target?VIEWS.indexOf(target):from); });
     setTimeout(function(){
-      var target=go&&nb?nb.id.slice(2):null;
       park(); clean();
-      if(target) show(target,step,true);
+      if(target) show(target,step,true); else navInd(VIEWS.indexOf(CURV));
       busy=false;
     },ms+30);
   }
+  /* tocar una pestaña de la barra: el mismo recorrido, animado */
+  slideTo=function(v){
+    var i=VIEWS.indexOf(CURV), j=VIEWS.indexOf(v);
+    if(busy||RM||!(window.MOTION&&MOTION.on)||i<0||j<0||i===j){ show(v); return; }
+    W=window.innerWidth; cur=document.getElementById("v-"+CURV); cur.classList.add("swcur"); from=i;
+    place(j,j>i?-1:1); SW.dx=0; paint(0);
+    finish(true,j>i?1:-1,1.6);
+  };
   m.addEventListener("touchstart",function(e){
     SW.live=false; if(busy||e.touches.length!==1) return;
     var t=e.target;
@@ -3702,7 +3739,8 @@ var SW={live:false};
     var t=e.touches[0], dx=t.clientX-SW.x, dy=t.clientY-SW.y;
     if(!SW.lock){
       if(Math.abs(dx)<8&&Math.abs(dy)<8) return;
-      if(Math.abs(dx)>Math.abs(dy)*1.2){ SW.lock=1; W=window.innerWidth; cur=document.getElementById("v-"+CURV); cur.classList.add("swcur"); SW.x=t.clientX; dx=0; }
+      if(Math.abs(dx)>Math.abs(dy)*1.2){ SW.lock=1; W=window.innerWidth; cur=document.getElementById("v-"+CURV); cur.classList.add("swcur");
+        from=VIEWS.indexOf(CURV); SW.x=t.clientX; dx=0; }
       else { SW.live=false; return; }
     }
     e.preventDefault();
@@ -3717,7 +3755,7 @@ var SW={live:false};
     if(raf){ cancelAnimationFrame(raf); raf=0; }
     var dx=SW.dx, step=dx<0?1:-1, has=side!==0&&side===(dx<0?-1:1);
     var fling=Math.abs(SW.v)>0.45&&(SW.v<0)===(dx<0);
-    finish(has&&(Math.abs(dx)>W*0.32||fling), step, SW.v);
+    finish(has&&(Math.abs(dx)>W*0.3||fling), step, SW.v);
   }
   m.addEventListener("touchend",end,{passive:true});
   m.addEventListener("touchcancel",function(){ if(SW.live&&cur){ SW.live=false; finish(false,0,0); } },{passive:true});
@@ -3726,36 +3764,49 @@ document.addEventListener("click",function(e){
   var n=e.target;
   if(!n || typeof n.closest!=="function") return;
   if(n.closest("[data-close]")){ closeModal(); return; }
-  var t=n.closest("[data-go]"); if(t){ e.preventDefault(); show(t.getAttribute("data-go")); }
+  var t=n.closest("[data-go]"); if(t){ e.preventDefault(); var g=t.getAttribute("data-go"); if(slideTo) slideTo(g); else show(g); }
 });
 document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeModal(); });
 window.addEventListener("hashchange",function(){ show(location.hash.slice(1)); });
 
 /* ───────── pantalla de carga ───────── */
-var LOAD={done:0, total:15, ready:false, closed:false, seen:{}};
+var LOAD={done:0, total:15, ready:false, closed:false, seen:{}, shown:0, raf:0, last:0};
+/* la barra no salta: avanza a un ritmo máximo (la carrera completa dura al menos LOAD_MIN ms), sigue a los datos
+   que van llegando hasta el 92% y el último tramo lo recorre cuando todo está listo. Al tocar 100% se entra, sin espera. */
+var LOAD_MIN=1500;
+function loadPaint(){
+  var bar=document.getElementById("ldBar"), pe=document.getElementById("ldPct"), p=LOAD.shown;
+  if(bar) bar.style.width=p.toFixed(2)+"%";
+  if(pe) pe.textContent=Math.floor(p)+"%";
+}
+function loadLoop(ts){
+  LOAD.raf=0; if(LOAD.closed) return;
+  var dt=LOAD.last?Math.min(64,ts-LOAD.last):16; LOAD.last=ts;
+  var target=LOAD.ready?100:Math.min(92,LOAD.done/LOAD.total*92);
+  var gap=target-LOAD.shown;
+  if(gap>0){ var step=Math.max(dt*100/LOAD_MIN*Math.min(1,0.35+gap/30), 0.02); LOAD.shown=Math.min(target,LOAD.shown+step); }
+  loadPaint();
+  if(LOAD.ready&&LOAD.shown>=100){ loadClose(); return; }
+  if(gap<=0&&!LOAD.ready){ LOAD.last=0; return; }   /* espera el próximo dato sin gastar cuadros */
+  LOAD.raf=requestAnimationFrame(loadLoop);
+}
+function loadKick(){ if(!LOAD.raf&&!LOAD.closed) LOAD.raf=requestAnimationFrame(loadLoop); }
 function loadTick(path){
   if(LOAD.seen[path]) return;
   LOAD.seen[path]=true;
   LOAD.done++;
-  var p=Math.min(100,Math.round(LOAD.done/LOAD.total*100));
-  var bar=document.getElementById("ldBar"), pe=document.getElementById("ldPct");
   var st=document.getElementById("ldStatus");
-  if(bar) bar.style.width=p+"%";
-  if(pe) pe.textContent=p+"%";
   if(st) st.textContent=path;
   sfxBoot(LOAD.done, LOAD.total);
+  loadKick();
   if(LOAD.done>=LOAD.total) loadReady();
 }
 function loadReady(){
   if(LOAD.ready) return;
   LOAD.ready=true;
-  var bar=document.getElementById("ldBar"), pe=document.getElementById("ldPct");
   var st=document.getElementById("ldStatus");
-  if(bar) bar.style.width="100%";
-  if(pe) pe.textContent="100%";
   if(st) st.textContent="listo";
-  /* entra solo: el 100% alcanza a verse y despues se va */
-  setTimeout(loadClose, 650);
+  loadKick();
 }
 function loadClose(){
   if(LOAD.closed) return;
@@ -3778,6 +3829,7 @@ function loadClose(){
   }
   wire("ldSnd"); wire("stSnd");
   setSnd(SND.on);
+  loadKick();
   setTimeout(loadReady, 7000);
 })();
 
@@ -4008,7 +4060,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v37";
+var APPV = "v38";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){
@@ -4033,7 +4085,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
    Se anima con Web Animations y solo mientras el botón está en pantalla. */
 (function(){
   if(!(window.MOTION&&MOTION.on)||!window.ResizeObserver||!window.IntersectionObserver||!Element.prototype.animate) return;
-  var SPEED=110, NS="http://www.w3.org/2000/svg", SKIP=".bars .seg,.bars .ss";
+  var SPEED=110, NS="http://www.w3.org/2000/svg", SKIP=".bars .seg,.bars .ss,nav button";
   function mk(t,c){ var e=document.createElementNS(NS,t); if(c) e.setAttribute("class",c); return e; }
   var ro=new ResizeObserver(function(es){ es.forEach(function(e){ size(e.target); }); });
   var io=new IntersectionObserver(function(es){ es.forEach(function(e){ var n=e.target.__neon; if(!n) return;

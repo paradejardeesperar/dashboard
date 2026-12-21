@@ -61,6 +61,17 @@ Para activarlo, en GitHub ve a Settings → Secrets and variables → Actions �
 
 Para probarlo: pestaña Actions → Precios → Run workflow. GitHub pausa los cron de un repo público tras 60 días sin commits; si pasa, se reactiva con el botón "Enable workflow".
 
+## Gastos desde Gmail
+
+La sección Gastos se llena sola con los avisos de compra y transferencia que el banco manda por correo (Banco de Chile y Copec Pay). Nada se conecta al banco ni usa sus claves: un script de Google en tu Gmail manda esos avisos a la función `mesa-gastos`, que saca monto, comercio, fecha y últimos 4 dígitos y los guarda en la colección `gastos`. La publicidad se descarta. Si un aviso no se entiende, aparece como "Sin leer bien" para ajustar las reglas.
+
+1. **Función en Supabase.** Despliega `supabase/functions/mesa-gastos` igual que `mesa-chat` (Edge Functions → Deploy new function, pega `index.ts`) y apaga "Verify JWT".
+2. **Script de Google.** En script.google.com crea un proyecto nuevo, pega `scripts/gastos-gmail.gs` y ejecuta `generarLlave`. En el registro aparece una llave larga.
+3. **Secretos de la función** (Edge Functions → Secrets): `GASTOS_TOKEN` = esa llave, y `MESA_OWNER` = tu id de usuario (ya lo tienes para el chat).
+4. De vuelta en el script, ejecuta `instalar` y acepta los permisos. Queda revisando cada 10 minutos. Para traer los últimos 90 días, ejecuta `cargarHistorial`.
+
+La categoría se adivina por el comercio y se puede cambiar tocándola en la app; lo que corrijas no se vuelve a pisar. El chat de la app recibe el resumen de los últimos 3 meses y los últimos movimientos, así que le puedes preguntar por tus gastos.
+
 ## Movimiento (GSAP y Lenis)
 
 - `vendor/gsap.min.js` (GSAP 3.15, licencia estándar gratuita de GreenSock) y `vendor/lenis.min.js` (Lenis 1.3, MIT), copiados tal cual desde npm. `motion.js` es el único que los usa.

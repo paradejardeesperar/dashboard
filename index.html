@@ -601,6 +601,49 @@
   </section>
 
   <style>
+    /* Gastos: lo que llega de los avisos del banco por correo */
+    .gx{padding:16px}
+    .gxnav{display:flex;align-items:center;gap:4px;margin-left:auto}
+    .gxnav button{background:none;border:1px solid var(--line);border-radius:8px;width:34px;height:30px;color:var(--dim);font-size:16px}
+    .gxnav button:disabled{opacity:.35}
+    .gxnav span{font-size:13px;font-weight:650;color:var(--dim);min-width:74px;text-align:center;text-transform:capitalize}
+    .gxtop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end}
+    .gxl{font-size:13px;color:var(--dim)}
+    .gxbig{font-family:var(--money);font-size:40px;line-height:1;letter-spacing:.01em;margin-top:4px;font-variant-numeric:tabular-nums}
+    .gxcmp{font-size:12.5px;color:var(--faint);margin-top:6px}
+    .gxcmp b{font-weight:650}
+    .gxside{text-align:right;display:grid;gap:8px}
+    .gxside div span{display:block;font-size:12px;color:var(--faint)}
+    .gxside div b{font-family:var(--money);font-weight:400;font-size:20px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+    .gxbar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin:16px 0 10px;background:color-mix(in srgb,var(--line) 70%,transparent)}
+    .gxbar i{display:block;height:100%}
+    .gxcats{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:6px}
+    .gxcat{display:grid;grid-template-columns:9px minmax(0,1fr) auto auto;gap:7px;align-items:center;font-size:13px}
+    .gxcat i{width:9px;height:9px;border-radius:3px}
+    .gxcat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+    .gxcat b{font-weight:650;font-variant-numeric:tabular-nums}
+    .gxcat em{font-style:normal;color:var(--faint);font-size:12px;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+    .gxlist{margin-top:10px;border-top:1px solid var(--line)}
+    .gxrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 2px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+    .gxrow:last-child{border-bottom:0}
+    .gxm{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .gxa{font-family:var(--money);font-size:18px;letter-spacing:.01em;text-align:right;font-variant-numeric:tabular-nums}
+    .gxa.in{color:var(--up)}
+    .gxs{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--faint);min-width:0}
+    .gxs>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .gxs select{flex:none;appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--dim);
+      border-radius:999px;padding:3px 10px;font-size:12px;font-weight:650;max-width:150px}
+    .gxs .rv{flex:none;white-space:nowrap;color:color-mix(in srgb,var(--warn) 75%,var(--tx));font-weight:650}
+    .gxmore{display:block;width:100%;margin-top:6px;padding:9px;border:1px dashed var(--line);border-radius:9px;background:none;color:var(--dim);font-size:13px;font-weight:650}
+  </style>
+  <section style="--sec:#fb923c">
+    <div class="shead"><h2>Gastos</h2>
+      <div class="gxnav"><button type="button" id="gxPrev" aria-label="Mes anterior">‹</button><span id="gxMonth"></span><button type="button" id="gxNext" aria-label="Mes siguiente">›</button></div>
+    </div>
+    <div class="card gx tint" id="gastos"></div>
+  </section>
+
+  <style>
     .wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:13px 16px;
       border-bottom:1px solid var(--line)}
     .wrow:last-child{border-bottom:0}
@@ -974,7 +1017,7 @@ function daysSince(iso){
 }
 
 /* ───────── estado ───────── */
-var S={ sync:null, fx:null, uf:null, quotes:{}, holdings:[], accounts:[], watch:[], news:[], congress:[], brief:null, history:{}, sectors:{}, picks:[], guides:[], settings:[], meta:null, db:null, uid:null };
+var S={ sync:null, fx:null, uf:null, quotes:{}, holdings:[], accounts:[], watch:[], news:[], congress:[], brief:null, history:{}, sectors:{}, gastos:[], picks:[], guides:[], settings:[], meta:null, db:null, uid:null };
 function svgEl(t,a){
   var e=document.createElementNS("http://www.w3.org/2000/svg",t);
   if(a) for(var k in a){ if(a[k]!=null) e.setAttribute(k,a[k]); }
@@ -2235,7 +2278,89 @@ function renderSectors(){
   box.appendChild(note);
 }
 
-function renderAll(){ if(RAF){ cancelAnimationFrame(RAF); RAF=0; } renderHead(); renderDistro(); renderPositions(); renderSectors(); renderAccounts(); renderWatch(); renderRisk(); renderPick(); renderBrief(); renderCongress(); renderLists(); renderGuide(); invFill(); }
+/* ───────── render: gastos ───────── */
+var GX_CATS=["Supermercado","Restaurantes","Delivery","Transporte","Combustible","Salud","Servicios y cuentas","Suscripciones",
+  "Compras","Entretenimiento","Educación","Transferencias","Inversión","Otros","Ingresos"];
+var GX_C={"Supermercado":"#34d399","Restaurantes":"#f97316","Delivery":"#fb7185","Transporte":"#60a5fa","Combustible":"#facc15",
+  "Salud":"#f472b6","Servicios y cuentas":"#2dd4bf","Suscripciones":"#a78bfa","Compras":"#a3e635","Entretenimiento":"#c084fc",
+  "Educación":"#38bdf8","Transferencias":"#94a3b8","Inversión":"#5b9dff","Otros":"#64748b","Ingresos":"#2fe3a0"};
+SEL.gxOff=0; SEL.gxAll=false;
+function gxMonth(off){ var d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+off); return {y:d.getFullYear(), m:d.getMonth()}; }
+function gxIn(g,mo,cut){ var d=new Date(g.date); return !isNaN(d)&&d.getFullYear()===mo.y&&d.getMonth()===mo.m&&(!cut||d.getDate()<=cut); }
+function gxAmt(g){ var a=num(g.amount); if(!isFinite(a)) return NaN; if(g.currency==="USD"){ var fx=fxRate(); return isFinite(fx)?a*fx:NaN; } return a; }
+function renderGastos(){
+  var box=document.getElementById("gastos"); if(!box) return;
+  var mo=gxMonth(SEL.gxOff), lab=document.getElementById("gxMonth");
+  if(lab) lab.textContent=new Date(mo.y,mo.m,1).toLocaleDateString("es-CL",{month:"short",year:"numeric"}).replace(".","");
+  var pv=document.getElementById("gxPrev"), nx=document.getElementById("gxNext");
+  if(pv) pv.onclick=function(){ SEL.gxOff--; SEL.gxAll=false; sfxPick(); renderGastos(); };
+  if(nx){ nx.disabled=SEL.gxOff>=0; nx.onclick=function(){ if(SEL.gxOff<0){ SEL.gxOff++; SEL.gxAll=false; sfxPick(); renderGastos(); } }; }
+  clear(box);
+  if(!S.gastos.length){
+    box.appendChild(el("p",{class:"empty",text:"Aún no hay movimientos. Cuando conectes tu Gmail (SETUP.md, sección Gastos desde Gmail), aquí aparecen solos los avisos de compra y transferencia de tu banco."}));
+    return;
+  }
+  var list=S.gastos.filter(function(g){ return gxIn(g,mo); }).sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
+  var spent=0, inc=0, cats={};
+  list.forEach(function(g){ var a=gxAmt(g); if(!isFinite(a)||!g.parsed) return;
+    if(g.kind==="ingreso") inc+=a; else if(g.kind==="gasto"){ spent+=a; var c=g.category||"Otros"; cats[c]=(cats[c]||0)+a; } });
+  /* comparación justa: el mes anterior hasta el mismo día */
+  var cmp="";
+  var pm=gxMonth(SEL.gxOff-1), today=new Date(), cut=SEL.gxOff===0?today.getDate():0, prev=0, any=false;
+  S.gastos.forEach(function(g){ if(g.kind==="gasto"&&g.parsed&&gxIn(g,pm,cut)){ var a=gxAmt(g); if(isFinite(a)){ prev+=a; any=true; } } });
+  var top=el("div",{class:"gxtop"});
+  var left=el("div",{},[el("div",{class:"gxl",text:"Gastado"}), el("div",{class:"gxbig",text:clp(spent)})]);
+  if(any&&prev>0){ var d=(spent/prev-1)*100;
+    left.appendChild(el("div",{class:"gxcmp"},[document.createTextNode("vs. "+new Date(pm.y,pm.m,1).toLocaleDateString("es-CL",{month:"long"})+(cut?" al día "+cut:"")+": "),
+      el("b",{style:"color:"+(d>0?"var(--dn)":"var(--up)"),text:(d>0?"+":"")+pct1(d)})])); }
+  top.appendChild(left);
+  top.appendChild(el("div",{class:"gxside"},[
+    el("div",{},[el("span",{text:"Ingresos"}), el("b",{style:"color:var(--up)",text:clp(inc)})]),
+    el("div",{},[el("span",{text:"Neto"}), el("b",{style:"color:"+(inc-spent>=0?"var(--up)":"var(--dn)"),text:(inc-spent>=0?"+":"−")+clp(Math.abs(inc-spent))})])]));
+  box.appendChild(top);
+  var ck=Object.keys(cats).sort(function(a,b){ return cats[b]-cats[a]; });
+  if(spent>0){
+    var bar=el("div",{class:"gxbar"});
+    ck.forEach(function(c){ bar.appendChild(el("i",{style:"width:"+(cats[c]/spent*100)+"%;background:"+(GX_C[c]||"#64748b"),title:c})); });
+    box.appendChild(bar);
+    var cg=el("div",{class:"gxcats"});
+    ck.forEach(function(c){ cg.appendChild(el("div",{class:"gxcat"},[el("i",{style:"background:"+(GX_C[c]||"#64748b")}), el("span",{text:c}), el("b",{text:clp(cats[c])}), el("em",{text:pct1(cats[c]/spent*100)})])); });
+    box.appendChild(cg);
+  }
+  var ul=el("div",{class:"gxlist"}), N=8;
+  list.forEach(function(g,i){
+    if(!SEL.gxAll&&i>=N) return;
+    var a=gxAmt(g), inn=g.kind==="ingreso";
+    var sel=el("select",{"aria-label":"Categoría"});
+    GX_CATS.forEach(function(c){ var o=el("option",{value:c,text:c}); if(c===(g.category||"Otros")) o.selected=true; sel.appendChild(o); });
+    sel.onchange=function(){ if(!S.db) return; var d={}; for(var k in g){ if(k!=="__id"&&Object.prototype.hasOwnProperty.call(g,k)) d[k]=g[k]; }
+      d.category=sel.value; d.catByUser=true; S.db.collection("gastos").doc(g.__id).set(d); sfxPick(); };
+    var dt=new Date(g.date), meta=[isNaN(dt)?"":dt.toLocaleDateString("es-CL",{day:"2-digit",month:"short"}).replace(".",""), g.source||"", g.card?"••"+g.card:""].filter(Boolean).join(" · ");
+    var sub=el("div",{class:"gxs"},[sel, el("span",{text:meta})]);
+    if(!g.parsed) sub.insertBefore(el("span",{class:"rv",text:"Sin leer bien"}),sel);
+    ul.appendChild(el("div",{class:"gxrow"},[
+      el("div",{class:"gxm",text:g.merchant||g.subject||"Movimiento"}),
+      el("div",{class:"gxa"+(inn?" in":""),text:isFinite(a)&&g.parsed?(inn?"+":"−")+clp(a):"—"}),
+      sub]));
+  });
+  if(!list.length) ul.appendChild(el("p",{class:"empty",text:"Sin movimientos este mes."}));
+  box.appendChild(ul);
+  if(list.length>N){ var more=el("button",{class:"gxmore",type:"button",text:SEL.gxAll?"Ver menos":"Ver los "+list.length+" movimientos"});
+    more.onclick=function(){ SEL.gxAll=!SEL.gxAll; sfxPick(); renderGastos(); }; box.appendChild(more); }
+}
+function gastosContext(){
+  if(!S.gastos.length) return null;
+  var out=[];
+  [0,-1,-2].forEach(function(off){ var mo=gxMonth(off), t={mes:mo.y+"-"+String(mo.m+1).padStart(2,"0"), gastado_clp:0, ingresos_clp:0, por_categoria:{}};
+    S.gastos.forEach(function(g){ if(!g.parsed||!gxIn(g,mo)) return; var a=gxAmt(g); if(!isFinite(a)) return;
+      if(g.kind==="ingreso") t.ingresos_clp+=Math.round(a); else if(g.kind==="gasto"){ t.gastado_clp+=Math.round(a); var c=g.category||"Otros"; t.por_categoria[c]=(t.por_categoria[c]||0)+Math.round(a); } });
+    out.push(t); });
+  var ult=S.gastos.filter(function(g){ return g.parsed; }).sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); }).slice(0,40)
+    .map(function(g){ return {fecha:String(g.date).slice(0,10), comercio:g.merchant, categoria:g.category, tipo:g.kind, monto_clp:Math.round(gxAmt(g))}; });
+  return {resumen_mensual:out, ultimos_movimientos:ult};
+}
+
+function renderAll(){ if(RAF){ cancelAnimationFrame(RAF); RAF=0; } renderHead(); renderDistro(); renderPositions(); renderSectors(); renderAccounts(); renderGastos(); renderWatch(); renderRisk(); renderPick(); renderBrief(); renderCongress(); renderLists(); renderGuide(); invFill(); }
 
 /* ───────── guía del portafolio ─────────
    La escribe la tarea programada (col "guides", id = fecha) a partir de pick/guide.py.
@@ -2433,7 +2558,8 @@ function chatContext(){
     cartera_total_usd:r2(totUsd),
     posiciones:pos, cuentas_pesos:cuentas, seguimiento:watch, ticker_destacado:picks,
     reporte_del_dia:S.brief?{fecha:S.brief.asof||null,titular:S.brief.headline||null,puntos:S.brief.bullets||null,agenda:S.brief.calendar||null}:null,
-    noticias:S.news.slice(0,10).map(function(n){ return {titulo:n.title, fuente:n.source||null, fecha:n.publishedAt||null}; })
+    noticias:S.news.slice(0,10).map(function(n){ return {titulo:n.title, fuente:n.source||null, fecha:n.publishedAt||null}; }),
+    gastos:gastosContext()
   };
   var j=JSON.stringify(ctx);
   if(j.length>60000) j=j.slice(0,60000);
@@ -3124,6 +3250,7 @@ function docData(d){
     var m={}; r.forEach(function(o){ var k=String(o.ticker||o.__id||"").toUpperCase(); if(k) m[k]=o; });
     S.sectors=m;
   });
+  sub("gastos", function(r){ S.gastos = r; });
   sub("congress", function(r){ S.congress = r; });
   sub("picks", function(r){ S.picks = r; });
   sub("guides", function(r){ S.guides = r; });
@@ -3142,7 +3269,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v21";
+var APPV = "v22";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

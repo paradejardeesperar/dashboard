@@ -226,14 +226,15 @@
 
 <style>
   nav{position:fixed;bottom:0;left:0;right:0;background:color-mix(in srgb,var(--panel) 94%,transparent);
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:12px;z-index:50;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;align-items:center;gap:9px;z-index:50;
     padding:11px max(12px,var(--sar)) var(--navpad) max(12px,var(--sal))}
-  nav button{width:78px;height:54px;background:var(--panel2);border:1px solid var(--line);border-radius:13px;
-    display:flex;align-items:center;justify-content:center;color:var(--dim);padding:0;
+  nav button{width:64px;height:56px;background:var(--panel2);border:1px solid var(--line);border-radius:13px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);padding:0;
     transition:transform .13s ease,background .13s ease,color .13s ease}
-  nav button:nth-child(2){width:92px;height:60px;border-radius:15px}
-  nav button svg{width:25px;height:25px;display:block;pointer-events:none}
-  nav button:nth-child(2) svg{width:29px;height:29px}
+  nav button:nth-child(3){width:78px;height:62px;border-radius:15px}
+  nav button svg{width:22px;height:22px;display:block;pointer-events:none}
+  nav button:nth-child(3) svg{width:26px;height:26px}
+  nav button span{font-size:10.5px;font-weight:650;letter-spacing:.02em;line-height:1;pointer-events:none}
   nav button:hover{color:var(--tx);border-color:var(--accent)}
   nav button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#04121d;
     transform:translateY(-5px);
@@ -244,26 +245,51 @@
   @media(max-height:500px) and (orientation:landscape){
     :root{--navh:calc(8px + 48px + var(--navpad))}
     nav{padding-top:8px;padding-bottom:max(8px,var(--sab))}
-    nav button{height:44px}
-    nav button:nth-child(2){height:48px}
+    nav button{height:46px}
+    nav button:nth-child(3){height:50px}
   }
 </style>
 <nav>
-  <button data-go="mercado" aria-label="Reporte y mercado" title="Reporte y mercado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20h17"/><path d="M4.5 15.5l4.5-4.5 3.2 3.2L20 7"/><path d="M20 7h-4.6M20 7v4.6"/></svg></button>
-  <button data-go="dinero" aria-current="true" aria-label="Mi cartera" title="Mi cartera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2.5 2.5 0 0 1 2.5-2.5H17A2 2 0 0 1 19 7.5V9"/><path d="M3 8v9a2.5 2.5 0 0 0 2.5 2.5H19A2 2 0 0 0 21 17.5V15"/><path d="M21.5 9.5H17a2.5 2.5 0 0 0 0 5h4.5z"/></svg></button>
-  <button data-go="ajustes" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.6l1.5 2.3 2.7-.5.4 2.7 2.5 1.1-1.3 2.4 1.3 2.4-2.5 1.1-.4 2.7-2.7-.5L12 21.4l-1.5-2.3-2.7.5-.4-2.7-2.5-1.1L6.2 13 4.9 10.6l2.5-1.1.4-2.7 2.7.5z"/></svg></button>
-  <button class="chatfab" id="chatFab" type="button" aria-label="Abrir el analista" title="Preguntarle al analista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8 8 0 0 1-11.7 7.1L3.5 20.5l1.4-5A8 8 0 1 1 20.5 12z"/><path d="M8.5 11h7M8.5 14.2h4.5"/></svg></button>
+  <button data-go="mercado" aria-label="Mercado" title="Mercado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20h17"/><path d="M4.5 15.5l4.5-4.5 3.2 3.2L20 7"/><path d="M20 7h-4.6M20 7v4.6"/></svg><span>Mercado</span></button>
+  <button data-go="cartera" aria-label="Cartera" title="Cartera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v8.5h8.5"/><path d="M20.3 15.2A8.5 8.5 0 1 1 8.8 3.9"/><path d="M15 3.8a8.5 8.5 0 0 1 5.2 5.2"/></svg><span>Cartera</span></button>
+  <button data-go="inicio" aria-current="true" aria-label="Inicio" title="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2.5 2.5 0 0 1 2.5-2.5H17A2 2 0 0 1 19 7.5V9"/><path d="M3 8v9a2.5 2.5 0 0 0 2.5 2.5H19A2 2 0 0 0 21 17.5V15"/><path d="M21.5 9.5H17a2.5 2.5 0 0 0 0 5h4.5z"/></svg><span>Inicio</span></button>
+  <button data-go="plan" aria-label="Plan" title="Plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg><span>Plan</span></button>
+  <button data-go="gastos" aria-label="Gastos" title="Gastos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-1.2-.8-1.2.8-2.4-1.6L6 20.5z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg><span>Gastos</span></button>
 </nav>
+<button class="setfab" id="setFab" type="button" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.6l1.5 2.3 2.7-.5.4 2.7 2.5 1.1-1.3 2.4 1.3 2.4-2.5 1.1-.4 2.7-2.7-.5L12 21.4l-1.5-2.3-2.7.5-.4-2.7-2.5-1.1L6.2 13 4.9 10.6l2.5-1.1.4-2.7 2.7.5z"/></svg><span>Ajustes</span></button>
+<button class="chatfab" id="chatFab" type="button" aria-label="Abrir el analista" title="Preguntarle al analista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8 8 0 0 1-11.7 7.1L3.5 20.5l1.4-5A8 8 0 1 1 20.5 12z"/><path d="M8.5 11h7M8.5 14.2h4.5"/></svg></button>
 
 <style>
-  nav .chatfab{position:absolute;right:max(10px,calc(var(--sar) + 8px));top:18px;width:46px;height:46px;border-radius:50%;
-    border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));background:var(--panel2);color:var(--accent);
-    display:flex;align-items:center;justify-content:center;padding:0;transform:none;box-shadow:none}
-  nav .chatfab:hover{border-color:var(--accent);color:var(--accent)}
-  nav .chatfab svg{width:23px;height:23px}
-  @media(max-width:389px){ nav{gap:8px} nav button[data-go]:not(:nth-child(2)){width:68px} nav .chatfab{width:42px;height:42px;top:20px;right:max(7px,var(--sar))} }
-  @media(max-width:359px){ nav{gap:6px} nav button[data-go]:not(:nth-child(2)){width:58px} nav button[data-go]:nth-child(2){width:84px} }
-  @media(max-height:500px) and (orientation:landscape){ nav .chatfab{top:10px;width:42px;height:42px} }
+  /* analista: burbuja flotante sobre la barra, abajo a la derecha */
+  .chatfab{position:fixed;z-index:55;right:max(16px,calc(var(--sar) + 12px));bottom:calc(var(--navh) + 16px);
+    width:52px;height:52px;border-radius:50%;border:1px solid color-mix(in srgb,var(--accent) 60%,var(--line));
+    background:color-mix(in srgb,var(--panel2) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    color:var(--accent);display:flex;align-items:center;justify-content:center;padding:0;
+    box-shadow:0 8px 22px rgba(0,0,0,.35),0 0 0 4px color-mix(in srgb,var(--accent) 10%,transparent);transition:transform .18s ease}
+  .chatfab:hover{transform:translateY(-2px) scale(1.04)}
+  .chatfab svg{width:24px;height:24px}
+  /* ajustes: un círculo arriba a la derecha que con el mouse encima se abre en una franja con el nombre */
+  .setfab{position:fixed;z-index:58;top:calc(var(--sat) + 12px);right:max(14px,calc(var(--sar) + 10px));
+    height:44px;min-width:44px;max-width:44px;padding:0 0 0 11px;border-radius:999px;overflow:hidden;white-space:nowrap;
+    display:flex;align-items:center;gap:9px;border:1px solid color-mix(in srgb,var(--line) 85%,transparent);
+    background:color-mix(in srgb,var(--panel) 72%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    color:var(--dim);box-shadow:0 6px 18px rgba(0,0,0,.25);
+    transition:max-width .38s cubic-bezier(.2,.8,.2,1),background .2s ease,color .2s ease,border-color .2s ease}
+  .setfab svg{width:21px;height:21px;flex:none;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  .setfab span{font-size:13.5px;font-weight:650;letter-spacing:.02em;padding-right:16px;opacity:0;transform:translateX(-6px);
+    transition:opacity .25s ease .05s,transform .3s ease .05s}
+  @media(hover:hover){
+    .setfab:hover,.setfab:focus-visible{max-width:160px;color:var(--tx);border-color:var(--accent)}
+    .setfab:hover svg,.setfab:focus-visible svg{transform:rotate(90deg)}
+    .setfab:hover span,.setfab:focus-visible span{opacity:1;transform:none}
+  }
+  .setfab[aria-pressed="true"]{max-width:180px;background:var(--accent);border-color:var(--accent);color:#04121d}
+  .setfab[aria-pressed="true"] span{opacity:1;transform:none}
+  @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) .setfab[aria-pressed="true"]{color:#fff} }
+  html[data-theme="light"] .setfab[aria-pressed="true"]{color:#fff}
+  body.chatopen .setfab,body.chatopen .chatfab{visibility:hidden}
+  @media(max-width:389px){ nav{gap:6px} nav button{width:58px} nav button:nth-child(3){width:70px} }
+  @media(max-width:350px){ nav{gap:4px} nav button{width:54px} nav button span{font-size:9.5px} }
   .chat{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:var(--bg);
     padding:var(--sat) var(--sar) 0 var(--sal)}
   @media(min-width:900px){
@@ -356,25 +382,56 @@
 <main class="wrap" style="margin-top:22px">
 
 <style>
-  .view[hidden]{display:none}
+  .view[hidden]{display:none!important}
+  /* encabezado de cada pestaña (Inicio usa el total grande) */
+  .phead{padding:calc(26px + var(--sat)) 60px 6px 0;margin-bottom:18px}
+  .phead h1{font-family:var(--money);font-weight:400;font-size:clamp(46px,13vw,92px);line-height:.95;letter-spacing:.01em;
+    text-transform:uppercase;color:var(--tx)}
+  .phsub{margin-top:10px;font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+  .phsub b{font-family:var(--money);font-weight:400;font-size:24px;letter-spacing:.01em;color:var(--tx)}
+  .phsub .up{color:var(--up)} .phsub .dn{color:var(--dn)}
+  html:not([data-view="inicio"]) main.wrap{margin-top:0!important}
+  /* sub-pestañas: solo en pantalla chica; en el computador se ve todo junto */
+  .subtabs{display:none}
+  @media(max-width:899px){
+    .subtabs{display:flex;gap:4px;margin:-4px 0 20px;padding:4px;border-radius:13px;
+      background:color-mix(in srgb,var(--panel) 75%,transparent);border:1px solid var(--line);
+      backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+    .subtabs button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;color:var(--dim);font-size:14px;font-weight:650;
+      transition:background .2s ease,color .2s ease}
+    .subtabs button[aria-selected="true"]{background:var(--panel2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line),0 2px 8px rgba(0,0,0,.25)}
+    .view[data-sub]>section:not(.subon){display:none}
+  }
   section{margin-bottom:28px}
   .shead{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;gap:10px}
   .empty{padding:28px 18px;text-align:center;color:var(--dim);font-size:16px;line-height:1.6}
   /* En pantalla ancha: distribucion y sectores lado a lado arriba, cuentas a lo ancho y acciones abajo.
      Cada fila mide lo que su tarjeta mas alta. */
   @media(min-width:900px){
-    #v-dinero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:26px;align-items:start}
-    #v-dinero>section:nth-of-type(1){grid-area:1/1}
-    #v-dinero>section:nth-of-type(3){grid-area:1/2}
-    #v-dinero>section:nth-of-type(4){grid-area:2/1/auto/span 2}
-    #v-dinero>section:nth-of-type(2){grid-area:3/1/auto/span 2}
+    /* cada pestaña arma su propia grilla; las secciones van por id */
+    .view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:26px;align-items:start}
+    .view>.phead,.view>section{grid-column:1/-1}
+    #s-distro{grid-column:1/2;grid-row:1} #s-acc{grid-column:1/2;grid-row:2} #s-hoy{grid-column:2/3;grid-row:1/span 2}
+    #v-inicio{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+    #s-sect{grid-column:1/-1} #s-risk{grid-column:1/-1}
+    /* sectores a lo ancho: el gráfico y sus empresas a la izquierda, la lista a la derecha */
+    #sectors{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:30px;align-items:start;padding:18px 20px 12px}
+    #sectors>.sectfig{grid-area:1/1;max-width:540px;width:100%}
+    #sectors>.sdeck{grid-area:2/1}
+    #sectors>.slist{grid-area:1/2/3/3;margin-top:0;border-top:0}
+    #sectors>.smore{grid-area:3/2}
+    #sectors>.snote{grid-area:4/1/5/3}
+    #sectors>.empty{grid-column:1/-1}
+    #v-mercado{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+    #s-brief{grid-column:1/2;grid-row:2} #s-cong{grid-column:2/3;grid-row:2}
+    #v-plan{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+    #s-guide{grid-column:1/2;grid-row:2/span 2} #s-pick{grid-column:2/3;grid-row:2} #s-watch{grid-column:2/3;grid-row:3}
     /* todos los encabezados de sección miden lo mismo, tengan botones o no: así las tarjetas lado a lado parten a la misma altura */
     .shead{min-height:34px}
     /* cuentas remuneradas a lo ancho: una cuenta por columna */
     #accounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
     #accounts .acc{border-bottom:0;border-right:1px solid var(--line)}
     #accounts .acc:last-child{border-right:0}
-    #v-mercado{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:26px;align-items:start}
     #v-ajustes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:26px;align-items:start}
   }
   .mini{background:none;border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:12px;
@@ -397,9 +454,8 @@
   }
 </style>
 
-<!-- ───────────── MI DINERO ───────────── -->
-<div class="view" id="v-dinero">
-
+<!-- ───────────── INICIO ───────────── -->
+<div class="view" id="v-inicio">
   <style>
     .distro{padding:17px}
     /* acordeon: el segmento abierto se lleva el ancho y los demas se comprimen */
@@ -487,7 +543,7 @@
     .riskin{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
     .riskh{font-size:14px;color:var(--dim);font-weight:650;margin-bottom:7px}
   </style>
-  <section style="--sec:var(--accent2)">
+  <section id="s-distro" style="--sec:var(--accent2)">
     <div class="shead"><h2>Distribución</h2></div>
     <div class="card distro tint">
       <div class="annotTop" id="annotTop"></div>
@@ -495,10 +551,78 @@
       <div class="annot" id="annot"></div>
       <div class="barinfo" id="barinfo"></div>
       <div class="legend" id="legend"></div>
-      <div class="riskin" id="risk"></div>
     </div>
   </section>
 
+  <style>
+    .acc{padding:16px;border-bottom:1px solid var(--line)}
+    .acc:last-child{border-bottom:0}
+    .atop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+    .atop b{font-size:18px;font-weight:650}
+    .atop .ab{font-variant-numeric:tabular-nums;font-weight:400;font-family:var(--money);font-size:21.5px;
+      letter-spacing:.01em;color:var(--tx)}
+    .tiers{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+    .tier{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--panel2);color:var(--dim);
+      font-variant-numeric:tabular-nums}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-radius:10px;overflow:hidden}
+    .g3c{background:var(--panel2);padding:10px 11px}
+    .g3c span{display:block;font-size:13px;color:var(--faint)}
+    .g3c b{display:block;font-size:17px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+    .aname{display:flex;align-items:center;gap:9px;min-width:0}
+  </style>
+
+  <style>
+    /* Hoy en tu cartera: quién movió la aguja, en pesos, y atajos a lo que hay que leer */
+    .hoy{padding:16px}
+    .hoyh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .hoyh .l{font-size:13px;color:var(--dim)}
+    .hoyh b{font-family:var(--money);font-weight:400;font-size:34px;line-height:1;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+    .hoyh b.up{color:var(--up)} .hoyh b.dn{color:var(--dn)}
+    .hoyh small{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+    .hmvs{margin-top:14px;display:grid;gap:3px}
+    .hmv{display:grid;grid-template-columns:76px minmax(0,1fr) 92px;align-items:center;gap:10px;padding:4px 0;font-variant-numeric:tabular-nums}
+    .hmv .t{display:flex;align-items:center;gap:7px;font-weight:700;font-size:13.5px;letter-spacing:.02em}
+    .hmv .ax{position:relative;height:18px}
+    .hmv .ax::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:color-mix(in srgb,var(--line) 90%,transparent)}
+    .hmv .ax b{position:absolute;top:3px;height:12px;border-radius:4px}
+    .hmv .ax b.up{left:50%;background:linear-gradient(90deg,color-mix(in srgb,var(--up) 55%,transparent),var(--up));transform-origin:left}
+    .hmv .ax b.dn{right:50%;background:linear-gradient(270deg,color-mix(in srgb,var(--dn) 55%,transparent),var(--dn));transform-origin:right}
+    html.motion .hmv .ax b{animation:barIn .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+    .hmv .v{text-align:right;font-size:13.5px;font-weight:650;line-height:1.15}
+    .hmv .v small{display:block;font-size:11.5px;font-weight:500;color:var(--faint)}
+    .hmv .v.up{color:var(--up)} .hmv .v.dn{color:var(--dn)}
+    .hmore{font-size:12px;color:var(--faint);text-align:center;margin-top:6px}
+    .hlinks{display:grid;gap:9px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+    .hlink{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;width:100%;
+      background:color-mix(in srgb,var(--panel2) 70%,transparent);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);
+      border-radius:12px;padding:11px 13px;color:var(--tx)}
+    .hlink:hover{border-color:var(--c,var(--accent))}
+    .hlink small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--accent));margin-bottom:3px}
+    .hlink span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.4;font-weight:550}
+    .hlink i{font-style:normal;font-size:18px;color:var(--faint)}
+  </style>
+  <section id="s-hoy" style="--sec:var(--accent)">
+    <div class="shead"><h2>Hoy en tu cartera</h2><span class="asof" id="hoyAsof"></span></div>
+    <div class="card tint hoy" id="hoy"></div>
+  </section>
+
+  <section id="s-acc" style="--sec:var(--up)">
+    <div class="shead"><h2>Cuentas remuneradas</h2><button class="mini" data-go="ajustes">Editar</button></div>
+    <div class="card tint" id="accounts"></div>
+  </section>
+
+  <style>
+    .rrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+    .rrow:last-child{border-bottom:0}
+    .rrow span{color:var(--dim)}
+    .rrow b{font-variant-numeric:tabular-nums;font-weight:600}
+  </style>
+</div>
+
+<!-- ───────────── CARTERA ───────────── -->
+<div class="view" id="v-cartera" hidden>
+  <div class="phead"><h1>Cartera</h1><div class="phsub" id="phCartera"></div></div>
+  <div class="subtabs" role="tablist"><button type="button" role="tab" data-sub="s-pos" aria-selected="true">Posiciones</button><button type="button" role="tab" data-sub="s-sect" aria-selected="false">Sectores</button><button type="button" role="tab" data-sub="s-risk" aria-selected="false">Riesgo</button></div>
   <style>
     .pos{display:flex;flex-direction:column}
     .prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);
@@ -533,8 +657,8 @@
     .spw{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
     .spark{display:block;flex:none;overflow:visible}
   </style>
-  <section style="--sec:var(--accent)">
-    <div class="shead"><h2>Acciones y ETFs · EE.UU.</h2><span class="asof" id="syncAsof" style="margin-left:auto"></span><button class="mini" data-go="ajustes">Editar</button></div>
+  <section id="s-pos" style="--sec:var(--accent)">
+    <div class="shead"><h2>Posiciones</h2><span class="asof" id="syncAsof" style="margin-left:auto"></span><button class="mini" data-go="ajustes">Editar</button></div>
     <div class="card posw tint">
       <div class="detail" id="detail" hidden>
         <div class="dethead">
@@ -655,7 +779,7 @@
     .snote span{display:inline-flex;align-items:center;gap:6px}
     .snote u{display:inline-block;width:2px;height:10px;background:var(--tx);opacity:.55;border-radius:1px}
   </style>
-  <section style="--sec:#c9a86a">
+  <section id="s-sect" style="--sec:#c9a86a">
     <div class="shead"><h2>Sectores</h2>
       <div class="sectmode" id="sectMode">
         <button class="rbtn" type="button" data-m="in">Dentro de los ETF</button>
@@ -667,98 +791,99 @@
   </section>
 
   <style>
-    .acc{padding:16px;border-bottom:1px solid var(--line)}
-    .acc:last-child{border-bottom:0}
-    .atop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-    .atop b{font-size:18px;font-weight:650}
-    .atop .ab{font-variant-numeric:tabular-nums;font-weight:400;font-family:var(--money);font-size:21.5px;
-      letter-spacing:.01em;color:var(--tx)}
-    .tiers{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
-    .tier{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--panel2);color:var(--dim);
-      font-variant-numeric:tabular-nums}
-    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-radius:10px;overflow:hidden}
-    .g3c{background:var(--panel2);padding:10px 11px}
-    .g3c span{display:block;font-size:13px;color:var(--faint)}
-    .g3c b{display:block;font-size:17px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
-    .aname{display:flex;align-items:center;gap:9px;min-width:0}
+    /* riesgo: cuatro indicadores con su medidor y la volatilidad de cada posición en barras */
+    .riskc{padding:16px}
+    .rtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    @media(min-width:900px){ .rtiles{grid-template-columns:repeat(4,minmax(0,1fr))} }
+    .rtile{background:color-mix(in srgb,var(--panel2) 70%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:12px;padding:12px 13px}
+    .rtile .k{font-size:12px;color:var(--dim);font-weight:600}
+    .rtile .v{font-family:var(--money);font-size:30px;line-height:1.05;letter-spacing:.01em;margin-top:4px;font-variant-numeric:tabular-nums}
+    .rtile .v.warn{color:var(--warn)} .rtile .v.dn{color:var(--dn)}
+    .rtile .m{height:6px;border-radius:3px;background:color-mix(in srgb,var(--line) 60%,transparent);margin-top:9px;overflow:hidden;display:flex}
+    .rtile .m b{display:block;height:100%;transform-origin:left}
+    html.motion .rtile .m b{animation:barIn .8s cubic-bezier(.2,.8,.2,1) both}
+    .rtile .n{font-size:11.5px;color:var(--faint);margin-top:6px}
+    .vol{margin-top:18px}
+    .vol h4{font-size:13px;font-weight:650;color:var(--dim);margin-bottom:4px}
+    .vlg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--faint);margin-bottom:10px}
+    .vlg span{display:inline-flex;align-items:center;gap:5px}
+    .vlg i{width:9px;height:9px;border-radius:3px}
+    .vrows{display:grid;gap:4px 28px}
+    @media(min-width:900px){ .vrows{grid-template-columns:1fr 1fr} }
+    .vr{display:grid;grid-template-columns:58px minmax(0,1fr) 54px;align-items:center;gap:10px;font-size:13px;font-variant-numeric:tabular-nums}
+    .vr b{font-weight:700;letter-spacing:.02em}
+    .vr .tr{position:relative;height:10px;border-radius:5px;background:color-mix(in srgb,var(--line) 45%,transparent)}
+    .vr .tr b{position:absolute;left:0;top:0;bottom:0;border-radius:5px;transform-origin:left}
+    html.motion .vr .tr b{animation:barIn .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+    .vr .tr s{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--faint);opacity:.45}
+    .vr em{font-style:normal;text-align:right;color:var(--dim)}
   </style>
-  <section style="--sec:var(--up)">
-    <div class="shead"><h2>Cuentas remuneradas</h2><button class="mini" data-go="ajustes">Editar</button></div>
-    <div class="card tint" id="accounts"></div>
+  <section id="s-risk" style="--sec:var(--accent2)">
+    <div class="shead"><h2>Riesgo y concentración</h2></div>
+    <div class="card tint riskc" id="risk"></div>
   </section>
+</div>
 
+<!-- ───────────── MERCADO ───────────── -->
+<div class="view" id="v-mercado" hidden>
+  <div class="phead"><h1>Mercado</h1><div class="phsub" id="phMercado"></div></div>
+  <div class="subtabs" role="tablist"><button type="button" role="tab" data-sub="s-brief" aria-selected="true">Reporte</button><button type="button" role="tab" data-sub="s-cong" aria-selected="false">Congreso</button></div>
   <style>
-    /* Gastos: lo que llega de los avisos del banco por correo */
-    .gx{padding:16px}
-    .gxnav{display:flex;align-items:center;gap:4px;margin-left:auto}
-    .gxnav button{background:none;border:1px solid var(--line);border-radius:8px;width:34px;height:30px;color:var(--dim);font-size:16px}
-    .gxnav button:disabled{opacity:.35}
-    .gxnav span{font-size:13px;font-weight:650;color:var(--dim);min-width:74px;text-align:center;text-transform:capitalize}
-    .gxtop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end}
-    .gxl{font-size:13px;color:var(--dim)}
-    .gxbig{font-family:var(--money);font-size:40px;line-height:1;letter-spacing:.01em;margin-top:4px;font-variant-numeric:tabular-nums}
-    .gxcmp{font-size:12.5px;color:var(--faint);margin-top:6px}
-    .gxcmp b{font-weight:650}
-    .gxside{text-align:right;display:grid;gap:8px}
-    .gxside div span{display:block;font-size:12px;color:var(--faint)}
-    .gxside div b{font-family:var(--money);font-weight:400;font-size:20px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
-    .gxbar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin:16px 0 10px;background:color-mix(in srgb,var(--line) 70%,transparent)}
-    .gxbar i{display:block;height:100%}
-    .gxcats{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:6px}
-    .gxcat{display:grid;grid-template-columns:9px minmax(0,1fr) auto auto;gap:7px;align-items:center;font-size:13px}
-    .gxcat i{width:9px;height:9px;border-radius:3px}
-    .gxcat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
-    .gxcat b{font-weight:650;font-variant-numeric:tabular-nums}
-    .gxcat em{font-style:normal;color:var(--faint);font-size:12px;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
-    .gxlist{margin-top:10px;border-top:1px solid var(--line)}
-    .gxrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 2px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
-    .gxrow:last-child{border-bottom:0}
-    .gxm{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .gxa{font-family:var(--money);font-size:18px;letter-spacing:.01em;text-align:right;font-variant-numeric:tabular-nums}
-    .gxa.in{color:var(--up)}
-    .gxs{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--faint);min-width:0}
-    .gxs>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-    .gxs select{flex:none;appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--dim);
-      border-radius:999px;padding:3px 10px;font-size:12px;font-weight:650;max-width:150px}
-    .gxs .rv{flex:none;white-space:nowrap;color:color-mix(in srgb,var(--warn) 75%,var(--tx));font-weight:650}
-    .gxbank{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:end;padding-bottom:14px;margin-bottom:14px;
+    .brf{padding:17px}
+    .bhead{font-size:21.5px;font-weight:650;line-height:1.3;letter-spacing:-.015em;margin-bottom:15px}
+    .bitem{font-size:15.5px;line-height:1.62;color:var(--tx);padding:11px 0 11px 17px;position:relative;
       border-bottom:1px solid var(--line)}
-    .gxbank .gxl b{color:var(--tx);font-weight:650}
-    .gxbank .gxbal{font-family:var(--money);font-size:30px;line-height:1;margin-top:4px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
-    .gxbank .gxsince{grid-column:1/-1;font-size:12.5px;color:var(--faint)}
-    .gxbank .mini{align-self:start}
-    .gxbank form{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
-    .gxbank input{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:9px;padding:9px 11px;font-size:16px}
-    .gxbank form button{border:0;border-radius:9px;background:var(--sec);color:#1a0d00;font-weight:700;padding:0 14px}
-    .gxmore{display:block;width:100%;margin-top:6px;padding:9px;border:1px dashed var(--line);border-radius:9px;background:none;color:var(--dim);font-size:13px;font-weight:650}
+    .bitem:last-child{border-bottom:0}
+    .bitem::before{content:"";position:absolute;left:0;top:16px;width:6px;height:6px;border-radius:2px;background:var(--accent)}
+    .bcal{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+    .bcalh{font-size:14px;color:var(--dim);font-weight:650;margin-bottom:8px}
+    .bcrow{display:grid;grid-template-columns:70px 1fr;gap:10px;font-size:14.5px;padding:6px 0;color:var(--tx)}
+    .bcd{color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums}
+    .bsrc{margin-top:13px;padding-top:11px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint);line-height:1.7}
+    .bsrc a{color:var(--dim);text-decoration:underline;text-underline-offset:2px}
   </style>
-  <section style="--sec:#fb923c">
-    <div class="shead"><h2>Gastos</h2>
-      <div class="gxnav"><button type="button" id="gxPrev" aria-label="Mes anterior">‹</button><span id="gxMonth"></span><button type="button" id="gxNext" aria-label="Mes siguiente">›</button></div>
-    </div>
-    <div class="card gx tint" id="gastos"></div>
+  <section id="s-brief" style="--sec:var(--accent)">
+    <div class="shead"><h2>Reporte del día</h2><span class="asof" id="briefAsof"></span></div>
+    <div class="card brf tint" id="brief"></div>
   </section>
 
   <style>
-    .wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:13px 16px;
+    .rpt{padding:17px}
+    .rsum{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+      border-radius:11px;overflow:hidden;margin-bottom:15px}
+    .rsc{background:var(--panel2);padding:11px 12px}
+    .rsc span{display:block;font-size:13px;color:var(--dim);font-weight:600}
+    .rsc b{display:block;font-size:23px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+    .trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;
       border-bottom:1px solid var(--line)}
-    .wrow:last-child{border-bottom:0}
-    .wtk{display:flex;align-items:baseline;gap:8px}
-    .wtk b{font-size:17px;font-weight:650}
-    .wtk em{font-style:normal;font-size:12.5px;color:var(--faint);padding:1px 8px;border-radius:999px;
-      background:var(--panel2)}
-    .wname{font-size:13.5px;color:var(--dim);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .wval{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-    .wval b{display:block;font-size:17px;font-weight:650}
-    .wval span{font-size:13.5px}
+    .trow:last-of-type{border-bottom:0}
+    .tkb{font-weight:700;font-size:16.5px;letter-spacing:.01em}
+    .tco{font-size:13.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+    .tamt{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+    .bs{display:flex;gap:5px;align-items:center;margin-top:5px}
+    .bs i{font-style:normal;font-size:10.5px;font-weight:700;padding:1.5px 7px;border-radius:999px}
+    .bs i.b{background:color-mix(in srgb,var(--up) 22%,transparent);color:var(--up)}
+    .bs i.s{background:color-mix(in srgb,var(--dn) 22%,transparent);color:var(--dn)}
+    .held{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);padding:1.5px 8px;
+      border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.04em}
+    .rname{margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
+    .rnh{font-size:14px;color:var(--dim);font-weight:650;margin-bottom:9px}
+    .rnrow{font-size:14.5px;padding:6px 0;color:var(--tx);line-height:1.55}
+    .rnrow i{font-style:normal;color:var(--dim);font-size:12px}
+    .rnrow a{color:var(--accent);text-decoration:none;font-size:12px}
+    .disc{padding:14px 17px;font-size:12.5px;color:var(--faint);line-height:1.6;border-top:1px solid var(--line)}
   </style>
-  <section style="--sec:var(--accent3)">
-    <div class="shead"><h2>Watchlist</h2><span class="asof" id="wlAsof"></span></div>
-    <div class="card tint" id="watch"></div>
+  <section id="s-cong" style="--sec:var(--accent2)">
+    <div class="shead"><h2>Congreso EE.UU. · qué se transó</h2><span class="asof" id="congAsof"></span></div>
+    <div class="card tint" id="congress"></div>
   </section>
+</div>
 
+<!-- ───────────── PLAN ───────────── -->
+<div class="view" id="v-plan" hidden>
+  <div class="phead"><h1>Plan</h1><div class="phsub" id="phPlan"></div></div>
+  <div class="subtabs" role="tablist"><button type="button" role="tab" data-sub="s-guide" aria-selected="true">Guía</button><button type="button" role="tab" data-sub="s-pick" aria-selected="false">Destacado</button><button type="button" role="tab" data-sub="s-watch" aria-selected="false">Watchlist</button></div>
   <style>
-    @media(min-width:900px){ #v-dinero>section.gsec{grid-column:1/-1;grid-row:auto} }
     .gd{padding:18px}
       color:var(--dim);font-size:13.5px;font-weight:600}
     .ghead{font-size:19px;font-weight:700;line-height:1.35;margin-bottom:8px}
@@ -805,21 +930,10 @@
     .gfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
     .gfoot .pk-note{margin:0;flex:1 1 260px}
   </style>
-  <section class="gsec" style="--sec:var(--teal)">
+  <section id="s-guide" class="gsec" style="--sec:var(--teal)">
     <div class="shead"><h2>Guía del portafolio</h2><span class="asof" id="guideAsof"></span></div>
     <div class="card gd tint" id="guide"></div>
   </section>
-
-  <style>
-    .rrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15.5px}
-    .rrow:last-child{border-bottom:0}
-    .rrow span{color:var(--dim)}
-    .rrow b{font-variant-numeric:tabular-nums;font-weight:600}
-  </style>
-</div>
-
-<!-- ───────────── MERCADO ───────────── -->
-<div class="view" id="v-mercado" hidden>
 
   <style>
     .pick{padding:17px;position:relative;overflow:hidden}
@@ -861,64 +975,125 @@
     .pk-note{font-size:12px;color:var(--faint);line-height:1.6;margin-top:13px}
     .pk-note a{color:var(--dim);text-decoration:underline;text-underline-offset:2px}
   </style>
-  <section>
+  <section id="s-pick">
     <div class="shead" style="--sec:var(--accent3)"><h2>Ticker destacado</h2><span class="asof" id="pickAsof"></span></div>
     <div class="card pick" id="pick"></div>
   </section>
 
   <style>
-    .brf{padding:17px}
-    .bhead{font-size:21.5px;font-weight:650;line-height:1.3;letter-spacing:-.015em;margin-bottom:15px}
-    .bitem{font-size:15.5px;line-height:1.62;color:var(--tx);padding:11px 0 11px 17px;position:relative;
+    .wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:13px 16px;
       border-bottom:1px solid var(--line)}
-    .bitem:last-child{border-bottom:0}
-    .bitem::before{content:"";position:absolute;left:0;top:16px;width:6px;height:6px;border-radius:2px;background:var(--accent)}
-    .bcal{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
-    .bcalh{font-size:14px;color:var(--dim);font-weight:650;margin-bottom:8px}
-    .bcrow{display:grid;grid-template-columns:70px 1fr;gap:10px;font-size:14.5px;padding:6px 0;color:var(--tx)}
-    .bcd{color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums}
-    .bsrc{margin-top:13px;padding-top:11px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint);line-height:1.7}
-    .bsrc a{color:var(--dim);text-decoration:underline;text-underline-offset:2px}
+    .wrow:last-child{border-bottom:0}
+    .wtk{display:flex;align-items:baseline;gap:8px}
+    .wtk b{font-size:17px;font-weight:650}
+    .wtk em{font-style:normal;font-size:12.5px;color:var(--faint);padding:1px 8px;border-radius:999px;
+      background:var(--panel2)}
+    .wname{font-size:13.5px;color:var(--dim);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .wval{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .wval b{display:block;font-size:17px;font-weight:650}
+    .wval span{font-size:13.5px}
   </style>
-  <section style="--sec:var(--accent)">
-    <div class="shead"><h2>Reporte del día</h2><span class="asof" id="briefAsof"></span></div>
-    <div class="card brf tint" id="brief"></div>
-  </section>
-
-  <style>
-    .rpt{padding:17px}
-    .rsum{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
-      border-radius:11px;overflow:hidden;margin-bottom:15px}
-    .rsc{background:var(--panel2);padding:11px 12px}
-    .rsc span{display:block;font-size:13px;color:var(--dim);font-weight:600}
-    .rsc b{display:block;font-size:23px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
-    .trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;
-      border-bottom:1px solid var(--line)}
-    .trow:last-of-type{border-bottom:0}
-    .tkb{font-weight:700;font-size:16.5px;letter-spacing:.01em}
-    .tco{font-size:13.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
-    .tamt{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-    .bs{display:flex;gap:5px;align-items:center;margin-top:5px}
-    .bs i{font-style:normal;font-size:10.5px;font-weight:700;padding:1.5px 7px;border-radius:999px}
-    .bs i.b{background:color-mix(in srgb,var(--up) 22%,transparent);color:var(--up)}
-    .bs i.s{background:color-mix(in srgb,var(--dn) 22%,transparent);color:var(--dn)}
-    .held{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);padding:1.5px 8px;
-      border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.04em}
-    .rname{margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
-    .rnh{font-size:14px;color:var(--dim);font-weight:650;margin-bottom:9px}
-    .rnrow{font-size:14.5px;padding:6px 0;color:var(--tx);line-height:1.55}
-    .rnrow i{font-style:normal;color:var(--dim);font-size:12px}
-    .rnrow a{color:var(--accent);text-decoration:none;font-size:12px}
-    .disc{padding:14px 17px;font-size:12.5px;color:var(--faint);line-height:1.6;border-top:1px solid var(--line)}
-  </style>
-  <section style="--sec:var(--accent2)">
-    <div class="shead"><h2>Congreso EE.UU. · qué se transó</h2><span class="asof" id="congAsof"></span></div>
-    <div class="card tint" id="congress"></div>
+  <section id="s-watch" style="--sec:var(--accent3)">
+    <div class="shead"><h2>Watchlist</h2><span class="asof" id="wlAsof"></span></div>
+    <div class="card tint" id="watch"></div>
   </section>
 </div>
 
+<!-- ───────────── GASTOS ───────────── -->
+<div class="view" id="v-gastos" hidden>
+  <div class="phead"><h1>Gastos</h1><div class="phsub" id="phGastos"></div></div>
+  <style>
+    /* Gastos: lo que llega de los avisos del banco por correo */
+    .gx{padding:16px}
+    .gxnav{display:flex;align-items:center;gap:4px;margin-left:auto}
+    .gxnav button{background:none;border:1px solid var(--line);border-radius:8px;width:34px;height:30px;color:var(--dim);font-size:16px}
+    .gxnav button:disabled{opacity:.35}
+    .gxnav span{font-size:13px;font-weight:650;color:var(--dim);min-width:74px;text-align:center;text-transform:capitalize}
+    .gxtop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end}
+    .gxl{font-size:13px;color:var(--dim)}
+    .gxbig{font-family:var(--money);font-size:40px;line-height:1;letter-spacing:.01em;margin-top:4px;font-variant-numeric:tabular-nums}
+    .gxcmp{font-size:12.5px;color:var(--faint);margin-top:6px}
+    .gxcmp b{font-weight:650}
+    .gxside{text-align:right;display:grid;gap:8px}
+    .gxside div span{display:block;font-size:12px;color:var(--faint)}
+    .gxside div b{font-family:var(--money);font-weight:400;font-size:20px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+    .gxbar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin:16px 0 10px;background:color-mix(in srgb,var(--line) 70%,transparent)}
+    .gxbar i{display:block;height:100%}
+    .gxcats{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:6px}
+    .gxcat{display:grid;grid-template-columns:9px minmax(0,1fr) auto auto;gap:7px;align-items:center;font-size:13px}
+    .gxcat i{width:9px;height:9px;border-radius:3px}
+    .gxcat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+    .gxcat b{font-weight:650;font-variant-numeric:tabular-nums}
+    .gxcat em{font-style:normal;color:var(--faint);font-size:12px;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+    .gxlist{margin-top:10px;border-top:1px solid var(--line)}
+    .gxrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 2px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+    .gxrow:last-child{border-bottom:0}
+    .gxm{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .gxa{font-family:var(--money);font-size:18px;letter-spacing:.01em;text-align:right;font-variant-numeric:tabular-nums}
+    .gxa.in{color:var(--up)}
+    .gxs{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--faint);min-width:0}
+    .gxs>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .gxs select{flex:none;appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--dim);
+      border-radius:999px;padding:3px 10px;font-size:12px;font-weight:650;max-width:150px}
+    .gxs .rv{flex:none;white-space:nowrap;color:color-mix(in srgb,var(--warn) 75%,var(--tx));font-weight:650}
+    .gxbank{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:end;padding-bottom:14px;margin-bottom:14px;
+      border-bottom:1px solid var(--line)}
+    .gxbank .gxl b{color:var(--tx);font-weight:650}
+    .gxbank .gxbal{font-family:var(--money);font-size:30px;line-height:1;margin-top:4px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+    .gxbank .gxsince{grid-column:1/-1;font-size:12.5px;color:var(--faint)}
+    .gxbank .mini{align-self:start}
+    .gxbank form{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
+    .gxbank input{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:9px;padding:9px 11px;font-size:16px}
+    .gxbank form button{border:0;border-radius:9px;background:var(--sec);color:#1a0d00;font-weight:700;padding:0 14px}
+    .gxbank{padding-bottom:0;margin-bottom:0;border-bottom:0}
+    .gxlist{margin-top:0;border-top:0}
+    .gxday{margin:18px 0 4px}
+    .gxday h4,.gxch h4{font-size:12.5px;font-weight:650;color:var(--dim);margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+    .gxday h4 span,.gxch h4 span{color:var(--faint);font-weight:500}
+    .gxday svg{display:block;width:100%;height:auto;overflow:visible}
+    .gxday .db{fill:color-mix(in srgb,var(--sec) 80%,transparent);transition:fill .15s}
+    .gxday .db:hover{fill:var(--sec)}
+    .gxday .db.max{fill:var(--sec)}
+    .gxday .ax{font-size:10px;fill:var(--faint)}
+    .gxday .de{fill:color-mix(in srgb,var(--line) 80%,transparent)}
+    .gxday .avg{stroke:var(--dim);stroke-dasharray:3 4;stroke-width:1}
+    html.motion .gxday .db{transform-box:fill-box;transform-origin:bottom;animation:gxUp .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+    @keyframes gxUp{from{transform:scaleY(0)}to{transform:none}}
+    .gxch{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+    .gxcr{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,2.2fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:13.5px}
+    .gxcr span{display:flex;align-items:center;gap:7px;min-width:0;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .gxcr span i{width:9px;height:9px;border-radius:3px;flex:none}
+    .gxcr .tr{height:12px;border-radius:6px;background:color-mix(in srgb,var(--line) 55%,transparent);overflow:hidden}
+    .gxcr .tr b{display:block;height:100%;border-radius:6px;transform-origin:left}
+    html.motion .gxcr .tr b{animation:barIn .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+    .gxcr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .gxcr em small{display:block;color:var(--faint);font-size:11.5px}
+    @media(min-width:900px){
+      #s-gxbank{grid-column:1/2;grid-row:2} #s-gx{grid-column:1/2;grid-row:3} #s-gxlist{grid-column:2/3;grid-row:2/span 2}
+      #v-gastos{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    }
+    .gxmore{display:block;width:100%;margin-top:6px;padding:9px;border:1px dashed var(--line);border-radius:9px;background:none;color:var(--dim);font-size:13px;font-weight:650}
+  </style>
+  <section id="s-gxbank" style="--sec:#fb923c">
+    <div class="shead"><h2>Cuenta vista</h2></div>
+    <div class="card gx tint" id="gxBank"></div>
+  </section>
+  <section id="s-gx" style="--sec:#fb923c">
+    <div class="shead"><h2>Resumen del mes</h2>
+      <div class="gxnav"><button type="button" id="gxPrev" aria-label="Mes anterior">‹</button><span id="gxMonth"></span><button type="button" id="gxNext" aria-label="Mes siguiente">›</button></div>
+    </div>
+    <div class="card gx tint" id="gastos"></div>
+  </section>
+  <section id="s-gxlist" style="--sec:#fb923c">
+    <div class="shead"><h2>Movimientos</h2><span class="asof" id="gxCount"></span></div>
+    <div class="card gx tint" id="gxList"></div>
+  </section>
+</div>
+
+
 <!-- ───────────── AJUSTES ───────────── -->
 <div class="view" id="v-ajustes" hidden>
+  <div class="phead"><h1>Ajustes</h1><div class="phsub"><span>Tu cuenta, cómo se ve la app y tus datos</span></div></div>
 
   <style>
     form.card{padding:16px;margin-bottom:16px}
@@ -1833,48 +2008,111 @@ function renderAccounts(){
 function renderRisk(){
   var box=document.getElementById("risk"); clear(box);
   var t=totals();
-  if(t.all<=0) return;
-  box.appendChild(el("div",{class:"riskh",text:"Concentración"}));
-  function row(label,val,cls){
-    box.appendChild(el("div",{class:"rrow"},[ el("span",{text:label}), el("b",{class:cls||"",text:val}) ]));
-  }
-  row("Renta variable", pct(t.eq/t.all*100));
-  row("Caja remunerada", pct(t.cash/t.all*100));
-  var biggest=null, byTk={};
+  if(t.all<=0){ box.appendChild(el("p",{class:"empty",text:"Sin posiciones todavía."})); return; }
+  var byTk={};
   S.holdings.forEach(function(h){ var v=holdValue(h), tk=String(h.ticker||"").toUpperCase();
     if(isFinite(v.vClp)) byTk[tk]=(byTk[tk]||0)+v.vClp; });
-  Object.keys(byTk).forEach(function(tk){ if(!biggest||byTk[tk]>biggest.v) biggest={tk:tk,v:byTk[tk]}; });
-  if(biggest){
-    var share=biggest.v/t.all*100;
-    row("Mayor posición · "+biggest.tk, pct(share), share>35?"dn":"");
+  var tks=Object.keys(byTk).sort(function(a,b){ return byTk[b]-byTk[a]; });
+  function tile(k,v,cls,meter,note){
+    var m=el("div",{class:"m"}); (meter||[]).forEach(function(x){ m.appendChild(el("b",{style:"width:"+Math.max(0,Math.min(100,x[0]))+"%;background:"+x[1]})); });
+    return el("div",{class:"rtile"},[el("div",{class:"k",text:k}), el("div",{class:"v "+(cls||""),text:v}), m, note?el("div",{class:"n",text:note}):null]);
   }
-  row("Exposición al dólar", pct(t.eq/t.all*100));
-  if(S.holdings.length) row("Número de posiciones", String(S.holdings.length));
+  var eqp=t.eq/t.all*100, cp=t.cash/t.all*100;
+  var g=el("div",{class:"rtiles"});
+  g.appendChild(tile("Renta variable",pct(eqp),"",[[eqp,"var(--accent)"],[cp,"var(--up)"]],"en dólares · "+pct(cp)+" en caja remunerada"));
+  if(tks.length){
+    var s1=byTk[tks[0]]/t.all*100;
+    g.appendChild(tile("Mayor posición · "+tks[0],pct(s1),s1>35?"dn":s1>20?"warn":"",[[s1,s1>35?"var(--dn)":s1>20?"var(--warn)":"var(--accent2)"]],"del total, contando la caja"));
+    var s3=0; tks.slice(0,3).forEach(function(k){ s3+=byTk[k]; }); s3=s3/t.all*100;
+    g.appendChild(tile("Tres mayores",pct(s3),s3>60?"warn":"",[[s3,"var(--accent3)"]],tks.slice(0,3).join(" · ")));
+  }
+  g.appendChild(tile("Posiciones",String(tks.length),"",null,S.holdings.length!==tks.length?S.holdings.length+" registros en tus cuentas":"tickers distintos"));
+  box.appendChild(g);
 
   var cs=[];
-  S.holdings.forEach(function(h){
-    var tk=String(h.ticker||"").toUpperCase();
-    var av=annualVol(tk);
-    if(isFinite(av)) cs.push({tk:tk, av:av});
-  });
+  tks.forEach(function(tk){ var av=annualVol(tk); if(isFinite(av)) cs.push({tk:tk, av:av}); });
   if(cs.length){
     cs.sort(function(a,b){ return b.av-a.av; });
-    var cw=el("div",{class:"cats"},[
-      el("div",{class:"catsh",text:"Categoría por volatilidad"})
-    ]);
-    var cg=el("div",{class:"catgrid"});
-    cw.appendChild(cg);
-    cs.forEach(function(o){
-      var c=volCat(o.av);
-      var chip=el("span",{class:"chip",text:c.k});
-      chip.style.color=c.c;
-      chip.style.background="color-mix(in srgb,"+c.c+" 17%,transparent)";
-      cg.appendChild(el("div",{class:"catrow"},[
-        el("b",{text:o.tk}), chip, el("span",{class:"av",text:pct(o.av*100)+" anual"})
-      ]));
+    var mx=Math.max(0.8, cs[0].av*1.05);
+    var w=el("div",{class:"vol"},[el("h4",{text:"Volatilidad anual de cada posición"})]);
+    var lg=el("div",{class:"vlg"});
+    [[0.1,"Defensiva <15%"],[0.2,"Moderada 15-30%"],[0.4,"Agresiva 30-60%"],[0.8,"Muy agresiva >60%"]].forEach(function(x){
+      lg.appendChild(el("span",{},[el("i",{style:"background:"+volCat(x[0]).c}), document.createTextNode(x[1])])); });
+    w.appendChild(lg);
+    var rows=el("div",{class:"vrows"});
+    cs.forEach(function(o,k){
+      var c=volCat(o.av), tr=el("div",{class:"tr"});
+      tr.appendChild(el("b",{style:"width:"+(o.av/mx*100)+"%;background:"+c.c+";--d:"+(k*35)+"ms",title:c.k}));
+      [0.15,0.30,0.60].forEach(function(x){ if(x<mx) tr.appendChild(el("s",{style:"left:"+(x/mx*100)+"%"})); });
+      rows.appendChild(el("div",{class:"vr"},[el("b",{text:o.tk}), tr, el("em",{text:pct(o.av*100)})]));
     });
-    box.appendChild(cw);
+    w.appendChild(rows);
+    box.appendChild(w);
   }
+}
+
+/* ───────── Inicio: hoy en tu cartera ───────── */
+function renderHoy(){
+  var box=document.getElementById("hoy"); if(!box) return; clear(box);
+  var fx=fxRate(), by={}, last="", eq=0;
+  S.holdings.forEach(function(h){
+    var tk=String(h.ticker||"").toUpperCase(), q=S.quotes[tk]; if(!q) return;
+    var c=num(q.change), qty=num(h.qty); if(!isFinite(c)||!isFinite(qty)||!isFinite(fx)) return;
+    var o=by[tk]||(by[tk]={tk:tk,clp:0,pc:num(q.changePct)}); o.clp+=c*qty*fx;
+    var v=holdValue(h); if(isFinite(v.vClp)) eq+=v.vClp;
+    if(q.asof&&String(q.asof)>last) last=String(q.asof);
+  });
+  var rows=Object.keys(by).map(function(k){ return by[k]; });
+  var as=document.getElementById("hoyAsof"); if(as) as.textContent=last?"última sesión "+dstr(last):"";
+  if(rows.length){
+    var tot=0; rows.forEach(function(r){ tot+=r.clp; });
+    var base=eq-tot, tp=base>0?tot/base*100:NaN;
+    box.appendChild(el("div",{class:"hoyh"},[el("div",{},[el("div",{class:"l",text:"Tus acciones y ETFs en la última sesión"}),
+      el("b",{class:tot>=0?"up":"dn",text:(tot>=0?"+":"−")+clp(Math.abs(tot))})]),
+      el("small",{text:isFinite(tp)?(tp>=0?"+":"")+pct(tp):""})]));
+    rows.sort(function(a,b){ return Math.abs(b.clp)-Math.abs(a.clp); });
+    var show=rows.slice(0,7).sort(function(a,b){ return b.clp-a.clp; });
+    var mx=Math.abs(rows[0].clp)||1, mvs=el("div",{class:"hmvs"});
+    show.forEach(function(r,k){
+      var up=r.clp>=0, w=Math.max(1.5,Math.abs(r.clp)/mx*50);
+      mvs.appendChild(el("div",{class:"hmv"},[
+        el("div",{class:"t"},[coin(r.tk,null,22), document.createTextNode(r.tk)]),
+        el("div",{class:"ax"},[el("b",{class:up?"up":"dn",style:"width:"+w+"%;--d:"+(k*50)+"ms"})]),
+        el("div",{class:"v "+(up?"up":"dn")},[document.createTextNode((up?"+":"−")+clp(Math.abs(r.clp))),
+          el("small",{text:isFinite(r.pc)?(r.pc>=0?"+":"")+pct(r.pc):""})])]));
+    });
+    box.appendChild(mvs);
+    if(rows.length>show.length) box.appendChild(el("div",{class:"hmore",text:"las "+show.length+" que más movieron la cartera, de "+rows.length}));
+  } else box.appendChild(el("p",{class:"empty",text:"Sin precios del día todavía."}));
+  /* atajos: lo que hay que leer hoy, cada uno lleva a su pestaña */
+  var ln=el("div",{class:"hlinks"});
+  function link(go,kick,txt,c){ if(!txt) return; ln.appendChild(el("button",{class:"hlink",type:"button","data-go":go,style:"--c:"+c},[
+    el("div",{},[el("small",{text:kick}), el("span",{text:txt})]), el("i",{text:"›"})])); }
+  if(S.brief&&S.brief.headline) link("mercado","Reporte del día",S.brief.headline,"var(--accent)");
+  var gd=latestGuide(); if(gd&&gd.profiles[0]&&gd.profiles[0].headline) link("plan","Guía · "+dstr(gd.date),gd.profiles[0].headline,"var(--teal)");
+  var pk=S.picks.filter(function(p){ return p&&p.ticker&&p.date; }).sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); })[0];
+  if(pk) link("plan","Destacado · "+pk.ticker,pk.headline||pk.name||pk.ticker,"var(--accent3)");
+  if(ln.firstChild) box.appendChild(ln);
+}
+
+/* ───────── encabezados de pestaña ───────── */
+function renderPheads(){
+  function put(id,kids){ var n=document.getElementById(id); if(!n) return; clear(n); kids.forEach(function(k){ if(k) n.appendChild(typeof k==="string"?el("span",{text:k}):k); }); }
+  var usdT=0, ch=0, any=false;
+  S.holdings.forEach(function(h){ var v=holdValue(h); if(isFinite(v.vUsd)){ usdT+=v.vUsd; any=true; }
+    var q=v.q, c=q?num(q.change):NaN; if(isFinite(c)&&isFinite(v.qty)) ch+=c*v.qty; });
+  var chp=usdT-ch>0?ch/(usdT-ch)*100:NaN;
+  put("phCartera", any?[el("b",{text:usd(usdT)}), "en acciones y ETFs",
+    el("span",{class:ch>=0?"up":"dn",text:"última sesión "+(ch>=0?"+":"−")+usd(Math.abs(ch))+(isFinite(chp)?" ("+(chp>=0?"+":"")+pct(chp)+")":"")})]:["Sin posiciones todavía"]);
+  var fx=fxRate(), uf=S.uf?num(S.uf.uf):NaN;
+  function d2(n){ return "$"+n.toLocaleString("es-CL",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  put("phMercado",[isFinite(fx)?el("span",{},[document.createTextNode("Dólar "), el("b",{text:d2(fx)})]):null,
+    isFinite(uf)?el("span",{},[document.createTextNode("UF "), el("b",{text:d2(uf)})]):null,
+    S.brief&&S.brief.asof?"reporte "+ago(S.brief.asof):null]);
+  var gd=latestGuide();
+  var pk=S.picks.filter(function(p){ return p&&p.ticker&&p.date; }).sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); })[0];
+  put("phPlan",[gd?"Guía del "+dstr(gd.date)+(gd.nextReview?" · próxima revisión "+dstr(gd.nextReview):""):"Sin guía todavía",
+    pk?el("span",{},[document.createTextNode("destacado "), el("b",{text:pk.ticker})]):null]);
 }
 
 /* ───────── render: noticias ───────── */
@@ -2643,46 +2881,70 @@ function gxIn(g,mo,cut){ var d=new Date(g.date); return !isNaN(d)&&d.getFullYear
 function gxAmt(g){ var a=num(g.amount); if(!isFinite(a)) return NaN; if(g.currency==="USD"){ var fx=fxRate(); return isFinite(fx)?a*fx:NaN; } return a; }
 function renderGastos(){
   var box=document.getElementById("gastos"); if(!box) return;
+  var bbox=document.getElementById("gxBank"), lbox=document.getElementById("gxList"), cnt=document.getElementById("gxCount"), ph=document.getElementById("phGastos");
   var mo=gxMonth(SEL.gxOff), lab=document.getElementById("gxMonth");
+  var mname=new Date(mo.y,mo.m,1).toLocaleDateString("es-CL",{month:"long"});
   if(lab) lab.textContent=new Date(mo.y,mo.m,1).toLocaleDateString("es-CL",{month:"short",year:"numeric"}).replace(".","");
   var pv=document.getElementById("gxPrev"), nx=document.getElementById("gxNext");
   if(pv) pv.onclick=function(){ SEL.gxOff--; SEL.gxAll=false; sfxPick(); renderGastos(); };
   if(nx){ nx.disabled=SEL.gxOff>=0; nx.onclick=function(){ if(SEL.gxOff<0){ SEL.gxOff++; SEL.gxAll=false; sfxPick(); renderGastos(); } }; }
-  clear(box);
+  clear(box); clear(bbox); clear(lbox); if(cnt) cnt.textContent=""; if(ph) clear(ph);
   var bank=null; S.settings.forEach(function(x){ if(x&&x.__id==="bank") bank=x; });
-  if(bank||S.gastos.length) box.appendChild(gxBank(bank));
+  bbox.appendChild(gxBank(bank));
   if(!S.gastos.length){
     box.appendChild(el("p",{class:"empty",text:"Aún no hay movimientos. Cuando conectes tu Gmail (SETUP.md, sección Gastos desde Gmail), aquí aparecen solos los avisos de compra y transferencia de tu banco."}));
+    lbox.appendChild(el("p",{class:"empty",text:"Sin movimientos todavía."}));
     return;
   }
   var list=S.gastos.filter(function(g){ return gxIn(g,mo); }).sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
-  var spent=0, inc=0, cats={};
+  var spent=0, inc=0, cats={}, ndays=new Date(mo.y,mo.m+1,0).getDate(), days=[];
+  for(var i=0;i<ndays;i++) days.push(0);
   list.forEach(function(g){ var a=gxAmt(g); if(!isFinite(a)||!g.parsed) return;
-    if(g.kind==="ingreso") inc+=a; else if(g.kind==="gasto"){ spent+=a; var c=g.category||"Otros"; cats[c]=(cats[c]||0)+a; } });
+    if(g.kind==="ingreso") inc+=a; else if(g.kind==="gasto"){ spent+=a; var c=g.category||"Otros"; cats[c]=(cats[c]||0)+a;
+      var d=new Date(g.date); if(!isNaN(d)) days[d.getDate()-1]+=a; } });
+  if(ph){ ph.appendChild(el("b",{text:clp(spent)})); ph.appendChild(el("span",{text:"gastado en "+mname})); }
   /* comparación justa: el mes anterior hasta el mismo día */
-  var cmp="";
   var pm=gxMonth(SEL.gxOff-1), today=new Date(), cut=SEL.gxOff===0?today.getDate():0, prev=0, any=false;
   S.gastos.forEach(function(g){ if(g.kind==="gasto"&&g.parsed&&gxIn(g,pm,cut)){ var a=gxAmt(g); if(isFinite(a)){ prev+=a; any=true; } } });
   var top=el("div",{class:"gxtop"});
   var left=el("div",{},[el("div",{class:"gxl",text:"Gastado"}), el("div",{class:"gxbig",text:clp(spent)})]);
-  if(any&&prev>0){ var d=(spent/prev-1)*100;
+  if(any&&prev>0){ var dd=(spent/prev-1)*100;
     left.appendChild(el("div",{class:"gxcmp"},[document.createTextNode("vs. "+new Date(pm.y,pm.m,1).toLocaleDateString("es-CL",{month:"long"})+(cut?" al día "+cut:"")+": "),
-      el("b",{style:"color:"+(d>0?"var(--dn)":"var(--up)"),text:(d>0?"+":"")+pct1(d)})])); }
+      el("b",{style:"color:"+(dd>0?"var(--dn)":"var(--up)"),text:(dd>0?"+":"")+pct1(dd)})])); }
   top.appendChild(left);
   top.appendChild(el("div",{class:"gxside"},[
     el("div",{},[el("span",{text:"Ingresos"}), el("b",{style:"color:var(--up)",text:clp(inc)})]),
     el("div",{},[el("span",{text:"Neto"}), el("b",{style:"color:"+(inc-spent>=0?"var(--up)":"var(--dn)"),text:(inc-spent>=0?"+":"−")+clp(Math.abs(inc-spent))})])]));
   box.appendChild(top);
+  /* gasto por día: una barra por día del mes, con el promedio de los días que ya pasaron */
+  if(spent>0){
+    var upto=SEL.gxOff===0?today.getDate():ndays, mx=Math.max.apply(null,days)||1, W=ndays*12, H=96;
+    var svg=svgEl("svg",{viewBox:"0 0 "+W+" "+(H+16),role:"img","aria-label":"Gasto por día"});
+    days.forEach(function(v,k){
+      var h=v>0?Math.max(2,v/mx*H):0, x=k*12+2;
+      if(h){ var r=svgEl("rect",{class:"db"+(v===mx?" max":""),x:x,y:H-h,width:8,height:h,rx:2,style:"--d:"+(k*12)+"ms"});
+        var t=svgEl("title",{}); t.textContent=(k+1)+" de "+mname+": "+clp(v); r.appendChild(t); svg.appendChild(r); }
+      else svg.appendChild(svgEl("rect",{class:"de",x:x,y:H-1.5,width:8,height:1.5,rx:.75,opacity:k<upto?1:.4}));
+      if(k===0||(k+1)%5===0){ var tx=svgEl("text",{class:"ax",x:x+4,y:H+13,"text-anchor":"middle"}); tx.textContent=String(k+1); svg.appendChild(tx); }
+    });
+    var avg=spent/Math.max(1,upto);
+    if(avg<mx){ var ay=H-avg/mx*H; svg.appendChild(svgEl("line",{class:"avg",x1:0,x2:W,y1:ay,y2:ay})); }
+    box.appendChild(el("div",{class:"gxday"},[el("h4",{},[document.createTextNode("Por día"), el("span",{text:"promedio "+clp(avg)+" diario"})]), svg]));
+  }
   var ck=Object.keys(cats).sort(function(a,b){ return cats[b]-cats[a]; });
   if(spent>0){
-    var bar=el("div",{class:"gxbar"});
-    ck.forEach(function(c){ bar.appendChild(el("i",{style:"width:"+(cats[c]/spent*100)+"%;background:"+(GX_C[c]||"#64748b"),title:c})); });
-    box.appendChild(bar);
-    var cg=el("div",{class:"gxcats"});
-    ck.forEach(function(c){ cg.appendChild(el("div",{class:"gxcat"},[el("i",{style:"background:"+(GX_C[c]||"#64748b")}), el("span",{text:c}), el("b",{text:clp(cats[c])}), el("em",{text:pct1(cats[c]/spent*100)})])); });
-    box.appendChild(cg);
+    var cw=el("div",{class:"gxch"},[el("h4",{},[document.createTextNode("Por categoría"), el("span",{text:ck.length+(ck.length>1?" categorías":" categoría")})])]);
+    var cmx=cats[ck[0]];
+    ck.forEach(function(c,k){ var col=GX_C[c]||"#64748b";
+      cw.appendChild(el("div",{class:"gxcr"},[
+        el("span",{},[el("i",{style:"background:"+col}), document.createTextNode(c)]),
+        el("div",{class:"tr"},[el("b",{style:"width:"+Math.max(1.5,cats[c]/cmx*100)+"%;background:"+col+";--d:"+(k*60)+"ms"})]),
+        el("em",{},[document.createTextNode(clp(cats[c])), el("small",{text:pct1(cats[c]/spent*100)})])]));
+    });
+    box.appendChild(cw);
   }
-  var ul=el("div",{class:"gxlist"}), N=8;
+  if(cnt) cnt.textContent=list.length?(list.length+" en "+mname):"";
+  var ul=el("div",{class:"gxlist"}), N=12;
   list.forEach(function(g,i){
     if(!SEL.gxAll&&i>=N) return;
     var a=gxAmt(g), inn=g.kind==="ingreso";
@@ -2699,9 +2961,9 @@ function renderGastos(){
       sub]));
   });
   if(!list.length) ul.appendChild(el("p",{class:"empty",text:"Sin movimientos este mes."}));
-  box.appendChild(ul);
+  lbox.appendChild(ul);
   if(list.length>N){ var more=el("button",{class:"gxmore",type:"button",text:SEL.gxAll?"Ver menos":"Ver los "+list.length+" movimientos"});
-    more.onclick=function(){ SEL.gxAll=!SEL.gxAll; sfxPick(); renderGastos(); }; box.appendChild(more); }
+    more.onclick=function(){ SEL.gxAll=!SEL.gxAll; sfxPick(); renderGastos(); }; lbox.appendChild(more); }
 }
 /* saldo de la cuenta: el último saldo que anotó el usuario más lo que entró y salió por esa cuenta después */
 function gxBankBal(bank){
@@ -2749,7 +3011,7 @@ function gastosContext(){
     cuenta_vista:bank?{nombre:bank.name||null, saldo_estimado_clp:isFinite(bb.bal)?Math.round(bb.bal):null, saldo_banco_clp:num(bank.balance), saldo_banco_fecha:bank.asof||null}:null};
 }
 
-function renderAll(){ if(RAF){ cancelAnimationFrame(RAF); RAF=0; } renderHead(); renderDistro(); renderPositions(); renderSectors(); renderAccounts(); renderGastos(); renderWatch(); renderRisk(); renderPick(); renderBrief(); renderCongress(); renderLists(); renderGuide(); invFill(); }
+function renderAll(){ if(RAF){ cancelAnimationFrame(RAF); RAF=0; } renderHead(); renderDistro(); renderPositions(); renderSectors(); renderAccounts(); renderGastos(); renderWatch(); renderRisk(); renderPick(); renderBrief(); renderCongress(); renderLists(); renderGuide(); renderHoy(); renderPheads(); invFill(); }
 
 /* ───────── guía del portafolio ─────────
    La escribe la tarea programada (col "guides", id = fecha) a partir de pick/guide.py.
@@ -3322,13 +3584,17 @@ function setSnd(on){
 }
 
 /* ───────── navegación ───────── */
-var VIEWS=["dinero","mercado","ajustes"];
-var CURV="dinero";
+var VIEWS=["mercado","cartera","inicio","plan","gastos"];   /* orden de la barra y del deslizar */
+var ALLV=VIEWS.concat(["ajustes"]);
+var CURV="inicio", PREVV="inicio";
 function show(v,dir){
-  if(VIEWS.indexOf(v)<0) v="dinero";
+  if(v==="dinero") v="inicio";
+  if(ALLV.indexOf(v)<0) v="inicio";
   var changed=(v!==CURV);
+  if(changed && CURV!=="ajustes") PREVV=CURV;
+  if(dir===undefined && changed){ var a=VIEWS.indexOf(CURV), b=VIEWS.indexOf(v); dir=(a>=0&&b>=0&&b<a)?-1:1; }
   CURV=v;
-  VIEWS.forEach(function(x){
+  ALLV.forEach(function(x){
     var n=document.getElementById("v-"+x);
     n.hidden=(x!==v);
     if(x===v && changed && window.MOTION && MOTION.on){ MOTION.enter(n, dir===-1?-1:1); }
@@ -3339,13 +3605,34 @@ function show(v,dir){
       n.style.animation="";
     }
   });
+  /* el total grande vive solo en Inicio; las demás pestañas tienen su propio encabezado */
+  var hd=document.querySelector("header.wrap"); if(hd) hd.hidden=(v!=="inicio");
+  document.documentElement.setAttribute("data-view",v);
   Array.prototype.forEach.call(document.querySelectorAll("nav button[data-go]"),function(b){
     b.setAttribute("aria-current", b.getAttribute("data-go")===v ? "true":"false");
   });
+  var sf=document.getElementById("setFab");
+  if(sf){ sf.setAttribute("aria-pressed",v==="ajustes"?"true":"false");
+    sf.querySelector("span").textContent=v==="ajustes"?"Cerrar ajustes":"Ajustes";
+    sf.setAttribute("aria-label",v==="ajustes"?"Cerrar ajustes":"Ajustes"); }
   if(location.hash.slice(1)!==v) location.hash=v;
   if(window.MOTION&&MOTION.toTop) MOTION.toTop(); else window.scrollTo(0,0);
   if(changed) sfxTab();
 }
+/* sub-pestañas del teléfono */
+function setSub(view,id){
+  view.setAttribute("data-sub",id);
+  Array.prototype.forEach.call(view.querySelectorAll(":scope>section"),function(x){ x.classList.toggle("subon",x.id===id); });
+  Array.prototype.forEach.call(view.querySelectorAll(".subtabs button"),function(b){ b.setAttribute("aria-selected",b.getAttribute("data-sub")===id?"true":"false"); });
+}
+Array.prototype.forEach.call(document.querySelectorAll(".subtabs"),function(t){
+  var v=t.closest(".view"); setSub(v,t.querySelector("button").getAttribute("data-sub"));
+  t.addEventListener("click",function(e){ var b=e.target.closest("button[data-sub]"); if(!b||b.getAttribute("aria-selected")==="true") return;
+    setSub(v,b.getAttribute("data-sub")); sfxPick();
+    var sec=document.getElementById(b.getAttribute("data-sub")); if(sec&&window.MOTION&&MOTION.on&&MOTION.enter) MOTION.enter(sec,1); });
+});
+(function(){ var sf=document.getElementById("setFab"); if(sf) sf.addEventListener("click",function(e){
+  e.preventDefault(); show(CURV==="ajustes"?PREVV:"ajustes"); }); })();
 /* deslizar de lado a lado para cambiar de pestana */
 var SW={x:0,y:0,live:false};
 (function(){
@@ -3368,6 +3655,7 @@ var SW={x:0,y:0,live:false};
     var dx=t.clientX-SW.x, dy=t.clientY-SW.y;
     if(Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*1.4) return;
     var i=VIEWS.indexOf(CURV), step=(dx<0?1:-1), nx=i+step;
+    if(i<0) return;
     if(nx<0||nx>=VIEWS.length) return;
     show(VIEWS[nx], step);
   },{passive:true});
@@ -3531,7 +3819,7 @@ document.getElementById("fAcc").addEventListener("submit",function(e){
 });
 
 /* ───────── arranque ───────── */
-show(location.hash.slice(1)||"dinero");
+show(location.hash.slice(1)||"inicio");
 renderAll();
 
 var loadTimer=setTimeout(function(){
@@ -3658,7 +3946,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v35";
+var APPV = "v36";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

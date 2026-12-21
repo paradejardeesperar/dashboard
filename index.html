@@ -574,22 +574,19 @@
     /* lluvia de monedas al elegir: caen por todo el recuadro girando sobre su eje, con canto de verdad (capas en 3D) */
     #sectors{position:relative}
     /* de fondo: detrás del gráfico y la lista, algo apagadas para que el texto se siga leyendo */
-    .srain{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0;opacity:.5}
+    .srain{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0;opacity:.8}
+    .srain canvas{position:absolute;inset:0;width:100%;height:100%}
     #sectors>*:not(.srain){position:relative;z-index:1}
-    .rc{position:absolute;top:0;width:var(--s);height:var(--s);margin-left:calc(var(--s)/-2);perspective:420px;will-change:transform,opacity;
-      animation:rcFall var(--dur) cubic-bezier(.45,.05,.75,.6) var(--del) both}
-    .rc3{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:rcSpin var(--spin) linear var(--del) infinite}
-    .rc3>*{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden}
-    .rc3 .coin{--cz:var(--s);width:100%;height:100%}
-    .rc3 .rf{transform:translateZ(3px)}
-    .rc3 .rb{transform:rotateY(180deg) translateZ(3px)}
-    .rc3 i{backface-visibility:visible;background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 55%,#0b1118),color-mix(in srgb,var(--cc) 25%,#05080c))}
+    .rc{position:absolute;top:0;left:0;width:var(--s);height:var(--s);perspective:380px;will-change:transform}
+    .rc.hit{transition:transform .14s ease-in,opacity .14s ease-in;opacity:0}
+    .rc3{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:rcSpin var(--spin) linear infinite}
+    .rc3>*{position:absolute;inset:0;border-radius:50%}
+    .rc3 .coin{--cz:var(--s);width:100%;height:100%;backface-visibility:hidden}
+    /* filtro negro encima del logo: monedas de fondo, más sobrias */
+    .rc3 .coin::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(0,0,0,.22),rgba(0,0,0,.5))}
+    /* el canto: discos apilados en profundidad, más claros al centro como metal */
+    .rc3 i{background:color-mix(in srgb,var(--cc) var(--k),#06090d);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
     @keyframes rcSpin{to{transform:rotateY(360deg)}}
-    @keyframes rcFall{
-      0%{opacity:0;transform:translate3d(0,-70px,0) rotate(var(--rot))}
-      8%{opacity:1}
-      78%{opacity:1}
-      100%{opacity:0;transform:translate3d(var(--sway),var(--h),0) rotate(calc(var(--rot)*-1))}}
     /* la fila de empresas que componen lo elegido */
     .sdeck{margin:4px 0 6px;padding:10px 2px 4px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
     .sdh{display:flex;align-items:baseline;gap:8px;padding:0 4px 8px;font-size:13px;min-width:0}
@@ -2306,37 +2303,101 @@ function arcPath(cx,cy,R,r,a0,a1){
   return "M"+(cx+R*c0)+" "+(cy+R*s0)+"A"+R+" "+R+" 0 "+big+" 1 "+(cx+R*c1)+" "+(cy+R*s1)+
     "L"+(cx+r*c1)+" "+(cy+r*s1)+"A"+r+" "+r+" 0 "+big+" 0 "+(cx+r*c0)+" "+(cy+r*s0)+"Z";
 }
-/* Lluvia de monedas: las empresas de lo elegido caen por el recuadro girando. Las que pesan más, más grandes
-   y más veces. Solo con animaciones prendidas; se limpia sola. */
-var RAINT=0;
+/* Color de marca de cada logo (el promedio de sus píxeles con color). Si el logo es blanco, se usa el del sector. */
+var LOGO_COL=(function(){ try{ return JSON.parse(localStorage.getItem("mesa_logo_col")||"{}"); }catch(e){ return {}; } })();
+function logoColor(tk,fb,cb){
+  if(LOGO_COL[tk]!==undefined){ cb(LOGO_COL[tk]||fb); return; }
+  if(LOGO_MISS.m[tk]){ cb(fb); return; }
+  var im=new Image(); im.crossOrigin="anonymous"; im.referrerPolicy="no-referrer";
+  im.onload=function(){ var col=null; try{
+      var c=document.createElement("canvas"); c.width=c.height=24; var x=c.getContext("2d"); x.drawImage(im,0,0,24,24);
+      var d=x.getImageData(0,0,24,24).data, R=0,G=0,B=0,W=0;
+      for(var i=0;i<d.length;i+=4){ if(d[i+3]<140) continue; var mx=Math.max(d[i],d[i+1],d[i+2]), mn=Math.min(d[i],d[i+1],d[i+2]);
+        var sat=mx?(mx-mn)/mx:0; if(sat<0.35||mx<60) continue; var w=sat*sat; R+=d[i]*w; G+=d[i+1]*w; B+=d[i+2]*w; W+=w; }
+      if(W>3) col="rgb("+Math.round(R/W)+","+Math.round(G/W)+","+Math.round(B/W)+")";
+    }catch(e){}
+    LOGO_COL[tk]=col||""; try{ localStorage.setItem("mesa_logo_col",JSON.stringify(LOGO_COL)); }catch(e){} cb(col||fb); };
+  im.onerror=function(){ cb(fb); };
+  im.src=LOGO_URL+encodeURIComponent(tk)+".png";
+}
+/* Lluvia de monedas: las empresas de lo elegido caen por el recuadro girando, y al tocar el suelo
+   revientan en agua del color de su logo. Las que pesan más, más grandes y más veces (máx. un tercio).
+   Solo con animaciones prendidas; se limpia sola. */
+var RAIN=null;
 function coinRain(box,o){
-  var old=box.querySelector(".srain"); if(old) old.remove(); clearTimeout(RAINT);
+  if(RAIN){ RAIN.stop(); RAIN=null; }
   var H=box.offsetHeight, Wd=box.offsetWidth; if(!H||!Wd) return;
   var rain=el("div",{class:"srain","aria-hidden":"true"}); box.insertBefore(rain,box.firstChild);
+  var dpr=Math.min(2,window.devicePixelRatio||1), cv=el("canvas"); cv.width=Wd*dpr; cv.height=H*dpr; rain.appendChild(cv);
+  var g=cv.getContext("2d"); g.scale(dpr,dpr);
   var tks=o.unds.slice(0,14), tot=0; tks.forEach(function(t){ tot+=o.und[t]; });
   var n=Math.max(14,Math.min(26,Math.round(Wd/22))), list=[];
-  /* cada empresa según su peso, pero ninguna más de un tercio de la lluvia: así se ven todas */
   tks.forEach(function(t){ var k=Math.max(1,Math.min(Math.ceil(n/3),Math.round(o.und[t]/tot*n))); for(var i=0;i<k;i++) list.push(t); });
   if(list.length>n) list.length=n;
   while(list.length<Math.min(n,tks.length*3)) list.push(tks[list.length%tks.length]);
   list.sort(function(){ return Math.random()-.5; });
-  var lanes=list.length, maxEnd=0;
+  var cols={}; tks.forEach(function(t){ cols[t]=o.c; logoColor(t,o.c,function(c){ cols[t]=c; }); });
+  var lanes=list.length, coins=[], drops=[], pools=[];
   list.forEach(function(t,i){
     var w=o.und[t]/tot, sz=Math.round(26+Math.min(1,Math.sqrt(w)*1.6)*22+Math.random()*6);
-    var x=((i+0.2+Math.random()*0.6)/lanes*100), del=Math.random()*0.9, dur=1.7+Math.random()*0.9+(1-w)*0.3;
-    maxEnd=Math.max(maxEnd,del+dur);
-    var c3=el("div",{class:"rc3"});
-    for(var z=-2;z<=2;z++) c3.appendChild(el("i",{style:"transform:translateZ("+z+"px)"}));
-    var f=coin(t,o.c); f.classList.add("rf"); var b=coin(t,o.c); b.classList.add("rb");
+    var th=Math.max(5,Math.round(sz*0.17)), c3=el("div",{class:"rc3",style:"--spin:"+(1.1+Math.random()*1.1).toFixed(2)+"s"});
+    /* canto: un disco por pixel de grosor; las caras van justo afuera */
+    for(var z=0;z<=th;z++){ var zz=z-th/2, k=Math.round(30+40*(1-Math.abs(zz)/(th/2+0.01)));
+      c3.appendChild(el("i",{style:"transform:translateZ("+zz.toFixed(1)+"px);--k:"+k+"%"})); }
+    var f=coin(t,o.c); f.style.transform="translateZ("+(th/2+0.6)+"px)";
+    var b=coin(t,o.c); b.style.transform="rotateY(180deg) translateZ("+(th/2+0.6)+"px)";
     c3.appendChild(f); c3.appendChild(b);
-    var rc=el("div",{class:"rc",style:"left:"+x+"%;--s:"+sz+"px;--cc:"+o.c+";--h:"+(H+70)+"px;--del:"+del.toFixed(2)+"s;--dur:"+dur.toFixed(2)+"s;"+
-      "--spin:"+(0.7+Math.random()*0.8).toFixed(2)+"s;--sway:"+Math.round((Math.random()-.5)*60)+"px;--rot:"+Math.round((Math.random()-.5)*24)+"deg"},[c3]);
-    rain.appendChild(rc);
+    var rc=el("div",{class:"rc",style:"--s:"+sz+"px;--cc:"+o.c},[c3]); rain.appendChild(rc);
+    coins.push({t:t,el:rc,s:sz,x:(i+0.2+Math.random()*0.6)/lanes*Wd,
+      del:Math.random()*1.5, dur:(1.7+Math.random()*0.9+(1-w)*0.3)/0.6,   /* 40% más lenta que antes */
+      sway:(Math.random()-.5)*60, rot:(Math.random()-.5)*24, done:false});
+    rc.style.transform="translate3d("+(-999)+"px,-200px,0)";
   });
-  RAINT=setTimeout(function(){ rain.remove(); },(maxEnd+0.2)*1000);
+  function splash(cn){
+    var c=cols[cn.t]||o.c, x=cn.x+cn.sway, y=H-2, m=cn.s/36;
+    for(var i=0;i<14+Math.round(m*6);i++){ var a=-Math.PI/2+(Math.random()-.5)*2.3, v=(120+Math.random()*260)*Math.sqrt(m);
+      drops.push({x:x+(Math.random()-.5)*cn.s*.5,y:y-2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:1.4+Math.random()*2.6*m,c:c,life:1}); }
+    pools.push({x:x,c:c,w:cn.s*.6,a:0.9,t:0});
+  }
+  var t0=null, last=null, raf=0;
+  function frame(ts){
+    if(t0===null){ t0=last=ts; } var t=(ts-t0)/1000, dt=Math.min(0.033,(ts-last)/1000); last=ts;
+    var alive=false;
+    coins.forEach(function(cn){
+      if(cn.done) return; alive=true;
+      var k=(t-cn.del)/cn.dur; if(k<0) return;
+      var floor=H-cn.s*0.5-2, e=Math.min(1,k); e=e*e*(1.35-0.35*e); /* acelera como algo que cae */
+      var y=-cn.s-20+(floor+cn.s+20)*e, sw=cn.sway*Math.sin(e*Math.PI*0.9);
+      if(k>=1){ cn.done=true; cn.el.classList.add("hit");
+        cn.el.style.transform="translate3d("+(cn.x+sw-cn.s/2)+"px,"+(floor-cn.s/2+cn.s*0.35)+"px,0) scale(1.35,.15)"; cn.sway=sw; splash(cn); return; }
+      cn.el.style.transform="translate3d("+(cn.x+sw-cn.s/2)+"px,"+(y-cn.s/2)+"px,0) rotate("+(cn.rot*(1-2*e)).toFixed(1)+"deg)";
+    });
+    g.clearRect(0,0,Wd,H);
+    /* charcos: se abren y se escurren */
+    pools.forEach(function(p){ p.t+=dt; p.w+=dt*70; p.a=Math.max(0,0.9-p.t*0.55); if(p.a<=0) return; alive=true;
+      var gr=g.createRadialGradient(p.x,H,0,p.x,H,p.w); gr.addColorStop(0,p.c); gr.addColorStop(1,"rgba(0,0,0,0)");
+      g.globalAlpha=p.a*0.8; g.fillStyle=gr; g.beginPath(); g.ellipse(p.x,H,p.w,Math.max(3,p.w*0.16),0,Math.PI,0); g.fill(); });
+    /* gotas: suben con la salpicadura, caen y se estiran con la velocidad */
+    drops.forEach(function(d){ if(d.life<=0) return; alive=true;
+      d.vy+=1100*dt; d.x+=d.vx*dt; d.y+=d.vy*dt; d.vx*=0.995;
+      if(d.y>H+6) { d.life=0; return; }
+      if(d.y>H-3&&d.vy>0){ d.life-=dt*2.2; }
+      var sp=Math.sqrt(d.vx*d.vx+d.vy*d.vy), st=Math.min(3.2,1+sp/260);
+      g.globalAlpha=Math.max(0,Math.min(1,d.life))*0.95; g.fillStyle=d.c;
+      g.save(); g.translate(d.x,d.y); g.rotate(Math.atan2(d.vy,d.vx)-Math.PI/2);
+      g.beginPath(); g.ellipse(0,0,d.r,d.r*st,0,0,Math.PI*2); g.fill();
+      g.globalAlpha*=0.55; g.fillStyle="#fff"; g.beginPath(); g.arc(-d.r*.3,-d.r*st*.25,d.r*.32,0,Math.PI*2); g.fill();
+      g.restore(); });
+    g.globalAlpha=1;
+    if(alive||t<0.2) raf=requestAnimationFrame(frame); else stop();
+  }
+  function stop(){ cancelAnimationFrame(raf); if(rain.parentNode) rain.remove(); if(RAIN===api) RAIN=null; }
+  var api={stop:stop}; RAIN=api;
+  raf=requestAnimationFrame(frame);
 }
 function renderSectors(){
   var box=document.getElementById("sectors"); if(!box) return;
+  if(RAIN){ RAIN.stop(); RAIN=null; }
   var mb=document.getElementById("sectMode");
   if(mb) [].forEach.call(mb.children,function(b){ b.classList.toggle("on", b.getAttribute("data-m")===SEL.sectMode);
     b.onclick=function(){ if(SEL.sectMode===b.getAttribute("data-m")) return; SEL.sectMode=b.getAttribute("data-m"); SEL.sec=null; SEL.secAll=false;
@@ -3516,7 +3577,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v29";
+var APPV = "v30";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

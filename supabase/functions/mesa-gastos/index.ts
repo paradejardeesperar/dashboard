@@ -57,8 +57,9 @@ function clp(s: string): number {
   return Number(ent.replace(/\./g, "")) + (dec ? Number("0." + dec) : 0);
 }
 
-function sourceOf(from: string): string {
-  const f = from.toLowerCase();
+function sourceOf(from: string, body = ""): string {
+  // si el aviso llegó reenviado (por ejemplo desde Outlook), el banco aparece en el cuerpo
+  const f = (from + " " + body.slice(0, 800)).toLowerCase();
   if (f.includes("bancochile") || f.includes("bancoedwards") || f.includes("banchile")) return "Banco de Chile";
   if (f.includes("copec")) return "Copec Pay";
   return from.replace(/.*<|>.*/g, "") || "Correo";
@@ -122,7 +123,7 @@ function parse(m: Mail): Gasto | null {
   const parsed = amount !== null && amount > 0 && kind !== "otro";
   const g: Gasto = {
     date: date.toISOString(), amount, currency, kind, merchant: merchant || subject.slice(0, 60),
-    category: category(merchant, kind, flat), source: sourceOf(m.from || ""), card, subject,
+    category: category(merchant, kind, flat), source: sourceOf(m.from || "", body), card, subject,
     parsed, mailId: m.id, receivedAt: m.date || new Date().toISOString(),
   };
   if (!parsed) g.raw = mask(flat.slice(0, 600)); // para poder ajustar las reglas si un formato no se reconoce

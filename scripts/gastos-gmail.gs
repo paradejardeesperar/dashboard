@@ -19,6 +19,9 @@ var URL_FUNCION = "https://smcacexkrhadtdcaulif.supabase.co/functions/v1/mesa-ga
 // Quién manda los avisos. Si tu banco usa otra dirección, agrégala aquí.
 var REMITENTES = ["bancochile.cl", "bancoedwards.cl", "copec.cl", "copecpay.cl"];
 var ETIQUETA = "mesa-registrado";
+// Si algún aviso te llega a otra casilla (Outlook, por ejemplo) y lo reenvías a este Gmail, pon aquí
+// esa dirección: así también se leen los reenvíos. Con "Redirigir" no hace falta, el remitente se mantiene.
+var REENVIOS_DESDE = [];
 
 function generarLlave() {
   var props = PropertiesService.getScriptProperties();
@@ -44,7 +47,8 @@ function procesar_(rango) {
   var token = PropertiesService.getScriptProperties().getProperty("MESA_TOKEN");
   if (!token) throw new Error("Falta la llave: ejecuta generarLlave (paso 2).");
   var label = GmailApp.getUserLabelByName(ETIQUETA) || GmailApp.createLabel(ETIQUETA);
-  var q = "from:(" + REMITENTES.join(" OR ") + ") " + rango + " -label:" + ETIQUETA;
+  var desde = REMITENTES.concat(REENVIOS_DESDE);
+  var q = "from:(" + desde.join(" OR ") + ") " + rango + " -label:" + ETIQUETA;
   var enviados = 0;
   for (var start = 0; start < 500; start += 50) {
     var threads = GmailApp.search(q, 0, 50);   // siempre desde 0: los ya etiquetados salen de la búsqueda

@@ -585,10 +585,10 @@
     .sectfig .cv{font-size:11px;fill:var(--faint);font-variant-numeric:tabular-nums}
     /* lluvia de monedas al elegir: caen por el recuadro dando tumbos en 3D y terminan en una tina de agua con olas */
     #sectors{position:relative}
-    .srain{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0}
+    .srain{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0;opacity:.6}
     .srain canvas{position:absolute;left:0;bottom:0;width:100%}
     #sectors>*:not(.srain){position:relative;z-index:1}
-    .rc{position:absolute;top:0;left:0;width:var(--s);height:var(--s);perspective:420px;will-change:transform,opacity;opacity:.92}
+    .rc{position:absolute;top:0;left:0;width:var(--s);height:var(--s);perspective:420px;will-change:transform,opacity;opacity:.35}
     .rcx,.rc3{position:relative;width:100%;height:100%;transform-style:preserve-3d}
     .rcx{animation:rcTumX var(--px) linear infinite}
     .rc3{animation:rcSpin var(--py) linear infinite}
@@ -2364,21 +2364,21 @@ function coinRain(box,o){
   if(RAIN){ RAIN.stop(); RAIN=null; }
   var H=box.offsetHeight, Wd=box.offsetWidth; if(!H||!Wd) return;
   var rain=el("div",{class:"srain","aria-hidden":"true"}); box.insertBefore(rain,box.firstChild);
-  var CH=Math.min(H,340), LV=Math.round(Math.min(46,Math.max(30,H*0.04)));   /* alto del lienzo del agua y nivel de la tina */
+  var CH=Math.min(H,340), LV=Math.round(Math.min(22,Math.max(14,H*0.02)));   /* alto del lienzo del agua y nivel de la tina */
   var dpr=Math.min(2,window.devicePixelRatio||1), cv=el("canvas"); cv.width=Wd*dpr; cv.height=CH*dpr; cv.style.height=CH+"px"; rain.appendChild(cv);
   var g=cv.getContext("2d"); g.scale(dpr,dpr);
   var tks=o.unds.slice(0,14), tot=0; tks.forEach(function(t){ tot+=o.und[t]; });
-  var n=Math.max(14,Math.min(24,Math.round(Wd/24))), list=[];
+  var n=Math.max(7,Math.min(11,Math.round(Wd/45))), list=[];
   tks.forEach(function(t){ var k=Math.max(1,Math.min(Math.ceil(n/3),Math.round(o.und[t]/tot*n))); for(var i=0;i<k;i++) list.push(t); });
   if(list.length>n) list.length=n;
-  while(list.length<Math.min(n,tks.length*3)) list.push(tks[list.length%tks.length]);
+  while(list.length<Math.min(n,tks.length*2)) list.push(tks[list.length%tks.length]);
   list.sort(function(){ return Math.random()-.5; });
   var cols={}, faces={};
   tks.forEach(function(t){ cols[t]=o.c; faces[t]=[];
     logoColor(t,o.c,function(c){ cols[t]=c; faces[t].forEach(function(f){ f.style.setProperty("--mc",c); }); }); });
   var lanes=list.length, coins=[];
   list.forEach(function(t,i){
-    var w=o.und[t]/tot, sz=Math.round(28+Math.min(1,Math.sqrt(w)*1.6)*22+Math.random()*6);
+    var w=o.und[t]/tot, sz=Math.round(22+Math.min(1,Math.sqrt(w)*1.6)*14+Math.random()*4);
     var th=Math.max(5,Math.round(sz*0.17)), nd=Math.min(10,th+1);
     var py=(0.9+Math.random()*1.0).toFixed(2), px=(1.6+Math.random()*1.8).toFixed(2);
     var c3=el("div",{class:"rc3"});
@@ -2405,14 +2405,14 @@ function coinRain(box,o){
   function surf(x){ var i=Math.max(0,Math.min(NC-1,Math.round(x/dx))); return CH-level+hgt[i]; }
   function hit(cn){
     var c=vivid(cols[cn.t]||o.c), x=cn.x+cn.sway, ci=Math.round(x/dx), rad=Math.max(2,Math.round(cn.s*0.6/dx)), m=cn.s/36;
-    for(var i=ci-rad;i<=ci+rad;i++){ if(i<0||i>=NC) continue; var f=1-Math.abs(i-ci)/(rad+1); vel[i]+=7*m*f; }
+    for(var i=ci-rad;i<=ci+rad;i++){ if(i<0||i>=NC) continue; var f=1-Math.abs(i-ci)/(rad+1); vel[i]+=2.4*m*f; }
     var cr=Math.round(cn.s*1.6/dx);
     for(i=ci-cr;i<=ci+cr;i++){ if(i<0||i>=NC) continue; var a=0.85*(1-Math.abs(i-ci)/(cr+1));
       CR[i]+= (c[0]-CR[i])*a; CG[i]+=(c[1]-CG[i])*a; CB[i]+=(c[2]-CB[i])*a; }
-    var y=surf(x), nn=26+Math.round(m*16);
-    for(i=0;i<nn;i++){ var an=-Math.PI/2+(Math.random()-.5)*1.9, v=(260+Math.random()*420)*Math.sqrt(m);
-      drops.push({x:x+(Math.random()-.5)*cn.s*.6,y:y-2,vx:Math.cos(an)*v,vy:Math.sin(an)*v,r:1.6+Math.random()*2.8*m,c:c,life:1}); }
-    for(i=0;i<8;i++) bubbles.push({x:x+(Math.random()-.5)*cn.s,y:y+6+Math.random()*LV*.6,r:1+Math.random()*2.5,vy:-(20+Math.random()*40),life:1});
+    var y=surf(x), nn=5+Math.round(m*4);
+    for(i=0;i<nn;i++){ var an=-Math.PI/2+(Math.random()-.5)*1.9, v=(110+Math.random()*150)*Math.sqrt(m);
+      drops.push({x:x+(Math.random()-.5)*cn.s*.6,y:y-2,vx:Math.cos(an)*v,vy:Math.sin(an)*v,r:1+Math.random()*1.6*m,c:c,life:1}); }
+    for(i=0;i<2;i++) bubbles.push({x:x+(Math.random()-.5)*cn.s,y:y+6+Math.random()*LV*.6,r:1+Math.random()*2.5,vy:-(20+Math.random()*40),life:1});
   }
   function step(){
     for(var i=0;i<NC;i++){ var acc=-0.022*hgt[i]-0.018*vel[i]; hgt[i]+=vel[i]; vel[i]+=acc; }
@@ -2431,12 +2431,12 @@ function coinRain(box,o){
     g.lineTo(Wd,top+hgt[NC-1]); g.lineTo(Wd,CH); g.closePath();
     var gr=g.createLinearGradient(0,0,Wd,0), st=Math.max(1,Math.round(NC/40));
     for(i=0;i<NC;i+=st) gr.addColorStop(i/(NC-1),"rgb("+(CR[i]|0)+","+(CG[i]|0)+","+(CB[i]|0)+")");
-    g.globalAlpha=0.92; g.fillStyle=gr; g.fill();
+    g.globalAlpha=0.5; g.fillStyle=gr; g.fill();
     var sh=g.createLinearGradient(0,top-LV,0,CH); sh.addColorStop(0,"rgba(255,255,255,.35)"); sh.addColorStop(0.35,"rgba(255,255,255,0)"); sh.addColorStop(1,"rgba(0,0,20,.35)");
     g.globalAlpha=1; g.fillStyle=sh; g.fill();
     g.beginPath(); g.moveTo(0,top+hgt[0]);
     for(i=1;i<NC;i++){ var xm2=(i-0.5)*dx; g.quadraticCurveTo((i-1)*dx,top+hgt[i-1],xm2,top+(hgt[i-1]+hgt[i])/2); }
-    g.strokeStyle="rgba(255,255,255,.8)"; g.lineWidth=1.6; g.shadowColor="rgba(255,255,255,.9)"; g.shadowBlur=8; g.stroke(); g.shadowBlur=0;
+    g.strokeStyle="rgba(255,255,255,.35)"; g.lineWidth=1; g.shadowColor="rgba(255,255,255,.4)"; g.shadowBlur=4; g.stroke(); g.shadowBlur=0;
   }
   /* caída: la anima el navegador (Web Animations) con 70 puntos de una curva que acelera fuerte, como algo que cae */
   var pending=coins.length, raf=0, t0=null, last=null, acc0=0;
@@ -2450,7 +2450,7 @@ function coinRain(box,o){
     if(!cn.el.animate){ pending--; cn.done=true; return; }
     var an=cn.el.animate(fr,{duration:cn.dur*1000,delay:cn.del*1000,easing:"linear",fill:"both"});
     an.onfinish=function(){ if(cn.done) return; cn.done=true; pending--;
-      cn.el.animate([{transform:endT,opacity:.92},{transform:endT+" translateY("+(cn.s*0.9)+"px) scale(.9,.7)",opacity:0}],{duration:320,easing:"ease-in",fill:"forwards"});
+      cn.el.animate([{transform:endT,opacity:.35},{transform:endT+" translateY("+(cn.s*0.9)+"px) scale(.9,.7)",opacity:0}],{duration:320,easing:"ease-in",fill:"forwards"});
       hit(cn); };
   });
   function frame(ts){
@@ -2469,7 +2469,7 @@ function coinRain(box,o){
       if(d.vy>0&&d.y>surf(d.x)){ d.life=0; var ci=Math.round(d.x/dx); if(ci>=0&&ci<NC) vel[ci]+=d.r*0.35; return; }
       if(d.y>CH+10||d.x<-10||d.x>Wd+10){ d.life=0; return; }
       var sp=Math.sqrt(d.vx*d.vx+d.vy*d.vy), stt=Math.min(3.6,1+sp/240);
-      g.globalAlpha=0.95; g.fillStyle="rgb("+d.c[0]+","+d.c[1]+","+d.c[2]+")";
+      g.globalAlpha=0.55; g.fillStyle="rgb("+d.c[0]+","+d.c[1]+","+d.c[2]+")";
       g.save(); g.translate(d.x,d.y); g.rotate(Math.atan2(d.vy,d.vx)-Math.PI/2);
       g.beginPath(); g.ellipse(0,0,d.r,d.r*stt,0,0,Math.PI*2); g.fill();
       g.globalAlpha=0.6; g.fillStyle="#fff"; g.beginPath(); g.arc(-d.r*.3,-d.r*stt*.25,d.r*.3,0,Math.PI*2); g.fill();
@@ -3661,7 +3661,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v33";
+var APPV = "v34";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

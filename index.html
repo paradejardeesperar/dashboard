@@ -580,6 +580,7 @@
       <div class="sectmode" id="sectMode">
         <button class="rbtn" type="button" data-m="in">Dentro de los ETF</button>
         <button class="rbtn" type="button" data-m="as">ETF juntos</button>
+        <button class="rbtn" type="button" data-m="ind">Industrias</button>
       </div>
     </div>
     <div class="card sect tint" id="sectors"></div>
@@ -2155,20 +2156,55 @@ var SECT_ES={"Technology":"Tecnología","Information Technology":"Tecnología","
   "Consumer Defensive":"Consumo básico","Utilities":"Servicios básicos","Healthcare":"Salud","Health Care":"Salud",
   "Financials":"Financiero","Financial Services":"Financiero","Industrials":"Industrial","Energy":"Energía",
   "Real Estate":"Inmobiliario","Materials":"Materiales","Basic Materials":"Materiales"};
-var SECT_SHORT={"Consumo discrecional":"Consumo disc.","Servicios básicos":"Serv. básicos","Comunicaciones":"Comunicac."};
+var SECT_SHORT={"Consumo discrecional":"Consumo disc.","Servicios básicos":"Serv. básicos","Comunicaciones":"Comunicac.",
+  "Equipos y diagnóstico médico":"Equipos médicos","Internet y publicidad":"Internet","Entretenimiento y juegos":"Entretenim.",
+  "Comercio electrónico":"E-commerce","Electrónica de consumo":"Electrónica","Seguros y atención de salud":"Seguros salud",
+  "Medios de pago y crédito":"Pagos","Maquinaria e industria":"Maquinaria","Aeroespacial y defensa":"Aeroespacial",
+  "Electricidad y agua":"Electricidad","Generación eléctrica":"Generación","Vestuario y calzado":"Vestuario","Hardware y redes":"Hardware"};
 var SECT_C={"Tecnología":"#5b9dff","Comunicaciones":"#a78bfa","Consumo discrecional":"#f5a524","Servicios básicos":"#2dd4bf",
   "Salud":"#f472b6","Financiero":"#d9b46c","Industrial":"#8ea3bf","Consumo básico":"#8bc34a","Energía":"#fb7185",
   "Inmobiliario":"#d97757","Materiales":"#b08968","ETF":"#6f8fb3","Otros":"#64748b","Sin dato":"#4b5563"};
 var SECTANIM=false;
 function pct1(n){ return isFinite(n) ? (Math.round(n*10)/10).toLocaleString("es-CL",{minimumFractionDigits:1,maximumFractionDigits:1})+"%" : "—"; }
-try{ SEL.sectMode = localStorage.getItem("mesa_sect_mode")==="as" ? "as" : "in"; }catch(e){ SEL.sectMode="in"; }
+try{ SEL.sectMode = ({as:"as",ind:"ind"})[localStorage.getItem("mesa_sect_mode")] || "in"; }catch(e){ SEL.sectMode="in"; }
+/* Industrias: separa los sectores amplios (tecnología en semiconductores, software, internet...).
+   Las industrias parecidas se juntan en un grupo; cada grupo hereda el color de su sector, en otro tono. */
+var IND_ES=[
+  [/^Semiconductor/,"Semiconductores"],[/^Software/,"Software"],[/^(Computer Hardware|Communication Equipment|Electronic Components|Scientific & Technical Instruments)/,"Hardware y redes"],
+  [/^Consumer Electronics/,"Electrónica de consumo"],[/^Information Technology Services/,"Servicios de TI"],
+  [/^Internet Content/,"Internet y publicidad"],[/^Internet Retail/,"Comercio electrónico"],[/^(Entertainment|Electronic Gaming)/,"Entretenimiento y juegos"],
+  [/^Telecom/,"Telecomunicaciones"],[/^Utilities - (Independent Power|Renewable)/,"Generación eléctrica"],[/^Utilities/,"Electricidad y agua"],[/^Biotechnology/,"Biotecnología"],[/^Drug Manufacturers/,"Farmacéuticas"],
+  [/^(Medical|Diagnostics)/,"Equipos y diagnóstico médico"],[/^Healthcare Plans|^Medical Care/,"Seguros y atención de salud"],
+  [/^Banks/,"Bancos"],[/^Credit Services/,"Medios de pago y crédito"],[/^Insurance/,"Seguros"],[/^(Capital Markets|Financial Data|Asset Management)/,"Bolsas y gestoras"],
+  [/^(Oil & Gas|Thermal Coal)/,"Petróleo y gas"],[/^Uranium/,"Uranio"],[/^Aerospace/,"Aeroespacial y defensa"],
+  [/^(Farm & Heavy|Specialty Industrial|Electrical Equipment|Industrial Distribution|Conglomerates|Engineering)/,"Maquinaria e industria"],
+  [/^(Auto)/,"Autos"],[/^(Footwear|Apparel|Luxury)/,"Vestuario y calzado"],[/^(Discount Stores|Grocery|Household|Packaged Foods|Beverages)/,"Consumo masivo"],
+  [/^(Leisure|Lodging|Travel|Restaurants|Resorts)/,"Viajes y ocio"],[/^REIT|^Real Estate/,"Inmobiliario"]];
+function indEs(n){ for(var i=0;i<IND_ES.length;i++) if(IND_ES[i][0].test(n)) return IND_ES[i][1]; return n; }
+function shade(hex,k){ /* k>0 aclara, k<0 oscurece */
+  var n=parseInt(hex.slice(1),16), c=[n>>16,(n>>8)&255,n&255].map(function(v){ return Math.round(k>0? v+(255-v)*k : v*(1+k)); });
+  return "#"+c.map(function(v){ return ("0"+v.toString(16)).slice(-2); }).join(""); }
+function sShort(o){ return o.name==="Resto de los ETF" ? "Resto ETF" : (SECT_SHORT[o.name]||o.name); }
 function sectEs(n){ return SECT_ES[n] || n || "Sin dato"; }
 function sectorMix(mode){
   var m={}, tot=0;
-  function add(k,v,tk){ if(!(v>0)) return; var o=m[k]||(m[k]={name:k,v:0,by:{}}); o.v+=v; o.by[tk]=(o.by[tk]||0)+v; }
+  function add(k,v,tk,se){ if(!(v>0)) return; var o=m[k]||(m[k]={name:k,v:0,by:{},se:se||k}); o.v+=v; o.by[tk]=(o.by[tk]||0)+v; }
   S.holdings.forEach(function(h){
     var v=holdValue(h).vUsd; if(!isFinite(v)||v<=0) return;
     var tk=String(h.ticker||"").toUpperCase(), s=S.sectors[tk]; tot+=v;
+    if(mode==="ind"){
+      if(s && s.kind==="etf"){
+        var left={}, acc2=0;
+        (s.sectors||[]).forEach(function(x){ var p=num(x.pct); if(isFinite(p)&&p>0){ left[sectEs(x.name)]=(left[sectEs(x.name)]||0)+p; acc2+=p; } });
+        (s.top||[]).forEach(function(x){ var p=num(x.pct); if(!(p>0)) return; var se=sectEs(x.sector);
+          add(indEs(x.industry),v*p/100,tk,se); if(left[se]!=null) left[se]=Math.max(0,left[se]-p); else acc2+=p; });
+        var rest=0; Object.keys(left).forEach(function(se){ rest+=left[se]; });
+        add("Resto de los ETF",v*rest/100,tk,"ETF");
+        if(acc2<99.5) add(acc2>0?"Otros":"Sin dato", v*(100-acc2)/100, tk);
+      } else if(s && s.industry) add(indEs(s.industry),v,tk,sectEs(s.sector));
+      else add(s&&s.sector ? sectEs(s.sector) : "Sin dato", v, tk);
+      return;
+    }
     if(s && s.kind==="etf"){
       if(mode==="as"){ add("ETF",v,tk); return; }
       var acc=0;
@@ -2178,7 +2214,13 @@ function sectorMix(mode){
   });
   var out=Object.keys(m).map(function(k){ var o=m[k]; o.pct=tot>0?o.v/tot*100:0;
     o.tks=Object.keys(o.by).sort(function(a,b){ return o.by[b]-o.by[a]; }); return o; });
-  out.sort(function(a,b){ var z=(a.name==="Otros"||a.name==="Sin dato")-(b.name==="Otros"||b.name==="Sin dato"); return z||b.v-a.v; });
+  function low(o){ return o.name==="Otros"||o.name==="Sin dato"||o.name==="Resto de los ETF"; }
+  out.sort(function(a,b){ return (low(a)-low(b))||b.v-a.v; });
+  /* color: el de su sector; si un sector tiene varias industrias, cada una en otro tono. El "resto" va más apagado. */
+  var seen={}, K=[0,0.32,-0.28,0.55,-0.45,0.18];
+  out.forEach(function(o){ var base=SECT_C[o.se]||SECT_C[o.name]||"#7c8aa0";
+    if(o.name==="Resto de los ETF"){ o.c="#56657a"; return; }
+    var i=seen[o.se]=(seen[o.se]==null?0:seen[o.se]+1); o.c=shade(base,K[i%K.length]); });
   return {rows:out, tot:tot};
 }
 function sectRef(){ /* el S&P 500 como vara: sale del desglose de VOO */
@@ -2219,7 +2261,7 @@ function renderSectors(){
       var a0=g.a0+gap/2, a1=Math.min(g.a1, lim)-gap/2; if(a1<=a0) return;
       var on=sel&&sel===g.o, Rr=on?R+5:R;
       var grp=svgEl("g",{class:"sg",opacity:(sel&&!on)?"0.3":"1"});
-      grp.appendChild(svgEl("path",{d:arcPath(cx,cy,Rr,r,a0,a1),fill:SECT_C[g.o.name]||"#7c8aa0"}));
+      grp.appendChild(svgEl("path",{d:arcPath(cx,cy,Rr,r,a0,a1),fill:g.o.c}));
       grp.appendChild(svgEl("path",{d:arcPath(cx,cy,Rr,r,a0,a1),fill:"url(#sgSheen)"}));
       grp.addEventListener("click",function(){ pick(g.o); });
       segs.appendChild(grp);
@@ -2235,7 +2277,7 @@ function renderSectors(){
     arr.forEach(function(it){ if(it.y<16) it.y=16; }); }
   spread(L); spread(Rt);
   L.concat(Rt).forEach(function(it){
-    var right=Math.cos(it.m)>=0, c=SECT_C[it.g.o.name]||"#7c8aa0";
+    var right=Math.cos(it.m)>=0, c=it.g.o.c;
     var p0x=cx+(R+3)*Math.cos(it.m), p0y=cy+(R+3)*Math.sin(it.m);
     var ex=cx+(R+15)*Math.cos(it.m), ey=it.y;
     var tx=right?cx+R+30:cx-R-30;
@@ -2244,15 +2286,15 @@ function renderSectors(){
     gg.appendChild(svgEl("polyline",{points:p0x+","+p0y+" "+ex+","+ey+" "+(right?tx-5:tx+5)+","+ey,fill:"none",stroke:c,"stroke-width":"1","stroke-opacity":"0.7"}));
     gg.appendChild(svgEl("circle",{cx:p0x,cy:p0y,r:"1.8",fill:c}));
     var t1=svgEl("text",{x:tx,y:ey+1,"text-anchor":right?"start":"end",class:"sl",fill:c,style:"fill:color-mix(in srgb,"+c+" 80%,var(--tx))"}); t1.textContent=pct1(it.g.o.pct);
-    var t2=svgEl("text",{x:tx,y:ey+14,"text-anchor":right?"start":"end",class:"sn"}); t2.textContent=SECT_SHORT[it.g.o.name]||it.g.o.name;
+    var t2=svgEl("text",{x:tx,y:ey+14,"text-anchor":right?"start":"end",class:"sn"}); t2.textContent=sShort(it.g.o);
     gg.appendChild(t1); gg.appendChild(t2);
     gg.addEventListener("click",function(){ pick(it.g.o); });
     labs.appendChild(gg);
   });
   /* centro: el sector elegido, o el más grande */
-  var fc=SECT_C[focus.name]||"var(--tx)";
+  var fc=focus.c||"var(--tx)";
   var c1=svgEl("text",{x:cx,y:cy+11,"text-anchor":"middle",class:"cp",fill:fc,style:"fill:color-mix(in srgb,"+fc+" 80%,var(--tx))"}); c1.textContent=pct1(focus.pct);
-  var c2=svgEl("text",{x:cx,y:cy-20,"text-anchor":"middle",class:"cn"}); c2.textContent=(SECT_SHORT[focus.name]||focus.name);
+  var c2=svgEl("text",{x:cx,y:cy-20,"text-anchor":"middle",class:"cn"}); c2.textContent=sShort(focus);
   var c3=svgEl("text",{x:cx,y:cy+29,"text-anchor":"middle",class:"cv"}); c3.textContent=usd(focus.v);
   svg.appendChild(c2); svg.appendChild(c1); svg.appendChild(c3);
   box.appendChild(el("div",{class:"sectfig"},[svg]));
@@ -2271,7 +2313,7 @@ function renderSectors(){
   var SHOWN=6, many=rows.length>SHOWN+1;
   rows.forEach(function(o,i){
     if(many && !SEL.secAll && i>=SHOWN && o!==sel) return;
-    var c=SECT_C[o.name]||"#7c8aa0";
+    var c=o.c;
     var tk=o.tks.slice(0,5).join(" · ")+(o.tks.length>5?" · +"+(o.tks.length-5):"");
     var trk=el("div",{class:"strk"},[el("b",{style:"width:"+(o.pct/max*100)+"%;background:"+c})]);
     if(ref&&ref[o.name]) trk.appendChild(el("u",{style:"left:calc("+(ref[o.name]/max*100)+"% - 1px)",title:"S&P 500: "+pct1(ref[o.name])}));
@@ -2285,11 +2327,11 @@ function renderSectors(){
     list.appendChild(row);
   });
   box.appendChild(list);
-  if(many){ var more=el("button",{class:"smore",type:"button",text:SEL.secAll?"Ver menos":"Ver los "+rows.length+" sectores"});
+  if(many){ var more=el("button",{class:"smore",type:"button",text:SEL.secAll?"Ver menos":"Ver los "+rows.length+(SEL.sectMode==="ind"?" grupos":" sectores")});
     more.onclick=function(){ SEL.secAll=!SEL.secAll; sfxPick(); renderSectors(); }; box.appendChild(more); }
   var note=el("div",{class:"snote"});
   if(ref) note.appendChild(el("span",{},[el("u"),document.createTextNode("peso en el S&P 500 (VOO)")]));
-  note.appendChild(el("span",{text:SEL.sectMode==="in"?"Los ETF se reparten según lo que tienen por dentro.":"Cada ETF cuenta como un bloque aparte."}));
+  note.appendChild(el("span",{text:SEL.sectMode==="in"?"Los ETF se reparten según lo que tienen por dentro.":SEL.sectMode==="ind"?"Los ETF se abren por sus ~25 mayores posiciones; lo demás queda como «resto de los ETF».":"Cada ETF cuenta como un bloque aparte."}));
   box.appendChild(note);
 }
 
@@ -3320,7 +3362,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v25";
+var APPV = "v26";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

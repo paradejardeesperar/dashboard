@@ -125,23 +125,63 @@ def quote(t):
             "name": tm.group(1).strip() if tm else t, "html": h}
 
 
-def sector_info(t, h):
-    """Sector de una acción, o el desglose por sectores de un ETF (lo que tiene por dentro)."""
+SECT_V = 2  # versión del formato de "sectors": si cambia, se recalculan todos en la próxima corrida
+_STOCK = {}  # sector e industria de las acciones que tienen los ETF por dentro, una vez por corrida
+
+
+def stock_class(h):
     m = re.search(r'\{t:"Sector",v:"([^"]+)"', h)
-    if m:
-        return {"ticker": t, "kind": "stock", "sector": m.group(1)}
+    i = re.search(r'\{t:"Industry",v:"([^"]+)"', h)
+    return (m.group(1) if m else None), (i.group(1) if i else None)
+
+
+def stock_class_of(t):
+    if t not in _STOCK:
+        _STOCK[t] = (None, None)
+        try:
+            st, body = http(f"https://stockanalysis.com/stocks/{t.lower()}/")
+            if st == 200:
+                _STOCK[t] = stock_class(body.decode("utf-8", "replace"))
+        except RuntimeError:
+            pass
+        time.sleep(0.4)
+    return _STOCK[t]
+
+
+def etf_top(html):
+    """Las mayores posiciones de un ETF (las que muestra la página, unas 25) con su peso."""
+    out = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S):
+        t = re.search(r'href="/stocks/([a-z0-9.-]+)/"', tr)
+        w = re.search(r">([\d.]+)%</td>", tr)
+        if t and w:  # las que no cotizan en EE.UU. o son privadas quedan en el resto de su sector
+            out.append({"t": t.group(1).upper(), "pct": round(float(w.group(1)), 2)})
+    return out[:30]
+
+
+def sector_info(t, h):
+    """Sector e industria de una acción, o lo que tiene por dentro un ETF: el desglose por sectores
+    y sus mayores posiciones con su industria (para separar semiconductores, software, internet...)."""
+    sec, ind = stock_class(h)
+    if sec:
+        _STOCK[t] = (sec, ind)
+        return {"ticker": t, "kind": "stock", "sector": sec, "industry": ind, "v": SECT_V}
     if '["Asset Class",' not in h:
         return None
     cat = re.search(r'\["Category","([^"]*)"\]', h)
     reg = re.search(r'\["Region","([^"]*)"\]', h)
     out = {"ticker": t, "kind": "etf", "category": cat.group(1) if cat else None,
-           "region": reg.group(1) if reg else None, "sectors": []}
+           "region": reg.group(1) if reg else None, "sectors": [], "top": [], "v": SECT_V}
     st, body = http(f"https://stockanalysis.com/etf/{t.lower()}/holdings/")
     if st == 200:
         m = re.search(r'allocationChartData:\{sectors:\[(.*?)\]', body.decode("utf-8", "replace"))
         if m:
             for n, y in re.findall(r'\{name:"([^"]+)",y:([0-9.eE+-]+)\}', m.group(1)):
                 out["sectors"].append({"name": n, "pct": round(float(y), 2)})
+        for x in etf_top(body.decode("utf-8", "replace")):
+            x["sector"], x["industry"] = stock_class_of(x["t"])
+            if x["industry"]:
+                out["top"].append(x)
     return out
 
 
@@ -186,7 +226,8 @@ def main():
     sec_old = {d["id"]: d["data"] for d in sb_list("sectors")}
     sec_rows, lim = [], (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)).isoformat()
     for t, h in pages.items():
-        if not FORCE and (sec_old.get(t) or {}).get("asof", "") > lim:
+        o = sec_old.get(t) or {}
+        if not FORCE and o.get("v") == SECT_V and o.get("asof", "") > lim:
             continue
         info = sector_info(t, h)
         if info:

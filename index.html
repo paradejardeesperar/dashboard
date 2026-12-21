@@ -593,11 +593,9 @@
     .rcx{animation:rcTumX var(--px) linear infinite}
     .rc3{animation:rcSpin var(--py) linear infinite}
     .rc3>*{position:absolute;inset:0;border-radius:50%}
-    /* cara: metal anodizado del color de la marca (no plata), con el logo encima y un filtro oscuro */
+    /* cara: fondo negro como las monedas de la lista, con el logo encima; el brillo de abajo le da el toque metálico */
     .rc3 .coin{--cz:var(--s);width:100%;height:100%;backface-visibility:hidden;box-shadow:none;
-      background:radial-gradient(circle at 50% 50%,transparent 58%,rgba(0,0,0,.35) 100%),
-        conic-gradient(from 20deg,color-mix(in srgb,var(--mc) 70%,#fff),color-mix(in srgb,var(--mc) 55%,#000) 22%,color-mix(in srgb,var(--mc) 85%,#fff) 38%,
-        color-mix(in srgb,var(--mc) 45%,#000) 60%,color-mix(in srgb,var(--mc) 75%,#fff) 80%,color-mix(in srgb,var(--mc) 70%,#fff))}
+      background:radial-gradient(circle at 30% 25%,#2a3542,#0b1118 68%)}
     .rc3 .coin::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(0,0,0,.18),rgba(0,0,0,.48))}
     /* brillo dinámico: una franja que cruza con el giro en Y y un destello que sube y baja con el giro en X */
     .rc3 .coin .gl{position:absolute;inset:0;border-radius:50%;z-index:3;mix-blend-mode:screen;
@@ -610,9 +608,8 @@
     .rc3 .coin.rb .hl{animation-delay:calc(var(--px)/-2)}
     @keyframes glare{0%{background-position:125% 0;opacity:.3}45%{opacity:1}60%,100%{background-position:-25% 0;opacity:.2}}
     @keyframes glareY{0%,100%{background-position:0 120%;opacity:.2}50%{background-position:0 -20%;opacity:.9}}
-    /* canto: discos apilados con sombreado de cilindro, del mismo metal */
-    .rc3 i{background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 60%,#fff) 0%,color-mix(in srgb,var(--mc) var(--k),#000) 45%,
-      color-mix(in srgb,var(--mc) 40%,#000) 62%,color-mix(in srgb,var(--mc) 70%,#fff) 100%)}
+    /* canto: grafito oscuro con sombreado de cilindro (apenas un tinte de la marca) */
+    .rc3 i{background:linear-gradient(180deg,#6b7480 0%,color-mix(in srgb,var(--mc) 12%,#141a21) 45%,#0a0e13 62%,#56606b 100%)}
     @keyframes rcSpin{to{transform:rotateY(360deg)}}
     @keyframes rcTumX{from{transform:rotateX(var(--x0)) rotateZ(var(--z0))}to{transform:rotateX(calc(var(--x0) + 360deg)) rotateZ(var(--z0))}}
     /* la fila de empresas que componen lo elegido */
@@ -3661,7 +3658,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v34";
+var APPV = "v35";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

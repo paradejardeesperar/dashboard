@@ -180,6 +180,10 @@
   .neon .nt{stroke:color-mix(in srgb,var(--nc) 30%,transparent);stroke-width:1}
   .neon .ng{stroke:var(--nc);stroke-width:5;stroke-opacity:.3;stroke-linecap:round}
   .neon .nr{stroke:color-mix(in srgb,var(--nc) 55%,#fff);stroke-width:1.6;stroke-linecap:round}
+  /* quieto se ve solo el borde tenue; el trazo aparece y corre con el cursor encima o el dedo cerca */
+  .neon .ng,.neon .nr{opacity:0;transition:opacity .35s ease}
+  .na>.neon .ng,.na>.neon .nr{opacity:1}
+  .na>.neon .nt{stroke:color-mix(in srgb,var(--nc) 45%,transparent)}
   .nz{border-color:transparent!important;--nc:var(--sec,var(--accent))}
 </style>
 </head>
@@ -617,16 +621,14 @@
     .sdh i{width:8px;height:8px;border-radius:2px;flex:none;align-self:center}
     .sdh b{font-weight:650;white-space:nowrap}
     .sdh span{color:var(--faint);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .sdk{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px 4px 8px;scroll-snap-type:x proximity;
-      -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-    .sdk::-webkit-scrollbar{display:none}
-    .sch{display:flex;align-items:center;gap:8px;flex:none;padding:6px 11px 6px 6px;border-radius:999px;scroll-snap-align:start;
+    .sdk{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 6px}
+    .sch{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;
       background:color-mix(in srgb,var(--panel2) 75%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
-    .sch.more{padding:6px 12px;color:var(--dim);font-size:12px;font-weight:650}
-    .scx b{display:block;font-size:12.5px;font-weight:700;letter-spacing:.02em;line-height:1.15}
-    .scx span{display:block;font-size:11px;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+    .sch b{font-size:12.5px;font-weight:700;letter-spacing:.02em}
+    .sch span{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+    .sch.more{padding:4px 11px;color:var(--dim);font-size:12px;font-weight:650}
     .sdeck.mv .sch{animation:chIn .45s cubic-bezier(.2,.8,.2,1) both}
-    @keyframes chIn{from{opacity:0;transform:translateX(14px) scale(.92)}to{opacity:1;transform:none}}
+    @keyframes chIn{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:none}}
     .srow .stk .coin{margin-right:3px;box-shadow:0 0 0 1px color-mix(in srgb,var(--cc) 60%,transparent)}
     .srow .stk .coin+.coin{margin-left:-4px}
     .srow .stk .coin:last-of-type{margin-right:6px}
@@ -2567,17 +2569,15 @@ function renderSectors(){
     clear(deck); deck.classList.toggle("mv",moving);
     deck.appendChild(el("div",{class:"sdh"},[
       el("i",{style:"background:"+o.c}), el("b",{text:o.name}),
-      el("span",{text:usd(o.v)+" · "+o.unds.length+" "+(o.unds.some(function(t){ return S.sectors[t]&&S.sectors[t].kind==="etf"; })?(o.unds.length===1?"fondo":"nombres"):(o.unds.length===1?"empresa":"empresas"))})]));
-    var strip=el("div",{class:"sdk"}), N=12;
+      el("span",{text:usd(o.v)+" · "+o.unds.length+" "+(o.unds.length===1?"empresa":"empresas")})]));
+    /* fichas que se acomodan en filas: logo, ticker y cuánto pesa en tu cartera. Sin scroll, nada cortado. */
+    var grid=el("div",{class:"sdk"}), N=11;
     o.unds.slice(0,N).forEach(function(t,i){
-      var via=o.via[t]?(o.dir[t]?"directo + ":"vía ")+Object.keys(o.via[t]).join(" · "):"";
-      var ch=el("div",{class:"sch",style:"animation-delay:"+(i*0.045)+"s"},[
-        coin(t,o.c,30),
-        el("div",{class:"scx"},[el("b",{text:t}), el("span",{text:pct1(o.und[t]/mx.tot*100)+(via?" · "+via:"")})])]);
-      strip.appendChild(ch);
+      grid.appendChild(el("div",{class:"sch",style:"animation-delay:"+(i*0.035)+"s"},[
+        coin(t,o.c,22), el("b",{text:t}), el("span",{text:pct1(o.und[t]/mx.tot*100)})]));
     });
-    if(o.unds.length>N) strip.appendChild(el("div",{class:"sch more",style:"animation-delay:"+(N*0.045)+"s"},[el("span",{text:"+"+(o.unds.length-N)+" más"})]));
-    deck.appendChild(strip);
+    if(o.unds.length>N) grid.appendChild(el("div",{class:"sch more",style:"animation-delay:"+(N*0.035)+"s"},[el("span",{text:"+"+(o.unds.length-N)+" más"})]));
+    deck.appendChild(grid);
   }
   var rowEls=[];
   function paint(){
@@ -3661,7 +3661,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v32";
+var APPV = "v33";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){
@@ -3690,7 +3690,10 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   function mk(t,c){ var e=document.createElementNS(NS,t); if(c) e.setAttribute("class",c); return e; }
   var ro=new ResizeObserver(function(es){ es.forEach(function(e){ size(e.target); }); });
   var io=new IntersectionObserver(function(es){ es.forEach(function(e){ var n=e.target.__neon; if(!n) return;
-    n.vis=e.isIntersecting; n.anims.forEach(function(a){ if(n.vis) a.play(); else a.pause(); }); }); });
+    n.vis=e.isIntersecting; sync(e.target); }); });
+  function sync(b){ var n=b.__neon; if(!n) return; var on=n.vis&&n.act; b.classList.toggle("na",on);
+    n.anims.forEach(function(a){ if(on) a.play(); else a.pause(); }); }
+  function act(b,on){ var n=b.__neon; if(!n||n.act===on) return; n.act=on; sync(b); }
   function size(b){
     var n=b.__neon; if(!n) return; var w=b.offsetWidth, h=b.offsetHeight; if(!w||!h) return;
     if(n.w===w&&n.h===h) return; n.w=w; n.h=h;
@@ -3702,7 +3705,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     [n.rects[1],n.rects[2]].forEach(function(r){
       r.style.strokeDasharray=dash+" "+(per-dash);
       var a=r.animate([{strokeDashoffset:off},{strokeDashoffset:off-per}],{duration:per/SPEED*1000,iterations:Infinity});
-      if(!n.vis) a.pause(); n.anims.push(a); });
+      if(!(n.vis&&n.act)) a.pause(); n.anims.push(a); });
   }
   function neonize(b){
     if(b.__neon||b.matches(SKIP)) return;
@@ -3710,7 +3713,9 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     var svg=mk("svg","neon"); svg.setAttribute("aria-hidden","true");
     var rects=[mk("rect","nt"),mk("rect","ng"),mk("rect","nr")]; rects.forEach(function(r){ svg.appendChild(r); });
     b.appendChild(svg); b.classList.add("nz");
-    b.__neon={svg:svg,rects:rects,anims:[],vis:false,w:0,h:0};
+    b.__neon={svg:svg,rects:rects,anims:[],vis:false,act:false,w:0,h:0};
+    b.addEventListener("pointerenter",function(e){ if(e.pointerType==="mouse") act(b,true); });
+    b.addEventListener("pointerleave",function(e){ if(e.pointerType==="mouse") act(b,false); });
     ro.observe(b); io.observe(b);
   }
   function scan(){
@@ -3718,6 +3723,21 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     /* si un botón cambió su texto (sonido, tema...) el trazo se borró: se vuelve a poner */
     document.querySelectorAll("button.nz").forEach(function(b){ var n=b.__neon; if(n&&n.svg.parentNode!==b){ b.appendChild(n.svg); n.w=0; size(b); } });
   }
+  /* en el teléfono: se encienden los botones cerca del dedo (140 px) mientras toca o desliza, y se apagan 1,5 s después */
+  var near=[], off=0, mv=0, R2=140*140;
+  function touchAt(x,y){
+    clearTimeout(off); var now=[];
+    document.querySelectorAll("button.nz").forEach(function(b){ var n=b.__neon; if(!n||!n.vis) return;
+      var r=b.getBoundingClientRect(), dx=Math.max(r.left-x,0,x-r.right), dy=Math.max(r.top-y,0,y-r.bottom);
+      if(dx*dx+dy*dy<=R2) now.push(b); });
+    near.forEach(function(b){ if(now.indexOf(b)<0) act(b,false); }); now.forEach(function(b){ act(b,true); }); near=now;
+  }
+  function release(){ clearTimeout(off); off=setTimeout(function(){ near.forEach(function(b){ act(b,false); }); near=[]; },1500); }
+  document.addEventListener("touchstart",function(e){ var t=e.touches[0]; if(t) touchAt(t.clientX,t.clientY); },{passive:true});
+  document.addEventListener("touchmove",function(e){ var t=e.touches[0]; if(!t||mv) return;
+    mv=requestAnimationFrame(function(){ mv=0; touchAt(t.clientX,t.clientY); }); },{passive:true});
+  document.addEventListener("touchend",release,{passive:true});
+  document.addEventListener("touchcancel",release,{passive:true});
   var pend=0;
   new MutationObserver(function(){ if(pend) return; pend=requestAnimationFrame(function(){ pend=0; scan(); }); })
     .observe(document.body,{childList:true,subtree:true});

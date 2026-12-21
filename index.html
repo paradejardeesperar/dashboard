@@ -577,15 +577,27 @@
     .srain{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0;opacity:.8}
     .srain canvas{position:absolute;inset:0;width:100%;height:100%}
     #sectors>*:not(.srain){position:relative;z-index:1}
-    .rc{position:absolute;top:0;left:0;width:var(--s);height:var(--s);perspective:380px;will-change:transform}
-    .rc.hit{transition:transform .14s ease-in,opacity .14s ease-in;opacity:0}
+    .rc{position:absolute;top:0;left:0;width:var(--s);height:var(--s);perspective:380px;will-change:transform,opacity;backface-visibility:hidden}
     .rc3{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:rcSpin var(--spin) linear infinite}
     .rc3>*{position:absolute;inset:0;border-radius:50%}
     .rc3 .coin{--cz:var(--s);width:100%;height:100%;backface-visibility:hidden}
     /* filtro negro encima del logo: monedas de fondo, más sobrias */
     .rc3 .coin::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(0,0,0,.22),rgba(0,0,0,.5))}
     /* el canto: discos apilados en profundidad, más claros al centro como metal */
-    .rc3 i{background:color-mix(in srgb,var(--cc) var(--k),#06090d);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+    /* canto metálico: sombreado de cilindro (claro arriba y abajo, oscuro al medio), teñido del color del sector */
+    .rc3 i{background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 35%,#e8edf3) 0%,color-mix(in srgb,var(--cc) var(--k),#0a0f15) 45%,
+      color-mix(in srgb,var(--cc) 30%,#05080c) 60%,color-mix(in srgb,var(--cc) 40%,#c9d2dc) 100%)}
+    /* cara pulida: aro de metal + reflejo que cruza la moneda a la par del giro */
+    .rc3 .coin .rim{position:absolute;inset:0;border-radius:50%;z-index:2;
+      background:conic-gradient(from 30deg,#ffffffd0,#5b6570 18%,#f4f7fa 32%,#2a3038 50%,#e6ebf0 66%,#4a535d 82%,#ffffffd0);
+      -webkit-mask:radial-gradient(circle,transparent calc(50% - 3px),#000 calc(50% - 2.5px));mask:radial-gradient(circle,transparent calc(50% - 3px),#000 calc(50% - 2.5px));opacity:.85}
+    .rc3 .coin .gl{position:absolute;inset:0;border-radius:50%;z-index:3;mix-blend-mode:screen;
+      background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.08) 40%,rgba(255,255,255,.75) 50%,rgba(255,255,255,.08) 60%,transparent 70%) 0 0/300% 100% no-repeat;
+      animation:glare var(--spin) linear infinite}
+    .rc3 .coin.rb .gl{animation-delay:calc(var(--spin)/-2)}
+    @keyframes glare{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
+    .rc3 .coin .sp{position:absolute;inset:0;border-radius:50%;z-index:2;
+      background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 38%),radial-gradient(circle at 70% 80%,rgba(255,255,255,.08),transparent 40%)}
     @keyframes rcSpin{to{transform:rotateY(360deg)}}
     /* la fila de empresas que componen lo elegido */
     .sdeck{margin:4px 0 6px;padding:10px 2px 4px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
@@ -2341,17 +2353,19 @@ function coinRain(box,o){
   list.forEach(function(t,i){
     var w=o.und[t]/tot, sz=Math.round(26+Math.min(1,Math.sqrt(w)*1.6)*22+Math.random()*6);
     var th=Math.max(5,Math.round(sz*0.17)), c3=el("div",{class:"rc3",style:"--spin:"+(1.1+Math.random()*1.1).toFixed(2)+"s"});
-    /* canto: un disco por pixel de grosor; las caras van justo afuera */
-    for(var z=0;z<=th;z++){ var zz=z-th/2, k=Math.round(30+40*(1-Math.abs(zz)/(th/2+0.01)));
-      c3.appendChild(el("i",{style:"transform:translateZ("+zz.toFixed(1)+"px);--k:"+k+"%"})); }
-    var f=coin(t,o.c); f.style.transform="translateZ("+(th/2+0.6)+"px)";
-    var b=coin(t,o.c); b.style.transform="rotateY(180deg) translateZ("+(th/2+0.6)+"px)";
+    /* canto: un disco por pixel de grosor (máx. 10), así de canto se ve macizo y no a rayas */
+    var nd=Math.min(10,th+1);
+    for(var z=0;z<nd;z++){ var zz=-th/2+th*z/(nd-1), k=Math.round(30+40*(1-Math.abs(zz)/(th/2+0.01)));
+      c3.appendChild(el("i",{style:"transform:translateZ("+zz.toFixed(2)+"px);--k:"+k+"%"})); }
+    var f=coin(t,o.c); f.style.transform="translateZ("+(th/2+0.6)+"px)"; f.classList.add("rf");
+    var b=coin(t,o.c); b.style.transform="rotateY(180deg) translateZ("+(th/2+0.6)+"px)"; b.classList.add("rb");
+    [f,b].forEach(function(face){ face.appendChild(el("u",{class:"sp"})); face.appendChild(el("u",{class:"rim"})); face.appendChild(el("u",{class:"gl"})); });
     c3.appendChild(f); c3.appendChild(b);
     var rc=el("div",{class:"rc",style:"--s:"+sz+"px;--cc:"+o.c},[c3]); rain.appendChild(rc);
     coins.push({t:t,el:rc,s:sz,x:(i+0.2+Math.random()*0.6)/lanes*Wd,
       del:Math.random()*1.5, dur:(1.7+Math.random()*0.9+(1-w)*0.3)/0.6,   /* 40% más lenta que antes */
       sway:(Math.random()-.5)*60, rot:(Math.random()-.5)*24, done:false});
-    rc.style.transform="translate3d("+(-999)+"px,-200px,0)";
+    rc.style.transform="translate3d(-999px,-200px,0)";
   });
   function splash(cn){
     var c=cols[cn.t]||o.c, x=cn.x+cn.sway, y=H-2, m=cn.s/36;
@@ -2359,19 +2373,26 @@ function coinRain(box,o){
       drops.push({x:x+(Math.random()-.5)*cn.s*.5,y:y-2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:1.4+Math.random()*2.6*m,c:c,life:1}); }
     pools.push({x:x,c:c,w:cn.s*.6,a:0.9,t:0});
   }
-  var t0=null, last=null, raf=0;
-  function frame(ts){
-    if(t0===null){ t0=last=ts; } var t=(ts-t0)/1000, dt=Math.min(0.033,(ts-last)/1000); last=ts;
-    var alive=false;
-    coins.forEach(function(cn){
-      if(cn.done) return; alive=true;
-      var k=(t-cn.del)/cn.dur; if(k<0) return;
-      var floor=H-cn.s*0.5-2, e=Math.min(1,k); e=e*e*(1.35-0.35*e); /* acelera como algo que cae */
+  /* la caída la anima el navegador (Web Animations, en la tarjeta gráfica): 60 puntos de la curva por moneda,
+     así va fluida a 60 o 120 cuadros aunque el teléfono esté ocupado. Al terminar, la moneda revienta. */
+  var pending=coins.length, raf=0, running=false, t0=null, last=null;
+  coins.forEach(function(cn){
+    var floor=H-cn.s*0.5-2, fr=[], N=60;
+    for(var i=0;i<=N;i++){ var e=i/N; e=e*e*(1.35-0.35*e);
       var y=-cn.s-20+(floor+cn.s+20)*e, sw=cn.sway*Math.sin(e*Math.PI*0.9);
-      if(k>=1){ cn.done=true; cn.el.classList.add("hit");
-        cn.el.style.transform="translate3d("+(cn.x+sw-cn.s/2)+"px,"+(floor-cn.s/2+cn.s*0.35)+"px,0) scale(1.35,.15)"; cn.sway=sw; splash(cn); return; }
-      cn.el.style.transform="translate3d("+(cn.x+sw-cn.s/2)+"px,"+(y-cn.s/2)+"px,0) rotate("+(cn.rot*(1-2*e)).toFixed(1)+"deg)";
-    });
+      fr.push({transform:"translate3d("+(cn.x+sw-cn.s/2).toFixed(2)+"px,"+(y-cn.s/2).toFixed(2)+"px,0) rotate("+(cn.rot*(1-2*e)).toFixed(2)+"deg)"}); }
+    cn.sway=cn.sway*Math.sin(Math.PI*0.9);
+    var endT=fr[N].transform;
+    if(!cn.el.animate){ pending--; cn.done=true; return; }
+    var an=cn.el.animate(fr,{duration:cn.dur*1000,delay:cn.del*1000,easing:"linear",fill:"both"});
+    an.onfinish=function(){ if(cn.done) return; cn.done=true; pending--;
+      cn.el.animate([{transform:endT,opacity:1},{transform:endT+" translateY("+(cn.s*0.35)+"px) scale(1.4,.12)",opacity:0}],{duration:150,easing:"ease-in",fill:"forwards"});
+      splash(cn); go(); };
+  });
+  function go(){ if(!running){ running=true; last=null; raf=requestAnimationFrame(frame); } }
+  function frame(ts){
+    if(last===null) last=ts; var dt=Math.min(0.033,(ts-last)/1000); last=ts;
+    var alive=false;
     g.clearRect(0,0,Wd,H);
     /* charcos: se abren y se escurren */
     pools.forEach(function(p){ p.t+=dt; p.w+=dt*70; p.a=Math.max(0,0.9-p.t*0.55); if(p.a<=0) return; alive=true;
@@ -2389,11 +2410,12 @@ function coinRain(box,o){
       g.globalAlpha*=0.55; g.fillStyle="#fff"; g.beginPath(); g.arc(-d.r*.3,-d.r*st*.25,d.r*.32,0,Math.PI*2); g.fill();
       g.restore(); });
     g.globalAlpha=1;
-    if(alive||t<0.2) raf=requestAnimationFrame(frame); else stop();
+    if(alive) raf=requestAnimationFrame(frame);
+    else { running=false; if(pending<=0) stop(); }
   }
-  function stop(){ cancelAnimationFrame(raf); if(rain.parentNode) rain.remove(); if(RAIN===api) RAIN=null; }
+  function stop(){ cancelAnimationFrame(raf); coins.forEach(function(cn){ cn.done=true; }); if(rain.parentNode) rain.remove(); if(RAIN===api) RAIN=null; }
   var api={stop:stop}; RAIN=api;
-  raf=requestAnimationFrame(frame);
+  if(pending<=0) stop();
 }
 function renderSectors(){
   var box=document.getElementById("sectors"); if(!box) return;
@@ -3577,7 +3599,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v30";
+var APPV = "v31";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

@@ -537,6 +537,49 @@
   </section>
 
   <style>
+    /* Sectores: anillo con etiquetas afuera y lista con el peso del S&P 500 como referencia */
+    .sect{padding:14px 14px 10px}
+    .sectmode{display:flex;gap:6px;margin-left:auto}
+    .sectmode .rbtn{padding:4px 10px;font-size:12px}
+    .sectfig{position:relative;max-width:440px;margin:0 auto}
+    .sectfig svg{display:block;width:100%;height:auto;overflow:visible}
+    .sectfig .sg{cursor:pointer;transition:opacity .25s ease}
+    .sectfig .sl{font-family:var(--money);font-size:18px;letter-spacing:.02em}
+    .sectfig .sn{font-size:11px;fill:var(--dim);letter-spacing:.01em}
+    .sectfig .cp{font-family:var(--money);font-size:30px;letter-spacing:.01em}
+    .sectfig .cn{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;fill:var(--dim);font-weight:650}
+    .sectfig .cv{font-size:11px;fill:var(--faint);font-variant-numeric:tabular-nums}
+    .slist{margin-top:6px;border-top:1px solid var(--line)}
+    .srow{display:grid;grid-template-columns:10px 1fr auto;align-items:center;column-gap:10px;padding:9px 4px;
+      border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);cursor:pointer;border-radius:8px}
+    .srow:last-child{border-bottom:0}
+    .srow:hover{background:color-mix(in srgb,var(--sec) 7%,transparent)}
+    .srow.on{background:color-mix(in srgb,var(--sec) 13%,transparent)}
+    .srow i{width:10px;height:10px;border-radius:3px}
+    .srow .snm{font-size:14px;font-weight:600;min-width:0}
+    .srow .stk{display:block;font-size:11.5px;color:var(--faint);font-weight:400;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .srow .spc{font-family:var(--money);font-size:19px;letter-spacing:.02em;text-align:right;font-variant-numeric:tabular-nums}
+    .srow .strk{grid-column:2 / 4;position:relative;height:4px;border-radius:2px;background:color-mix(in srgb,var(--line) 80%,transparent);margin-top:7px}
+    .srow .strk b{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+    .srow .strk u{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--tx);opacity:.55}
+    .smore{display:block;width:100%;margin-top:4px;padding:9px;border:1px dashed var(--line);border-radius:9px;background:none;
+      color:var(--dim);font-size:13px;font-weight:650}
+    .smore:hover{color:var(--tx);border-color:var(--sec)}
+    .snote{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--faint);padding:8px 4px 2px}
+    .snote span{display:inline-flex;align-items:center;gap:6px}
+    .snote u{display:inline-block;width:2px;height:10px;background:var(--tx);opacity:.55;border-radius:1px}
+  </style>
+  <section style="--sec:#c9a86a">
+    <div class="shead"><h2>Sectores</h2>
+      <div class="sectmode" id="sectMode">
+        <button class="rbtn" type="button" data-m="in">Dentro de los ETF</button>
+        <button class="rbtn" type="button" data-m="as">ETF juntos</button>
+      </div>
+    </div>
+    <div class="card sect tint" id="sectors"></div>
+  </section>
+
+  <style>
     .acc{padding:16px;border-bottom:1px solid var(--line)}
     .acc:last-child{border-bottom:0}
     .atop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -931,7 +974,7 @@ function daysSince(iso){
 }
 
 /* ───────── estado ───────── */
-var S={ sync:null, fx:null, uf:null, quotes:{}, holdings:[], accounts:[], watch:[], news:[], congress:[], brief:null, history:{}, picks:[], guides:[], settings:[], meta:null, db:null, uid:null };
+var S={ sync:null, fx:null, uf:null, quotes:{}, holdings:[], accounts:[], watch:[], news:[], congress:[], brief:null, history:{}, sectors:{}, picks:[], guides:[], settings:[], meta:null, db:null, uid:null };
 function svgEl(t,a){
   var e=document.createElementNS("http://www.w3.org/2000/svg",t);
   if(a) for(var k in a){ if(a[k]!=null) e.setAttribute(k,a[k]); }
@@ -2048,7 +2091,151 @@ function renderWatch(){
 
 var RAF=0;
 function scheduleRender(){ if(RAF) return; RAF=requestAnimationFrame(function(){ RAF=0; renderAll(); }); }
-function renderAll(){ if(RAF){ cancelAnimationFrame(RAF); RAF=0; } renderHead(); renderDistro(); renderPositions(); renderAccounts(); renderWatch(); renderRisk(); renderPick(); renderBrief(); renderCongress(); renderLists(); renderGuide(); invFill(); }
+/* ───────── render: sectores ───────── */
+var SECT_ES={"Technology":"Tecnología","Information Technology":"Tecnología","Communication Services":"Comunicaciones",
+  "Consumer Discretionary":"Consumo discrecional","Consumer Cyclical":"Consumo discrecional","Consumer Staples":"Consumo básico",
+  "Consumer Defensive":"Consumo básico","Utilities":"Servicios básicos","Healthcare":"Salud","Health Care":"Salud",
+  "Financials":"Financiero","Financial Services":"Financiero","Industrials":"Industrial","Energy":"Energía",
+  "Real Estate":"Inmobiliario","Materials":"Materiales","Basic Materials":"Materiales"};
+var SECT_SHORT={"Consumo discrecional":"Consumo disc.","Servicios básicos":"Serv. básicos","Comunicaciones":"Comunicac."};
+var SECT_C={"Tecnología":"#5b9dff","Comunicaciones":"#a78bfa","Consumo discrecional":"#f5a524","Servicios básicos":"#2dd4bf",
+  "Salud":"#f472b6","Financiero":"#d9b46c","Industrial":"#8ea3bf","Consumo básico":"#8bc34a","Energía":"#fb7185",
+  "Inmobiliario":"#d97757","Materiales":"#b08968","ETF":"#6f8fb3","Otros":"#64748b","Sin dato":"#4b5563"};
+var SECTANIM=false;
+function pct1(n){ return isFinite(n) ? (Math.round(n*10)/10).toLocaleString("es-CL",{minimumFractionDigits:1,maximumFractionDigits:1})+"%" : "—"; }
+try{ SEL.sectMode = localStorage.getItem("mesa_sect_mode")==="as" ? "as" : "in"; }catch(e){ SEL.sectMode="in"; }
+function sectEs(n){ return SECT_ES[n] || n || "Sin dato"; }
+function sectorMix(mode){
+  var m={}, tot=0;
+  function add(k,v,tk){ if(!(v>0)) return; var o=m[k]||(m[k]={name:k,v:0,by:{}}); o.v+=v; o.by[tk]=(o.by[tk]||0)+v; }
+  S.holdings.forEach(function(h){
+    var v=holdValue(h).vUsd; if(!isFinite(v)||v<=0) return;
+    var tk=String(h.ticker||"").toUpperCase(), s=S.sectors[tk]; tot+=v;
+    if(s && s.kind==="etf"){
+      if(mode==="as"){ add("ETF",v,tk); return; }
+      var acc=0;
+      (s.sectors||[]).forEach(function(x){ var p=num(x.pct); if(isFinite(p)&&p>0){ add(sectEs(x.name),v*p/100,tk); acc+=p; } });
+      if(acc<99.5) add(acc>0?"Otros":"Sin dato", v*(100-acc)/100, tk);
+    } else add(s&&s.sector ? sectEs(s.sector) : "Sin dato", v, tk);
+  });
+  var out=Object.keys(m).map(function(k){ var o=m[k]; o.pct=tot>0?o.v/tot*100:0;
+    o.tks=Object.keys(o.by).sort(function(a,b){ return o.by[b]-o.by[a]; }); return o; });
+  out.sort(function(a,b){ var z=(a.name==="Otros"||a.name==="Sin dato")-(b.name==="Otros"||b.name==="Sin dato"); return z||b.v-a.v; });
+  return {rows:out, tot:tot};
+}
+function sectRef(){ /* el S&P 500 como vara: sale del desglose de VOO */
+  var v=S.sectors.VOO, r={}; if(!v||!v.sectors) return null;
+  v.sectors.forEach(function(x){ var k=sectEs(x.name); r[k]=(r[k]||0)+num(x.pct); }); return r;
+}
+function arcPath(cx,cy,R,r,a0,a1){
+  var big=(a1-a0)>Math.PI?1:0, c0=Math.cos(a0), s0=Math.sin(a0), c1=Math.cos(a1), s1=Math.sin(a1);
+  return "M"+(cx+R*c0)+" "+(cy+R*s0)+"A"+R+" "+R+" 0 "+big+" 1 "+(cx+R*c1)+" "+(cy+R*s1)+
+    "L"+(cx+r*c1)+" "+(cy+r*s1)+"A"+r+" "+r+" 0 "+big+" 0 "+(cx+r*c0)+" "+(cy+r*s0)+"Z";
+}
+function renderSectors(){
+  var box=document.getElementById("sectors"); if(!box) return;
+  var mb=document.getElementById("sectMode");
+  if(mb) [].forEach.call(mb.children,function(b){ b.classList.toggle("on", b.getAttribute("data-m")===SEL.sectMode);
+    b.onclick=function(){ SEL.sectMode=b.getAttribute("data-m"); SEL.sec=null; try{localStorage.setItem("mesa_sect_mode",SEL.sectMode);}catch(e){} sfxPick(); renderSectors(); }; });
+  clear(box);
+  var mx=sectorMix(SEL.sectMode), rows=mx.rows;
+  if(!rows.length){ box.appendChild(el("p",{class:"empty",text:"Faltan los precios o los sectores de tus posiciones. Se cargan solos en la próxima actualización de precios."})); return; }
+  var ref=SEL.sectMode==="in"?sectRef():null;
+  var sel=null; rows.forEach(function(o){ if(o.name===SEL.sec) sel=o; });
+  var focus=sel||rows[0];
+  var W=420, H=286, cx=W/2, cy=H/2, R=94, r=68, gap=rows.length>1?0.022:0;
+  var svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Distribución por sector: "+rows.map(function(o){ return o.name+" "+pct1(o.pct); }).join(", ")});
+  var defs=svgEl("defs"), rg=svgEl("radialGradient",{id:"sgSheen",cx:cx,cy:cy,r:R+6,gradientUnits:"userSpaceOnUse"});
+  [["0","#fff","0"],["0.72","#fff","0"],["0.86","#fff","0.10"],["1","#fff","0"]].forEach(function(t){ rg.appendChild(svgEl("stop",{offset:t[0],"stop-color":t[1],"stop-opacity":t[2]})); });
+  defs.appendChild(rg); svg.appendChild(defs);
+  svg.appendChild(svgEl("circle",{cx:cx,cy:cy,r:R+9,fill:"none",stroke:"var(--line)","stroke-width":"1"}));
+  svg.appendChild(svgEl("circle",{cx:cx,cy:cy,r:r-9,fill:"none",stroke:"var(--line)","stroke-width":"1","stroke-dasharray":"1.5 4"}));
+  var segs=svgEl("g"), labs=svgEl("g",{class:"slabs"}); svg.appendChild(segs); svg.appendChild(labs);
+  var a=-Math.PI/2, geo=[];
+  rows.forEach(function(o){ var sw=o.pct/100*Math.PI*2; geo.push({o:o,a0:a,a1:a+sw}); a+=sw; });
+  function pick(o){ SEL.sec = (SEL.sec===o.name) ? null : o.name; sfxPick(); renderSectors(); }
+  function draw(p){
+    clear(segs);
+    var lim=-Math.PI/2+p*Math.PI*2;
+    geo.forEach(function(g){
+      var a0=g.a0+gap/2, a1=Math.min(g.a1, lim)-gap/2; if(a1<=a0) return;
+      var on=sel&&sel===g.o, Rr=on?R+5:R;
+      var grp=svgEl("g",{class:"sg",opacity:(sel&&!on)?"0.3":"1"});
+      grp.appendChild(svgEl("path",{d:arcPath(cx,cy,Rr,r,a0,a1),fill:SECT_C[g.o.name]||"#7c8aa0"}));
+      grp.appendChild(svgEl("path",{d:arcPath(cx,cy,Rr,r,a0,a1),fill:"url(#sgSheen)"}));
+      grp.addEventListener("click",function(){ pick(g.o); });
+      segs.appendChild(grp);
+    });
+  }
+  /* etiquetas afuera: porcentaje grande y nombre, con una guía quebrada hasta el anillo */
+  var L=[], Rt=[];
+  geo.forEach(function(g){ if(g.o.pct<3) return; var m=(g.a0+g.a1)/2;
+    var it={g:g,m:m,y:cy+(R+16)*Math.sin(m)}; (Math.cos(m)>=0?Rt:L).push(it); });
+  function spread(arr){ arr.sort(function(p,q){ return p.y-q.y; }); var i;
+    for(i=1;i<arr.length;i++) if(arr[i].y<arr[i-1].y+30) arr[i].y=arr[i-1].y+30;
+    if(arr.length&&arr[arr.length-1].y>H-20){ arr[arr.length-1].y=H-20; for(i=arr.length-2;i>=0;i--) if(arr[i].y>arr[i+1].y-30) arr[i].y=arr[i+1].y-30; }
+    arr.forEach(function(it){ if(it.y<16) it.y=16; }); }
+  spread(L); spread(Rt);
+  L.concat(Rt).forEach(function(it){
+    var right=Math.cos(it.m)>=0, c=SECT_C[it.g.o.name]||"#7c8aa0";
+    var p0x=cx+(R+3)*Math.cos(it.m), p0y=cy+(R+3)*Math.sin(it.m);
+    var ex=cx+(R+15)*Math.cos(it.m), ey=it.y;
+    var tx=right?cx+R+30:cx-R-30;
+    var dim=sel&&sel!==it.g.o;
+    var gg=svgEl("g",{class:"sg",opacity:dim?"0.3":"1"});
+    gg.appendChild(svgEl("polyline",{points:p0x+","+p0y+" "+ex+","+ey+" "+(right?tx-5:tx+5)+","+ey,fill:"none",stroke:c,"stroke-width":"1","stroke-opacity":"0.7"}));
+    gg.appendChild(svgEl("circle",{cx:p0x,cy:p0y,r:"1.8",fill:c}));
+    var t1=svgEl("text",{x:tx,y:ey+1,"text-anchor":right?"start":"end",class:"sl",fill:c,style:"fill:color-mix(in srgb,"+c+" 80%,var(--tx))"}); t1.textContent=pct1(it.g.o.pct);
+    var t2=svgEl("text",{x:tx,y:ey+14,"text-anchor":right?"start":"end",class:"sn"}); t2.textContent=SECT_SHORT[it.g.o.name]||it.g.o.name;
+    gg.appendChild(t1); gg.appendChild(t2);
+    gg.addEventListener("click",function(){ pick(it.g.o); });
+    labs.appendChild(gg);
+  });
+  /* centro: el sector elegido, o el más grande */
+  var fc=SECT_C[focus.name]||"var(--tx)";
+  var c1=svgEl("text",{x:cx,y:cy+11,"text-anchor":"middle",class:"cp",fill:fc,style:"fill:color-mix(in srgb,"+fc+" 80%,var(--tx))"}); c1.textContent=pct1(focus.pct);
+  var c2=svgEl("text",{x:cx,y:cy-20,"text-anchor":"middle",class:"cn"}); c2.textContent=(SECT_SHORT[focus.name]||focus.name);
+  var c3=svgEl("text",{x:cx,y:cy+29,"text-anchor":"middle",class:"cv"}); c3.textContent=usd(focus.v);
+  svg.appendChild(c2); svg.appendChild(c1); svg.appendChild(c3);
+  box.appendChild(el("div",{class:"sectfig"},[svg]));
+
+  var anim=!SECTANIM && window.MOTION && MOTION.on && LOAD.closed;
+  if(anim){
+    SECTANIM=true; labs.style.opacity="0"; var t0=null;
+    var step=function(ts){ if(t0===null) t0=ts; var k=Math.min(1,(ts-t0)/850), e=1-Math.pow(1-k,3);
+      draw(e); if(k<1) requestAnimationFrame(step); else { labs.style.transition="opacity .4s ease"; labs.style.opacity="1"; } };
+    draw(0.0001); requestAnimationFrame(step);
+  } else { if(LOAD.closed) SECTANIM=true; draw(1); }
+
+  /* lista: nombre, tickers que lo componen, peso, y la marca del S&P 500 */
+  var max=0; rows.forEach(function(o){ max=Math.max(max,o.pct, ref&&ref[o.name]||0); }); max=Math.max(max,1);
+  var list=el("div",{class:"slist"});
+  var SHOWN=6, many=rows.length>SHOWN+1;
+  rows.forEach(function(o,i){
+    if(many && !SEL.secAll && i>=SHOWN && o!==sel) return;
+    var c=SECT_C[o.name]||"#7c8aa0";
+    var tk=o.tks.slice(0,5).join(" · ")+(o.tks.length>5?" · +"+(o.tks.length-5):"");
+    var trk=el("div",{class:"strk"},[el("b",{style:"width:"+(o.pct/max*100)+"%;background:"+c})]);
+    if(ref&&ref[o.name]) trk.appendChild(el("u",{style:"left:calc("+(ref[o.name]/max*100)+"% - 1px)",title:"S&P 500: "+pct1(ref[o.name])}));
+    var row=el("div",{class:"srow"+(sel===o?" on":""),role:"button",tabindex:"0"},[
+      el("i",{style:"background:"+c}),
+      el("div",{class:"snm"},[document.createTextNode(o.name), el("span",{class:"stk",text:tk})]),
+      el("div",{class:"spc",style:"color:color-mix(in srgb,"+c+" 80%,var(--tx))",text:pct1(o.pct)}),
+      trk]);
+    row.onclick=function(){ pick(o); };
+    row.onkeydown=function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); pick(o); } };
+    list.appendChild(row);
+  });
+  box.appendChild(list);
+  if(many){ var more=el("button",{class:"smore",type:"button",text:SEL.secAll?"Ver menos":"Ver los "+rows.length+" sectores"});
+    more.onclick=function(){ SEL.secAll=!SEL.secAll; sfxPick(); renderSectors(); }; box.appendChild(more); }
+  var note=el("div",{class:"snote"});
+  if(ref) note.appendChild(el("span",{},[el("u"),document.createTextNode("peso en el S&P 500 (VOO)")]));
+  note.appendChild(el("span",{text:SEL.sectMode==="in"?"Los ETF se reparten según lo que tienen por dentro.":"Cada ETF cuenta como un bloque aparte."}));
+  box.appendChild(note);
+}
+
+function renderAll(){ if(RAF){ cancelAnimationFrame(RAF); RAF=0; } renderHead(); renderDistro(); renderPositions(); renderSectors(); renderAccounts(); renderWatch(); renderRisk(); renderPick(); renderBrief(); renderCongress(); renderLists(); renderGuide(); invFill(); }
 
 /* ───────── guía del portafolio ─────────
    La escribe la tarea programada (col "guides", id = fecha) a partir de pick/guide.py.
@@ -2933,6 +3120,10 @@ function docData(d){
     var m={}; r.forEach(function(o){ var k=String(o.ticker||o.__id||"").toUpperCase(); if(k) m[k]=o; });
     S.history=m;
   });
+  sub("sectors", function(r){
+    var m={}; r.forEach(function(o){ var k=String(o.ticker||o.__id||"").toUpperCase(); if(k) m[k]=o; });
+    S.sectors=m;
+  });
   sub("congress", function(r){ S.congress = r; });
   sub("picks", function(r){ S.picks = r; });
   sub("guides", function(r){ S.guides = r; });
@@ -2951,7 +3142,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v20";
+var APPV = "v21";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

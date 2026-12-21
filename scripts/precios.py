@@ -5,7 +5,7 @@ Lee de Supabase qué tickers hay que cotizar (holdings, watchlist, picks de los 
 y VOO), saca el precio del bloque `quote:{...}` que stockanalysis.com trae en su HTML y lo
 escribe en la colección "quotes". También refresca el dólar y la UF de mindicador.cl.
 
-Solo escribe en quotes y en market/fx y market/uf. Nunca toca accounts, holdings, watchlist,
+Solo escribe en quotes, sectors y en market/fx y market/uf. Nunca toca accounts, holdings, watchlist,
 settings ni meta. No opera, no mueve dinero y no se conecta a ningún bróker.
 
 Variables de entorno (en GitHub van como secrets del repo, nunca en el código):
@@ -122,11 +122,34 @@ def quote(t):
         return None
     tm = re.search(r"<title>(.*?)\(", h)
     return {"price": p, "change": c, "changePct": cp, "asof": when.isoformat(),
-            "name": tm.group(1).strip() if tm else t}
+            "name": tm.group(1).strip() if tm else t, "html": h}
+
+
+def sector_info(t, h):
+    """Sector de una acción, o el desglose por sectores de un ETF (lo que tiene por dentro)."""
+    m = re.search(r'\{t:"Sector",v:"([^"]+)"', h)
+    if m:
+        return {"ticker": t, "kind": "stock", "sector": m.group(1)}
+    if '["Asset Class",' not in h:
+        return None
+    cat = re.search(r'\["Category","([^"]*)"\]', h)
+    reg = re.search(r'\["Region","([^"]*)"\]', h)
+    out = {"ticker": t, "kind": "etf", "category": cat.group(1) if cat else None,
+           "region": reg.group(1) if reg else None, "sectors": []}
+    st, body = http(f"https://stockanalysis.com/etf/{t.lower()}/holdings/")
+    if st == 200:
+        m = re.search(r'allocationChartData:\{sectors:\[(.*?)\]', body.decode("utf-8", "replace"))
+        if m:
+            for n, y in re.findall(r'\{name:"([^"]+)",y:([0-9.eE+-]+)\}', m.group(1)):
+                out["sectors"].append({"name": n, "pct": round(float(y), 2)})
+    return out
 
 
 def indicador(nombre):
-    st, body = http(f"https://mindicador.cl/api/{nombre}", timeout=25)
+    try:
+        st, body = http(f"https://mindicador.cl/api/{nombre}", timeout=25)
+    except RuntimeError:  # mindicador a veces no responde: se reintenta en la próxima corrida
+        return None
     if st != 200:
         return None
     try:
@@ -139,13 +162,14 @@ def indicador(nombre):
 def main():
     now = dt.datetime.now(dt.timezone.utc).isoformat()
     old = {d["id"]: d["data"] for d in sb_list("quotes")}
-    rows, bad, same = [], [], 0
+    rows, bad, same, pages = [], [], 0, {}
     for t in tickers():
         q = quote(t)
         time.sleep(0.4)
         if not q:
             bad.append(t)
             continue
+        pages[t] = q.pop("html")
         prev = old.get(t) or {}
         if not FORCE and prev.get("asof") == q["asof"] and prev.get("price") == q["price"]:
             same += 1
@@ -156,6 +180,20 @@ def main():
                      "asof": q["asof"], "source": "stockanalysis.com"})
         rows.append({"owner": OWNER, "col": "quotes", "id": t, "data": data, "updated_at": now})
     sb_upsert(rows)
+
+    # Sectores: colección aparte ("sectors"), así la tarea de Claude, que reescribe quotes
+    # completos, no los borra. Se refrescan cada 7 días o si faltan.
+    sec_old = {d["id"]: d["data"] for d in sb_list("sectors")}
+    sec_rows, lim = [], (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)).isoformat()
+    for t, h in pages.items():
+        if not FORCE and (sec_old.get(t) or {}).get("asof", "") > lim:
+            continue
+        info = sector_info(t, h)
+        if info:
+            info["asof"] = now
+            info["source"] = "stockanalysis.com"
+            sec_rows.append({"owner": OWNER, "col": "sectors", "id": t, "data": info, "updated_at": now})
+    sb_upsert(sec_rows)
 
     mk = {d["id"]: d["data"] for d in sb_list("market")}
     fx_rows = []
@@ -173,7 +211,7 @@ def main():
     sb_upsert(fx_rows)
 
     print(f"precios: {len(rows)} actualizados, {same} sin cambio, fallaron {bad or 'ninguno'}"
-          f"; dólar/UF: {len(fx_rows)} actualizados{' (DRY_RUN, nada escrito)' if DRY else ''}")
+          f"; sectores: {len(sec_rows)}; dólar/UF: {len(fx_rows)} actualizados{' (DRY_RUN, nada escrito)' if DRY else ''}")
     if bad and not rows and not same:
         sys.exit(1)
 

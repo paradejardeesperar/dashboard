@@ -634,6 +634,15 @@
     .gxs select{flex:none;appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--dim);
       border-radius:999px;padding:3px 10px;font-size:12px;font-weight:650;max-width:150px}
     .gxs .rv{flex:none;white-space:nowrap;color:color-mix(in srgb,var(--warn) 75%,var(--tx));font-weight:650}
+    .gxbank{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:end;padding-bottom:14px;margin-bottom:14px;
+      border-bottom:1px solid var(--line)}
+    .gxbank .gxl b{color:var(--tx);font-weight:650}
+    .gxbank .gxbal{font-family:var(--money);font-size:30px;line-height:1;margin-top:4px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+    .gxbank .gxsince{grid-column:1/-1;font-size:12.5px;color:var(--faint)}
+    .gxbank .mini{align-self:start}
+    .gxbank form{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
+    .gxbank input{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:9px;padding:9px 11px;font-size:16px}
+    .gxbank form button{border:0;border-radius:9px;background:var(--sec);color:#1a0d00;font-weight:700;padding:0 14px}
     .gxmore{display:block;width:100%;margin-top:6px;padding:9px;border:1px dashed var(--line);border-radius:9px;background:none;color:var(--dim);font-size:13px;font-weight:650}
   </style>
   <section style="--sec:#fb923c">
@@ -2296,6 +2305,8 @@ function renderGastos(){
   if(pv) pv.onclick=function(){ SEL.gxOff--; SEL.gxAll=false; sfxPick(); renderGastos(); };
   if(nx){ nx.disabled=SEL.gxOff>=0; nx.onclick=function(){ if(SEL.gxOff<0){ SEL.gxOff++; SEL.gxAll=false; sfxPick(); renderGastos(); } }; }
   clear(box);
+  var bank=null; S.settings.forEach(function(x){ if(x&&x.__id==="bank") bank=x; });
+  if(bank||S.gastos.length) box.appendChild(gxBank(bank));
   if(!S.gastos.length){
     box.appendChild(el("p",{class:"empty",text:"Aún no hay movimientos. Cuando conectes tu Gmail (SETUP.md, sección Gastos desde Gmail), aquí aparecen solos los avisos de compra y transferencia de tu banco."}));
     return;
@@ -2348,8 +2359,39 @@ function renderGastos(){
   if(list.length>N){ var more=el("button",{class:"gxmore",type:"button",text:SEL.gxAll?"Ver menos":"Ver los "+list.length+" movimientos"});
     more.onclick=function(){ SEL.gxAll=!SEL.gxAll; sfxPick(); renderGastos(); }; box.appendChild(more); }
 }
+/* saldo de la cuenta: el último saldo que anotó el usuario más lo que entró y salió por esa cuenta después */
+function gxBankBal(bank){
+  var base=num(bank&&bank.balance), t0=new Date(bank&&bank.asof||0).getTime(), mov=0;
+  if(!isFinite(base)||isNaN(t0)) return {bal:NaN, mov:0, n:0};
+  var n=0;
+  S.gastos.forEach(function(g){ if(!g.parsed||g.source!==(bank.source||"Banco de Chile")) return;
+    var t=new Date(g.date).getTime(), a=gxAmt(g); if(!(t>t0)||!isFinite(a)) return;
+    if(g.kind==="ingreso"){ mov+=a; n++; } else if(g.kind==="gasto"){ mov-=a; n++; } });
+  return {bal:base+mov, mov:mov, n:n};
+}
+function gxBank(bank){
+  var w=el("div",{class:"gxbank"}), b=gxBankBal(bank);
+  var left=el("div",{},[el("div",{class:"gxl"},[el("b",{text:(bank&&bank.name)||"Cuenta Vista"}), document.createTextNode(bank?" · saldo estimado":"")]),
+    el("div",{class:"gxbal",text:bank?clp(b.bal):"Sin saldo"})]);
+  var btn=el("button",{class:"mini",type:"button",text:bank?"Actualizar":"Anotar saldo"});
+  w.appendChild(left); w.appendChild(btn);
+  if(bank){ var t0=new Date(bank.asof);
+    w.appendChild(el("div",{class:"gxsince",text:"Saldo del banco al "+t0.toLocaleDateString("es-CL",{day:"2-digit",month:"short"}).replace(".","")+" "+
+      t0.toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit",hour12:false})+": "+clp(num(bank.balance))+
+      (b.n?" · desde entonces "+(b.mov>=0?"+":"−")+clp(Math.abs(b.mov))+" en "+b.n+" movimiento"+(b.n>1?"s":""):" · sin movimientos después")})); }
+  btn.onclick=function(){
+    if(w.querySelector("form")) return;
+    var inp=el("input",{type:"text",inputmode:"numeric",placeholder:"Saldo disponible, ej. 9.830.929","aria-label":"Saldo disponible"});
+    var f=el("form",{},[inp, el("button",{type:"submit",text:"Guardar"})]);
+    f.onsubmit=function(ev){ ev.preventDefault(); var v=Number(String(inp.value).replace(/[^\d]/g,""));
+      if(!(v>=0)||!String(inp.value).replace(/[^\d]/g,"")){ inp.focus(); return; }
+      if(S.db) S.db.collection("settings").doc("bank").set({name:(bank&&bank.name)||"Cuenta Vista Banco de Chile", source:(bank&&bank.source)||"Banco de Chile",
+        balance:v, asof:new Date().toISOString(), updatedAt:new Date().toISOString()}); sfxPick(); };
+    w.appendChild(f); inp.focus();
+  };
+  return w;
+}
 function gastosContext(){
-  if(!S.gastos.length) return null;
   var out=[];
   [0,-1,-2].forEach(function(off){ var mo=gxMonth(off), t={mes:mo.y+"-"+String(mo.m+1).padStart(2,"0"), gastado_clp:0, ingresos_clp:0, por_categoria:{}};
     S.gastos.forEach(function(g){ if(!g.parsed||!gxIn(g,mo)) return; var a=gxAmt(g); if(!isFinite(a)) return;
@@ -2357,7 +2399,10 @@ function gastosContext(){
     out.push(t); });
   var ult=S.gastos.filter(function(g){ return g.parsed; }).sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); }).slice(0,40)
     .map(function(g){ return {fecha:String(g.date).slice(0,10), comercio:g.merchant, categoria:g.category, tipo:g.kind, monto_clp:Math.round(gxAmt(g))}; });
-  return {resumen_mensual:out, ultimos_movimientos:ult};
+  var bank=null; S.settings.forEach(function(x){ if(x&&x.__id==="bank") bank=x; });
+  var bb=bank?gxBankBal(bank):null;
+  return {resumen_mensual:out, ultimos_movimientos:ult,
+    cuenta_vista:bank?{nombre:bank.name||null, saldo_estimado_clp:isFinite(bb.bal)?Math.round(bb.bal):null, saldo_banco_clp:num(bank.balance), saldo_banco_fecha:bank.asof||null}:null};
 }
 
 function renderAll(){ if(RAF){ cancelAnimationFrame(RAF); RAF=0; } renderHead(); renderDistro(); renderPositions(); renderSectors(); renderAccounts(); renderGastos(); renderWatch(); renderRisk(); renderPick(); renderBrief(); renderCongress(); renderLists(); renderGuide(); invFill(); }
@@ -3269,7 +3314,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v22";
+var APPV = "v23";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

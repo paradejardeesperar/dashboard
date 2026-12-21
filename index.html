@@ -158,6 +158,20 @@
   }
   /* deslizar entre pestanas */
   .view{animation:slidein .22s ease}
+  /* deslizar con el dedo: la pestaña siguiente entra como una hoja, con su propia foto de fondo encima de la actual */
+  main{touch-action:pan-y pinch-zoom}
+  .swov{position:fixed;inset:0;z-index:45;overflow:hidden;pointer-events:none;will-change:transform;
+    background:var(--bg) url("bg-dark.jpg") center/cover no-repeat;box-shadow:0 0 40px rgba(0,0,0,.55)}
+  @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) .swov{background-image:url("bg-light.jpg")} }
+  html[data-theme="light"] .swov{background-image:url("bg-light.jpg")}
+  @media(orientation:portrait){
+    .swov{background-image:url("bg-dark-tall.jpg")}
+    @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) .swov{background-image:url("bg-light-tall.jpg")} }
+    html[data-theme="light"] .swov{background-image:url("bg-light-tall.jpg")}
+  }
+  .swov .view,.view.swcur{animation:none!important}
+  .swov::after{content:"";position:absolute;inset:0;pointer-events:none;background:#000;opacity:var(--sh,0)}
+  .view.swcur{will-change:transform,opacity;transform-origin:50% 40vh}
   /* con GSAP cargado (motion.js) la entrada la anima GSAP en cascada, no esta animación */
   .motion .view{animation:none}
   /* la barra la mueve GSAP: sin transición CSS de left/width, que lo frenaría */
@@ -190,11 +204,11 @@
 <body>
 
 <style>
-  header.wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-    min-height:min(58vh,600px);min-height:min(58svh,600px);padding-top:calc(40px + var(--sat));padding-bottom:28px}
+  header.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    min-height:min(58vh,600px);min-height:min(58svh,600px);padding-top:calc(40px + var(--sat));padding-bottom:28px;margin-bottom:22px}
   /* telefono acostado: la cabecera no se come la pantalla */
   @media(max-height:500px) and (orientation:landscape){
-    header.wrap{min-height:0;padding-top:calc(22px + var(--sat));padding-bottom:16px}
+    header.hero{min-height:0;padding-top:calc(22px + var(--sat));padding-bottom:16px}
     .total{font-size:clamp(48px,11vh,96px)}
     .subrow{margin-top:12px;gap:4px;font-size:15px}
   }
@@ -215,14 +229,7 @@
   .stale{color:var(--warn)}
 </style>
 <div class="notchbar" aria-hidden="true"></div>
-<header class="wrap">
-  <div class="total num" id="total">—</div>
-  <div class="dayline" id="dayLine" hidden></div>
-  <div class="subrow">
-    <span id="fxLine">—</span>
-    <span id="ufLine"></span>
-  </div>
-</header>
+
 
 <style>
   nav{position:fixed;bottom:0;left:0;right:0;background:color-mix(in srgb,var(--panel) 94%,transparent);
@@ -379,7 +386,7 @@
   </div>
 </div>
 
-<main class="wrap" style="margin-top:22px">
+<main class="wrap">
 
 <style>
   .view[hidden]{display:none!important}
@@ -390,7 +397,6 @@
   .phsub{margin-top:10px;font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
   .phsub b{font-family:var(--money);font-weight:400;font-size:24px;letter-spacing:.01em;color:var(--tx)}
   .phsub .up{color:var(--up)} .phsub .dn{color:var(--dn)}
-  html:not([data-view="inicio"]) main.wrap{margin-top:0!important}
   /* sub-pestañas: solo en pantalla chica; en el computador se ve todo junto */
   .subtabs{display:none}
   @media(max-width:899px){
@@ -410,8 +416,8 @@
   @media(min-width:900px){
     /* cada pestaña arma su propia grilla; las secciones van por id */
     .view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:26px;align-items:start}
-    .view>.phead,.view>section{grid-column:1/-1}
-    #s-distro{grid-column:1/2;grid-row:1} #s-acc{grid-column:1/2;grid-row:2} #s-hoy{grid-column:2/3;grid-row:1/span 2}
+    .view>.phead,.view>section,.view>header{grid-column:1/-1}
+    #s-distro{grid-column:1/2;grid-row:2} #s-acc{grid-column:1/2;grid-row:3} #s-hoy{grid-column:2/3;grid-row:2/span 2}
     #v-inicio{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
     #s-sect{grid-column:1/-1} #s-risk{grid-column:1/-1}
     /* sectores a lo ancho: el gráfico y sus empresas a la izquierda, la lista a la derecha */
@@ -456,6 +462,14 @@
 
 <!-- ───────────── INICIO ───────────── -->
 <div class="view" id="v-inicio">
+  <header class="hero">
+    <div class="total num" id="total">—</div>
+    <div class="dayline" id="dayLine" hidden></div>
+    <div class="subrow">
+      <span id="fxLine">—</span>
+      <span id="ufLine"></span>
+    </div>
+  </header>
   <style>
     .distro{padding:17px}
     /* acordeon: el segmento abierto se lleva el ancho y los demas se comprimen */
@@ -3587,7 +3601,7 @@ function setSnd(on){
 var VIEWS=["mercado","cartera","inicio","plan","gastos"];   /* orden de la barra y del deslizar */
 var ALLV=VIEWS.concat(["ajustes"]);
 var CURV="inicio", PREVV="inicio";
-function show(v,dir){
+function show(v,dir,instant){
   if(v==="dinero") v="inicio";
   if(ALLV.indexOf(v)<0) v="inicio";
   var changed=(v!==CURV);
@@ -3597,7 +3611,8 @@ function show(v,dir){
   ALLV.forEach(function(x){
     var n=document.getElementById("v-"+x);
     n.hidden=(x!==v);
-    if(x===v && changed && window.MOTION && MOTION.on){ MOTION.enter(n, dir===-1?-1:1); }
+    if(x===v && changed && instant){ /* ya se vio entrar con el dedo */ }
+    else if(x===v && changed && window.MOTION && MOTION.on){ MOTION.enter(n, dir===-1?-1:1); }
     else if(x===v && changed){
       n.style.setProperty("--dir",(dir===-1?"-14px":"14px"));
       n.style.animation="none";
@@ -3605,8 +3620,6 @@ function show(v,dir){
       n.style.animation="";
     }
   });
-  /* el total grande vive solo en Inicio; las demás pestañas tienen su propio encabezado */
-  var hd=document.querySelector("header.wrap"); if(hd) hd.hidden=(v!=="inicio");
   document.documentElement.setAttribute("data-view",v);
   Array.prototype.forEach.call(document.querySelectorAll("nav button[data-go]"),function(b){
     b.setAttribute("aria-current", b.getAttribute("data-go")===v ? "true":"false");
@@ -3633,32 +3646,81 @@ Array.prototype.forEach.call(document.querySelectorAll(".subtabs"),function(t){
 });
 (function(){ var sf=document.getElementById("setFab"); if(sf) sf.addEventListener("click",function(e){
   e.preventDefault(); show(CURV==="ajustes"?PREVV:"ajustes"); }); })();
-/* deslizar de lado a lado para cambiar de pestana */
-var SW={x:0,y:0,live:false};
+/* deslizar de lado a lado para cambiar de pestana: la pestaña actual sigue al dedo y se guarda
+   (se corre un poco, se achica y se oscurece) mientras la siguiente entra entera desde el borde */
+var SW={live:false};
 (function(){
   var m=document.querySelector("main");
   if(!m) return;
+  var ov=null, inner=null, nb=null, home=null, cur=null, side=0, W=0, raf=0, busy=false;
+  var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function overlay(){ if(ov) return; ov=el("div",{class:"swov","aria-hidden":"true"}); inner=el("div",{class:"wrap"}); ov.appendChild(inner); document.body.appendChild(ov); }
+  function park(){ /* devuelve la pestaña vecina a su lugar */
+    if(!nb) return; nb.hidden=true; if(home&&home.parent) home.parent.insertBefore(nb,home.next); nb=null; home=null; side=0;
+    if(ov) ov.style.display="none"; }
+  function prep(sgn){ /* sgn -1: dedo hacia la izquierda, entra la de la derecha */
+    if(side===sgn) return true; park();
+    var i=VIEWS.indexOf(CURV), nx=i-sgn; if(i<0||nx<0||nx>=VIEWS.length) return false;
+    overlay(); nb=document.getElementById("v-"+VIEWS[nx]); home={parent:nb.parentNode,next:nb.nextSibling};
+    inner.appendChild(nb); nb.hidden=false; ov.style.display="block"; side=sgn; return true; }
+  function paint(dx){
+    var has=side!==0&&(dx===0||side===(dx<0?-1:1)), p=Math.min(1,Math.abs(dx)/W);
+    if(!has){ dx=dx*0.22; p=0; } /* borde: sin pestaña al otro lado, un rebote corto */
+    cur.style.transform="translate3d("+(has?dx*0.28:dx)+"px,0,0) scale("+(1-0.06*p)+")";
+    cur.style.opacity=String(1-0.35*p);
+    if(has&&ov){ ov.style.transform="translate3d("+((side<0?W:-W)+dx)+"px,0,0)"; ov.style.setProperty("--sh",String(0.25*(1-p))); }
+  }
+  function clean(){ if(cur){ cur.style.transform=""; cur.style.opacity=""; cur.style.transition=""; cur.classList.remove("swcur"); }
+    if(ov){ ov.style.transform=""; ov.style.transition=""; } cur=null; }
+  function finish(go,step,vel){
+    busy=true;
+    var to=go?(step>0?-W:W):0, now=SW.dx, rest=Math.abs(to-now);
+    var ms=RM?1:Math.max(160,Math.min(380,rest/Math.max(0.9,Math.abs(vel||0))));
+    var ease="cubic-bezier(.2,.75,.25,1)";
+    cur.style.transition="transform "+ms+"ms "+ease+",opacity "+ms+"ms "+ease;
+    if(ov&&side) ov.style.transition="transform "+ms+"ms "+ease;
+    requestAnimationFrame(function(){ paint(to); });
+    setTimeout(function(){
+      var target=go&&nb?nb.id.slice(2):null;
+      park(); clean();
+      if(target) show(target,step,true);
+      busy=false;
+    },ms+30);
+  }
   m.addEventListener("touchstart",function(e){
-    if(e.touches.length!==1){ SW.live=false; return; }
+    SW.live=false; if(busy||e.touches.length!==1) return;
     var t=e.target;
-    if(t && t.closest && t.closest("#tkchart, .bars, .modalwrap, input, select, button")){ SW.live=false; return; }
+    if(t && t.closest && t.closest("#tkchart, .bars, .modalwrap, input, select, textarea")) return;
+    if(VIEWS.indexOf(CURV)<0) return;
     SW.x=e.touches[0].clientX; SW.y=e.touches[0].clientY;
     /* los primeros pixeles de cada borde son del sistema (volver atras en iOS) */
-    if(SW.x<24 || SW.x>window.innerWidth-24){ SW.live=false; return; }
-    SW.live=true;
+    if(SW.x<24 || SW.x>window.innerWidth-24) return;
+    SW.live=true; SW.lock=0; SW.dx=0; SW.lx=SW.x; SW.lt=e.timeStamp; SW.v=0;
   },{passive:true});
-  m.addEventListener("touchend",function(e){
+  m.addEventListener("touchmove",function(e){
     if(!SW.live) return;
-    SW.live=false;
-    var t=e.changedTouches&&e.changedTouches[0];
-    if(!t) return;
-    var dx=t.clientX-SW.x, dy=t.clientY-SW.y;
-    if(Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*1.4) return;
-    var i=VIEWS.indexOf(CURV), step=(dx<0?1:-1), nx=i+step;
-    if(i<0) return;
-    if(nx<0||nx>=VIEWS.length) return;
-    show(VIEWS[nx], step);
-  },{passive:true});
+    var t=e.touches[0], dx=t.clientX-SW.x, dy=t.clientY-SW.y;
+    if(!SW.lock){
+      if(Math.abs(dx)<8&&Math.abs(dy)<8) return;
+      if(Math.abs(dx)>Math.abs(dy)*1.2){ SW.lock=1; W=window.innerWidth; cur=document.getElementById("v-"+CURV); cur.classList.add("swcur"); SW.x=t.clientX; dx=0; }
+      else { SW.live=false; return; }
+    }
+    e.preventDefault();
+    var dt=e.timeStamp-SW.lt; if(dt>0){ SW.v=0.7*((t.clientX-SW.lx)/dt)+0.3*SW.v; SW.lx=t.clientX; SW.lt=e.timeStamp; }
+    if(dx!==0) prep(dx<0?-1:1);
+    SW.dx=dx;
+    if(!raf) raf=requestAnimationFrame(function(){ raf=0; if(cur) paint(SW.dx); });
+  },{passive:false});
+  function end(){
+    if(!SW.live) return; SW.live=false;
+    if(SW.lock!==1||!cur) return;
+    if(raf){ cancelAnimationFrame(raf); raf=0; }
+    var dx=SW.dx, step=dx<0?1:-1, has=side!==0&&side===(dx<0?-1:1);
+    var fling=Math.abs(SW.v)>0.45&&(SW.v<0)===(dx<0);
+    finish(has&&(Math.abs(dx)>W*0.32||fling), step, SW.v);
+  }
+  m.addEventListener("touchend",end,{passive:true});
+  m.addEventListener("touchcancel",function(){ if(SW.live&&cur){ SW.live=false; finish(false,0,0); } },{passive:true});
 })();
 document.addEventListener("click",function(e){
   var n=e.target;
@@ -3946,7 +4008,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v36";
+var APPV = "v37";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){
@@ -4008,21 +4070,17 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     /* si un botón cambió su texto (sonido, tema...) el trazo se borró: se vuelve a poner */
     document.querySelectorAll("button.nz").forEach(function(b){ var n=b.__neon; if(n&&n.svg.parentNode!==b){ b.appendChild(n.svg); n.w=0; size(b); } });
   }
-  /* en el teléfono: se encienden los botones cerca del dedo (140 px) mientras toca o desliza, y se apagan 1,5 s después */
-  var near=[], off=0, mv=0, R2=140*140;
-  function touchAt(x,y){
-    clearTimeout(off); var now=[];
-    document.querySelectorAll("button.nz").forEach(function(b){ var n=b.__neon; if(!n||!n.vis) return;
-      var r=b.getBoundingClientRect(), dx=Math.max(r.left-x,0,x-r.right), dy=Math.max(r.top-y,0,y-r.bottom);
-      if(dx*dx+dy*dy<=R2) now.push(b); });
-    near.forEach(function(b){ if(now.indexOf(b)<0) act(b,false); }); now.forEach(function(b){ act(b,true); }); near=now;
-  }
-  function release(){ clearTimeout(off); off=setTimeout(function(){ near.forEach(function(b){ act(b,false); }); near=[]; },1500); }
-  document.addEventListener("touchstart",function(e){ var t=e.touches[0]; if(t) touchAt(t.clientX,t.clientY); },{passive:true});
-  document.addEventListener("touchmove",function(e){ var t=e.touches[0]; if(!t||mv) return;
-    mv=requestAnimationFrame(function(){ mv=0; touchAt(t.clientX,t.clientY); }); },{passive:true});
-  document.addEventListener("touchend",release,{passive:true});
-  document.addEventListener("touchcancel",release,{passive:true});
+  /* en el teléfono: brilla solo el botón que tocas, y se apaga 1,2 s después de soltarlo.
+     Si el dedo se mueve (scroll o deslizar de pestaña) se apaga altiro. */
+  var lit=null, off=0, x0=0, y0=0;
+  function dark(){ clearTimeout(off); if(lit){ act(lit,false); lit=null; } }
+  document.addEventListener("touchstart",function(e){ var t=e.touches[0]; dark(); if(!t||e.touches.length>1) return;
+    var b=e.target&&e.target.closest&&e.target.closest("button.nz"); if(!b) return;
+    x0=t.clientX; y0=t.clientY; lit=b; act(b,true); },{passive:true});
+  document.addEventListener("touchmove",function(e){ var t=e.touches[0]; if(!lit||!t) return;
+    if(Math.abs(t.clientX-x0)>10||Math.abs(t.clientY-y0)>10) dark(); },{passive:true});
+  document.addEventListener("touchend",function(){ if(!lit) return; clearTimeout(off); off=setTimeout(dark,1200); },{passive:true});
+  document.addEventListener("touchcancel",dark,{passive:true});
   var pend=0;
   new MutationObserver(function(){ if(pend) return; pend=requestAnimationFrame(function(){ pend=0; scan(); }); })
     .observe(document.body,{childList:true,subtree:true});

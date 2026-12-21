@@ -549,12 +549,57 @@
     .sectmode .rbtn{padding:4px 10px;font-size:12px}
     .sectfig{position:relative;max-width:440px;margin:0 auto}
     .sectfig svg{display:block;width:100%;height:auto;overflow:visible}
-    .sectfig .sg{cursor:pointer;transition:opacity .25s ease}
+    .sectfig .sg{cursor:pointer;transform-box:view-box;transform-origin:210px 143px;
+      transition:transform .5s cubic-bezier(.34,1.56,.64,1),opacity .3s ease,filter .3s ease}
+    .sectfig .sg.on{transform:scale(1.06);filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+    .sectfig .sg.dim{opacity:.26}
+    @media(hover:hover){ .sectfig .sg:not(.on):hover{transform:scale(1.03)} }
+    .sectfig .lab{cursor:pointer;transition:opacity .3s ease}
+    .sectfig .lab.dim{opacity:.28}
+    .sectfig .lab.in{opacity:0;animation:slabIn .55s cubic-bezier(.2,.8,.2,1) var(--d) forwards}
+    .sectfig .lab.in.dim{animation:none;opacity:.28}
+    @keyframes slabIn{from{opacity:0;transform:translateX(var(--dx))}to{opacity:1;transform:none}}
+    .sectfig.first .sdots{transform-box:view-box;transform-origin:210px 143px;animation:sdots 1.4s cubic-bezier(.2,.8,.2,1)}
+    @keyframes sdots{from{transform:rotate(-120deg);opacity:0}to{transform:none;opacity:1}}
+    /* monedas con logo: fondo oscuro en los dos temas, porque los logos vienen en blanco */
+    .coin{--cz:24px;position:relative;display:inline-grid;place-items:center;flex:none;width:var(--cz);height:var(--cz);border-radius:50%;
+      background:radial-gradient(circle at 30% 25%,#26323f,#0c131b 70%);overflow:hidden;
+      box-shadow:0 0 0 1.5px color-mix(in srgb,var(--cc) 70%,transparent),0 2px 6px rgba(0,0,0,.3);vertical-align:middle}
+    .coin b{font:700 calc(var(--cz)*.34)/1 var(--money);letter-spacing:.02em;color:color-mix(in srgb,var(--cc) 75%,#fff)}
+    .coin img{position:absolute;inset:16%;width:68%;height:68%;object-fit:contain;opacity:0;transition:opacity .3s ease}
+    .coin.img img{opacity:1}
+    .coin.img b{opacity:0}
+    .coin.more{font:700 10px/1 var(--money);color:#cbd5e1;box-shadow:0 0 0 1.5px var(--line)}
+    .sstack{position:absolute;left:50%;transform:translate(-50%,0);display:flex;pointer-events:none}
+    .sstack .coin{margin-left:-6px;box-shadow:0 0 0 2px var(--panel),0 0 0 3px color-mix(in srgb,var(--cc) 60%,transparent)}
+    .sstack .coin:first-child{margin-left:0}
+    .sstack.mv .coin{animation:coinIn .5s cubic-bezier(.34,1.56,.64,1) both}
+    @keyframes coinIn{from{opacity:0;transform:translateY(8px) scale(.4)}to{opacity:1;transform:none}}
+    /* la fila de empresas que componen lo elegido */
+    .sdeck{margin:4px 0 6px;padding:10px 2px 4px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+    .sdh{display:flex;align-items:baseline;gap:8px;padding:0 4px 8px;font-size:13px;min-width:0}
+    .sdh i{width:8px;height:8px;border-radius:2px;flex:none;align-self:center}
+    .sdh b{font-weight:650;white-space:nowrap}
+    .sdh span{color:var(--faint);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sdk{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px 4px 8px;scroll-snap-type:x proximity;
+      -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+    .sdk::-webkit-scrollbar{display:none}
+    .sch{display:flex;align-items:center;gap:8px;flex:none;padding:6px 11px 6px 6px;border-radius:999px;scroll-snap-align:start;
+      background:color-mix(in srgb,var(--panel2) 75%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+    .sch.more{padding:6px 12px;color:var(--dim);font-size:12px;font-weight:650}
+    .scx b{display:block;font-size:12.5px;font-weight:700;letter-spacing:.02em;line-height:1.15}
+    .scx span{display:block;font-size:11px;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+    .sdeck.mv .sch{animation:chIn .45s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes chIn{from{opacity:0;transform:translateX(14px) scale(.92)}to{opacity:1;transform:none}}
+    .srow .stk .coin{margin-right:3px;box-shadow:0 0 0 1px color-mix(in srgb,var(--cc) 60%,transparent)}
+    .srow .stk .coin+.coin{margin-left:-4px}
+    .srow .stk .coin:last-of-type{margin-right:6px}
+    .slist.first .strk b{transform-origin:left;animation:barIn .7s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes barIn{from{transform:scaleX(0)}to{transform:none}}
     .sectfig .sl{font-family:var(--money);font-size:18px;letter-spacing:.02em}
     .sectfig .sn{font-size:11px;fill:var(--dim);letter-spacing:.01em}
     .sectfig .cp{font-family:var(--money);font-size:30px;letter-spacing:.01em}
     .sectfig .cn{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;fill:var(--dim);font-weight:650}
-    .sectfig .cv{font-size:11px;fill:var(--faint);font-variant-numeric:tabular-nums}
     .slist{margin-top:6px;border-top:1px solid var(--line)}
     .srow{display:grid;grid-template-columns:10px 1fr auto;align-items:center;column-gap:10px;padding:9px 4px;
       border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);cursor:pointer;border-radius:8px}
@@ -2188,40 +2233,54 @@ function sShort(o){ return o.name==="Resto de los ETF" ? "Resto ETF" : (SECT_SHO
 function sectEs(n){ return SECT_ES[n] || n || "Sin dato"; }
 function sectorMix(mode){
   var m={}, tot=0;
-  function add(k,v,tk,se){ if(!(v>0)) return; var o=m[k]||(m[k]={name:k,v:0,by:{},se:se||k}); o.v+=v; o.by[tk]=(o.by[tk]||0)+v; }
+  /* k: tajada · tk: posición que tienes · se: sector (color) · ut: empresa de verdad detrás (dentro del ETF) */
+  function add(k,v,tk,se,ut){ if(!(v>0)) return; var o=m[k]||(m[k]={name:k,v:0,by:{},und:{},via:{},dir:{},se:se||k}); o.v+=v;
+    o.by[tk]=(o.by[tk]||0)+v; ut=ut||tk; o.und[ut]=(o.und[ut]||0)+v; if(ut!==tk) (o.via[ut]=o.via[ut]||{})[tk]=1; else o.dir[ut]=1; }
   S.holdings.forEach(function(h){
     var v=holdValue(h).vUsd; if(!isFinite(v)||v<=0) return;
     var tk=String(h.ticker||"").toUpperCase(), s=S.sectors[tk]; tot+=v;
-    if(mode==="ind"){
-      if(s && s.kind==="etf"){
-        var left={}, acc2=0;
-        (s.sectors||[]).forEach(function(x){ var p=num(x.pct); if(isFinite(p)&&p>0){ left[sectEs(x.name)]=(left[sectEs(x.name)]||0)+p; acc2+=p; } });
-        (s.top||[]).forEach(function(x){ var p=num(x.pct); if(!(p>0)) return; var se=sectEs(x.sector);
-          add(indEs(x.industry),v*p/100,tk,se); if(left[se]!=null) left[se]=Math.max(0,left[se]-p); else acc2+=p; });
-        var rest=0; Object.keys(left).forEach(function(se){ rest+=left[se]; });
-        add("Resto de los ETF",v*rest/100,tk,"ETF");
-        if(acc2<99.5) add(acc2>0?"Otros":"Sin dato", v*(100-acc2)/100, tk);
-      } else if(s && s.industry) add(indEs(s.industry),v,tk,sectEs(s.sector));
-      else add(s&&s.sector ? sectEs(s.sector) : "Sin dato", v, tk);
-      return;
-    }
     if(s && s.kind==="etf"){
       if(mode==="as"){ add("ETF",v,tk); return; }
-      var acc=0;
-      (s.sectors||[]).forEach(function(x){ var p=num(x.pct); if(isFinite(p)&&p>0){ add(sectEs(x.name),v*p/100,tk); acc+=p; } });
+      var left={}, acc=0;
+      (s.sectors||[]).forEach(function(x){ var p=num(x.pct); if(isFinite(p)&&p>0){ var se=sectEs(x.name); left[se]=(left[se]||0)+p; acc+=p; } });
+      (s.top||[]).forEach(function(x){ var p=num(x.pct); if(!(p>0)) return; var se=sectEs(x.sector);
+        add(mode==="ind"?indEs(x.industry):se, v*p/100, tk, se, x.t);
+        if(left[se]!=null) left[se]=Math.max(0,left[se]-p); else acc+=p; });
+      if(mode==="ind"){ var rest=0; Object.keys(left).forEach(function(se){ rest+=left[se]; }); add("Resto de los ETF",v*rest/100,tk,"ETF"); }
+      else Object.keys(left).forEach(function(se){ add(se,v*left[se]/100,tk,se); });
       if(acc<99.5) add(acc>0?"Otros":"Sin dato", v*(100-acc)/100, tk);
-    } else add(s&&s.sector ? sectEs(s.sector) : "Sin dato", v, tk);
+      return;
+    }
+    if(mode==="ind" && s && s.industry) add(indEs(s.industry),v,tk,sectEs(s.sector));
+    else add(s&&s.sector ? sectEs(s.sector) : "Sin dato", v, tk);
   });
   var out=Object.keys(m).map(function(k){ var o=m[k]; o.pct=tot>0?o.v/tot*100:0;
-    o.tks=Object.keys(o.by).sort(function(a,b){ return o.by[b]-o.by[a]; }); return o; });
+    o.tks=Object.keys(o.by).sort(function(a,b){ return o.by[b]-o.by[a]; });
+    o.unds=Object.keys(o.und).sort(function(a,b){ return o.und[b]-o.und[a]; }); return o; });
   function low(o){ return o.name==="Otros"||o.name==="Sin dato"||o.name==="Resto de los ETF"; }
   out.sort(function(a,b){ return (low(a)-low(b))||b.v-a.v; });
-  /* color: el de su sector; si un sector tiene varias industrias, cada una en otro tono. El "resto" va más apagado. */
+  /* color: el de su sector; si un sector tiene varias industrias, cada una en otro tono */
   var seen={}, K=[0,0.32,-0.28,0.55,-0.45,0.18];
   out.forEach(function(o){ var base=SECT_C[o.se]||SECT_C[o.name]||"#7c8aa0";
     if(o.name==="Resto de los ETF"){ o.c="#56657a"; return; }
     var i=seen[o.se]=(seen[o.se]==null?0:seen[o.se]+1); o.c=shade(base,K[i%K.length]); });
   return {rows:out, tot:tot};
+}
+/* Logos: los de nvstly/icons (GitHub), pensados para fondo oscuro, así que van sobre una moneda oscura en los dos temas.
+   Si una empresa no tiene logo (los ETF, por ejemplo) sale una moneda con sus letras. Los que faltan se recuerdan una semana. */
+var LOGO_URL="https://raw.githubusercontent.com/nvstly/icons/main/ticker_icons/";
+var LOGO_MISS=(function(){ try{ var o=JSON.parse(localStorage.getItem("mesa_logo_miss")||"{}"); if(Date.now()-(o.t||0)>6048e5) return {t:Date.now(),m:{}}; return o; }catch(e){ return {t:Date.now(),m:{}}; } })();
+function coin(tk,c,size){
+  var w=el("span",{class:"coin",style:"--cc:"+(c||"#7c8aa0")+(size?";--cz:"+size+"px":""),title:tk});
+  var mono=el("b",{text:tk.replace(/[^A-Z0-9]/g,"").slice(0,tk.length>3?2:3)});
+  w.appendChild(mono);
+  if(!LOGO_MISS.m[tk]){
+    var im=el("img",{alt:"",loading:"lazy",decoding:"async",referrerpolicy:"no-referrer"});
+    im.onload=function(){ w.classList.add("img"); };
+    im.onerror=function(){ im.remove(); LOGO_MISS.m[tk]=1; try{ localStorage.setItem("mesa_logo_miss",JSON.stringify(LOGO_MISS)); }catch(e){} };
+    im.src=LOGO_URL+encodeURIComponent(tk)+".png"; w.appendChild(im);
+  }
+  return w;
 }
 function sectRef(){ /* el S&P 500 como vara: sale del desglose de VOO */
   var v=S.sectors.VOO, r={}; if(!v||!v.sectors) return null;
@@ -2236,36 +2295,39 @@ function renderSectors(){
   var box=document.getElementById("sectors"); if(!box) return;
   var mb=document.getElementById("sectMode");
   if(mb) [].forEach.call(mb.children,function(b){ b.classList.toggle("on", b.getAttribute("data-m")===SEL.sectMode);
-    b.onclick=function(){ SEL.sectMode=b.getAttribute("data-m"); SEL.sec=null; try{localStorage.setItem("mesa_sect_mode",SEL.sectMode);}catch(e){} sfxPick(); renderSectors(); }; });
+    b.onclick=function(){ if(SEL.sectMode===b.getAttribute("data-m")) return; SEL.sectMode=b.getAttribute("data-m"); SEL.sec=null; SEL.secAll=false;
+      try{localStorage.setItem("mesa_sect_mode",SEL.sectMode);}catch(e){} SECTANIM=false; sfxPick(); renderSectors(); }; });
   clear(box);
   var mx=sectorMix(SEL.sectMode), rows=mx.rows;
   if(!rows.length){ box.appendChild(el("p",{class:"empty",text:"Faltan los precios o los sectores de tus posiciones. Se cargan solos en la próxima actualización de precios."})); return; }
   var ref=SEL.sectMode==="in"?sectRef():null;
   var sel=null; rows.forEach(function(o){ if(o.name===SEL.sec) sel=o; });
-  var focus=sel||rows[0];
+  var anim=!SECTANIM && window.MOTION && MOTION.on && LOAD.closed;
+  var moving=!!(window.MOTION && MOTION.on);
   var W=420, H=286, cx=W/2, cy=H/2, R=94, r=68, gap=rows.length>1?0.022:0;
-  var svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Distribución por sector: "+rows.map(function(o){ return o.name+" "+pct1(o.pct); }).join(", ")});
+  var svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Distribución: "+rows.map(function(o){ return o.name+" "+pct1(o.pct); }).join(", ")});
   var defs=svgEl("defs"), rg=svgEl("radialGradient",{id:"sgSheen",cx:cx,cy:cy,r:R+6,gradientUnits:"userSpaceOnUse"});
   [["0","#fff","0"],["0.72","#fff","0"],["0.86","#fff","0.10"],["1","#fff","0"]].forEach(function(t){ rg.appendChild(svgEl("stop",{offset:t[0],"stop-color":t[1],"stop-opacity":t[2]})); });
   defs.appendChild(rg); svg.appendChild(defs);
   svg.appendChild(svgEl("circle",{cx:cx,cy:cy,r:R+9,fill:"none",stroke:"var(--line)","stroke-width":"1"}));
-  svg.appendChild(svgEl("circle",{cx:cx,cy:cy,r:r-9,fill:"none",stroke:"var(--line)","stroke-width":"1","stroke-dasharray":"1.5 4"}));
-  var segs=svgEl("g"), labs=svgEl("g",{class:"slabs"}); svg.appendChild(segs); svg.appendChild(labs);
+  var dots=svgEl("circle",{cx:cx,cy:cy,r:r-9,fill:"none",stroke:"var(--line)","stroke-width":"1","stroke-dasharray":"1.5 4",class:"sdots"});
+  svg.appendChild(dots);
+  var segs=svgEl("g",{class:"segs"}), labs=svgEl("g",{class:"slabs"}); svg.appendChild(segs); svg.appendChild(labs);
   var a=-Math.PI/2, geo=[];
   rows.forEach(function(o){ var sw=o.pct/100*Math.PI*2; geo.push({o:o,a0:a,a1:a+sw}); a+=sw; });
-  function pick(o){ SEL.sec = (SEL.sec===o.name) ? null : o.name; sfxPick(); renderSectors(); }
+  var gEls=[];
   function draw(p){
-    clear(segs);
+    clear(segs); gEls=[];
     var lim=-Math.PI/2+p*Math.PI*2;
     geo.forEach(function(g){
       var a0=g.a0+gap/2, a1=Math.min(g.a1, lim)-gap/2; if(a1<=a0) return;
-      var on=sel&&sel===g.o, Rr=on?R+5:R;
-      var grp=svgEl("g",{class:"sg",opacity:(sel&&!on)?"0.3":"1"});
-      grp.appendChild(svgEl("path",{d:arcPath(cx,cy,Rr,r,a0,a1),fill:g.o.c}));
-      grp.appendChild(svgEl("path",{d:arcPath(cx,cy,Rr,r,a0,a1),fill:"url(#sgSheen)"}));
+      var grp=svgEl("g",{class:"sg"});
+      grp.appendChild(svgEl("path",{d:arcPath(cx,cy,R,r,a0,a1),fill:g.o.c}));
+      grp.appendChild(svgEl("path",{d:arcPath(cx,cy,R,r,a0,a1),fill:"url(#sgSheen)"}));
       grp.addEventListener("click",function(){ pick(g.o); });
-      segs.appendChild(grp);
+      g.el=grp; gEls.push(grp); segs.appendChild(grp);
     });
+    paint();
   }
   /* etiquetas afuera: porcentaje grande y nombre, con una guía quebrada hasta el anillo */
   var L=[], Rt=[];
@@ -2276,63 +2338,113 @@ function renderSectors(){
     if(arr.length&&arr[arr.length-1].y>H-20){ arr[arr.length-1].y=H-20; for(i=arr.length-2;i>=0;i--) if(arr[i].y>arr[i+1].y-30) arr[i].y=arr[i+1].y-30; }
     arr.forEach(function(it){ if(it.y<16) it.y=16; }); }
   spread(L); spread(Rt);
-  L.concat(Rt).forEach(function(it){
+  L.concat(Rt).sort(function(p,q){ return p.g.a0-q.g.a0; }).forEach(function(it,i){
     var right=Math.cos(it.m)>=0, c=it.g.o.c;
     var p0x=cx+(R+3)*Math.cos(it.m), p0y=cy+(R+3)*Math.sin(it.m);
     var ex=cx+(R+15)*Math.cos(it.m), ey=it.y;
     var tx=right?cx+R+30:cx-R-30;
-    var dim=sel&&sel!==it.g.o;
-    var gg=svgEl("g",{class:"sg",opacity:dim?"0.3":"1"});
+    var gg=svgEl("g",{class:"lab"+(anim?" in":""),style:"--d:"+(0.75+i*0.07)+"s;--dx:"+(right?-8:8)+"px"});
     gg.appendChild(svgEl("polyline",{points:p0x+","+p0y+" "+ex+","+ey+" "+(right?tx-5:tx+5)+","+ey,fill:"none",stroke:c,"stroke-width":"1","stroke-opacity":"0.7"}));
     gg.appendChild(svgEl("circle",{cx:p0x,cy:p0y,r:"1.8",fill:c}));
     var t1=svgEl("text",{x:tx,y:ey+1,"text-anchor":right?"start":"end",class:"sl",fill:c,style:"fill:color-mix(in srgb,"+c+" 80%,var(--tx))"}); t1.textContent=pct1(it.g.o.pct);
     var t2=svgEl("text",{x:tx,y:ey+14,"text-anchor":right?"start":"end",class:"sn"}); t2.textContent=sShort(it.g.o);
     gg.appendChild(t1); gg.appendChild(t2);
     gg.addEventListener("click",function(){ pick(it.g.o); });
-    labs.appendChild(gg);
+    it.g.lab=gg; labs.appendChild(gg);
   });
-  /* centro: el sector elegido, o el más grande */
-  var fc=focus.c||"var(--tx)";
-  var c1=svgEl("text",{x:cx,y:cy+11,"text-anchor":"middle",class:"cp",fill:fc,style:"fill:color-mix(in srgb,"+fc+" 80%,var(--tx))"}); c1.textContent=pct1(focus.pct);
-  var c2=svgEl("text",{x:cx,y:cy-20,"text-anchor":"middle",class:"cn"}); c2.textContent=sShort(focus);
-  var c3=svgEl("text",{x:cx,y:cy+29,"text-anchor":"middle",class:"cv"}); c3.textContent=usd(focus.v);
-  svg.appendChild(c2); svg.appendChild(c1); svg.appendChild(c3);
-  box.appendChild(el("div",{class:"sectfig"},[svg]));
-
-  var anim=!SECTANIM && window.MOTION && MOTION.on && LOAD.closed;
-  if(anim){
-    SECTANIM=true; labs.style.opacity="0"; var t0=null;
-    var step=function(ts){ if(t0===null) t0=ts; var k=Math.min(1,(ts-t0)/850), e=1-Math.pow(1-k,3);
-      draw(e); if(k<1) requestAnimationFrame(step); else { labs.style.transition="opacity .4s ease"; labs.style.opacity="1"; } };
-    draw(0.0001); requestAnimationFrame(step);
-  } else { if(LOAD.closed) SECTANIM=true; draw(1); }
-
-  /* lista: nombre, tickers que lo componen, peso, y la marca del S&P 500 */
+  /* centro: nombre, porcentaje que cuenta hasta su valor y las monedas de las empresas principales */
+  var c2=svgEl("text",{x:cx,y:cy-24,"text-anchor":"middle",class:"cn"});
+  var c1=svgEl("text",{x:cx,y:cy+7,"text-anchor":"middle",class:"cp"});
+  svg.appendChild(c2); svg.appendChild(c1);
+  var stack=el("div",{class:"sstack",style:"top:"+((cy+27)/H*100)+"%"});
+  var fig=el("div",{class:"sectfig"+(anim?" first":"")},[svg,stack]);
+  box.appendChild(fig);
+  var deck=el("div",{class:"sdeck"}); box.appendChild(deck);
+  var shownPct=anim?0:null, tw=0;
+  function countTo(target,c){
+    var from=shownPct==null?target:shownPct; shownPct=target; cancelAnimationFrame(tw);
+    c1.setAttribute("fill",c); c1.setAttribute("style","fill:color-mix(in srgb,"+c+" 80%,var(--tx))");
+    if(!moving||Math.abs(from-target)<0.05){ c1.textContent=pct1(target); return; }
+    var t0=null, dur=anim&&from===0?1000:520;
+    var st=function(ts){ if(t0===null) t0=ts; var k=Math.min(1,(ts-t0)/dur), e=1-Math.pow(1-k,3);
+      c1.textContent=pct1(from+(target-from)*e); if(k<1) tw=requestAnimationFrame(st); };
+    tw=requestAnimationFrame(st);
+  }
+  function fillCenter(o){
+    c2.textContent=sShort(o); countTo(o.pct,o.c||"#7c8aa0");
+    clear(stack);
+    o.unds.slice(0,3).forEach(function(t,i){ var k=coin(t,o.c,22); if(moving) k.style.animationDelay=(anim?1.0:0.05)+i*0.07+"s"; stack.appendChild(k); });
+    if(o.unds.length>3) stack.appendChild(el("span",{class:"coin more",style:"--cz:22px",text:"+"+(o.unds.length-3)}));
+    stack.classList.toggle("mv",moving);
+  }
+  function fillDeck(o){
+    clear(deck); deck.classList.toggle("mv",moving);
+    deck.appendChild(el("div",{class:"sdh"},[
+      el("i",{style:"background:"+o.c}), el("b",{text:o.name}),
+      el("span",{text:usd(o.v)+" · "+o.unds.length+" "+(o.unds.some(function(t){ return S.sectors[t]&&S.sectors[t].kind==="etf"; })?(o.unds.length===1?"fondo":"nombres"):(o.unds.length===1?"empresa":"empresas"))})]));
+    var strip=el("div",{class:"sdk"}), N=12;
+    o.unds.slice(0,N).forEach(function(t,i){
+      var via=o.via[t]?(o.dir[t]?"directo + ":"vía ")+Object.keys(o.via[t]).join(" · "):"";
+      var ch=el("div",{class:"sch",style:"animation-delay:"+(i*0.045)+"s"},[
+        coin(t,o.c,30),
+        el("div",{class:"scx"},[el("b",{text:t}), el("span",{text:pct1(o.und[t]/mx.tot*100)+(via?" · "+via:"")})])]);
+      strip.appendChild(ch);
+    });
+    if(o.unds.length>N) strip.appendChild(el("div",{class:"sch more",style:"animation-delay:"+(N*0.045)+"s"},[el("span",{text:"+"+(o.unds.length-N)+" más"})]));
+    deck.appendChild(strip);
+  }
+  var rowEls=[];
+  function paint(){
+    var f=sel||rows[0];
+    geo.forEach(function(g){ if(g.el){ g.el.classList.toggle("on",sel===g.o); g.el.classList.toggle("dim",!!sel&&sel!==g.o); }
+      if(g.lab) g.lab.classList.toggle("dim",!!sel&&sel!==g.o); });
+    rowEls.forEach(function(x){ x.el.classList.toggle("on",sel===x.o); });
+    return f;
+  }
+  function pick(o){
+    sel=(sel===o)?null:o; SEL.sec=sel?sel.name:null; sfxPick();
+    var shown=!sel||rowEls.some(function(x){ return x.o===sel; });
+    if(!shown){ SECTANIM=true; renderSectors(); return; }
+    var f=paint(); fillCenter(f); fillDeck(f);
+  }
+  /* lista: nombre, empresas que lo componen, peso, y la marca del S&P 500 */
   var max=0; rows.forEach(function(o){ max=Math.max(max,o.pct, ref&&ref[o.name]||0); }); max=Math.max(max,1);
-  var list=el("div",{class:"slist"});
-  var SHOWN=6, many=rows.length>SHOWN+1;
+  var list=el("div",{class:"slist"+(anim?" first":"")});
+  var SHOWN=6, many=rows.length>SHOWN+1, ri=0;
   rows.forEach(function(o,i){
     if(many && !SEL.secAll && i>=SHOWN && o!==sel) return;
     var c=o.c;
-    var tk=o.tks.slice(0,5).join(" · ")+(o.tks.length>5?" · +"+(o.tks.length-5):"");
-    var trk=el("div",{class:"strk"},[el("b",{style:"width:"+(o.pct/max*100)+"%;background:"+c})]);
+    var mini=el("span",{class:"stk"});
+    o.unds.slice(0,3).forEach(function(t){ mini.appendChild(coin(t,c,15)); });
+    mini.appendChild(document.createTextNode(o.unds.slice(0,4).join(" · ")+(o.unds.length>4?" · +"+(o.unds.length-4):"")));
+    var trk=el("div",{class:"strk"},[el("b",{style:"width:"+(o.pct/max*100)+"%;background:"+c+";animation-delay:"+(0.5+ri*0.06)+"s"})]);
     if(ref&&ref[o.name]) trk.appendChild(el("u",{style:"left:calc("+(ref[o.name]/max*100)+"% - 1px)",title:"S&P 500: "+pct1(ref[o.name])}));
-    var row=el("div",{class:"srow"+(sel===o?" on":""),role:"button",tabindex:"0"},[
+    var row=el("div",{class:"srow",role:"button",tabindex:"0"},[
       el("i",{style:"background:"+c}),
-      el("div",{class:"snm"},[document.createTextNode(o.name), el("span",{class:"stk",text:tk})]),
+      el("div",{class:"snm"},[document.createTextNode(o.name), mini]),
       el("div",{class:"spc",style:"color:color-mix(in srgb,"+c+" 80%,var(--tx))",text:pct1(o.pct)}),
       trk]);
     row.onclick=function(){ pick(o); };
     row.onkeydown=function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); pick(o); } };
+    rowEls.push({o:o,el:row}); ri++;
     list.appendChild(row);
   });
   box.appendChild(list);
   if(many){ var more=el("button",{class:"smore",type:"button",text:SEL.secAll?"Ver menos":"Ver los "+rows.length+(SEL.sectMode==="ind"?" grupos":" sectores")});
-    more.onclick=function(){ SEL.secAll=!SEL.secAll; sfxPick(); renderSectors(); }; box.appendChild(more); }
+    more.onclick=function(){ SEL.secAll=!SEL.secAll; SECTANIM=true; sfxPick(); renderSectors(); }; box.appendChild(more); }
   var note=el("div",{class:"snote"});
   if(ref) note.appendChild(el("span",{},[el("u"),document.createTextNode("peso en el S&P 500 (VOO)")]));
   note.appendChild(el("span",{text:SEL.sectMode==="in"?"Los ETF se reparten según lo que tienen por dentro.":SEL.sectMode==="ind"?"Los ETF se abren por sus ~25 mayores posiciones; lo demás queda como «resto de los ETF».":"Cada ETF cuenta como un bloque aparte."}));
   box.appendChild(note);
+
+  var f0=sel||rows[0];
+  fillCenter(f0); fillDeck(f0);
+  if(anim){
+    SECTANIM=true; var t0=null;
+    var step=function(ts){ if(t0===null) t0=ts; var k=Math.min(1,(ts-t0)/900), e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+      draw(e); if(k<1) requestAnimationFrame(step); };
+    draw(0.0001); requestAnimationFrame(step);
+  } else { if(LOAD.closed) SECTANIM=true; draw(1); }
 }
 
 /* ───────── render: gastos ───────── */
@@ -3362,7 +3474,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v26";
+var APPV = "v27";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

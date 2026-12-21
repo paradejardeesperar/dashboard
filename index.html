@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dashboard</title>
-<script>try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
+<script>try{if(matchMedia("(hover:none) and (pointer:coarse)").matches)document.documentElement.classList.add("pager")}catch(e){}
+try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -158,6 +159,27 @@
   }
   /* deslizar entre pestanas */
   .view{animation:slidein .22s ease}
+  /* ── teléfono: las pestañas son un carrusel con scroll nativo (fluido como las apps de iOS).
+     Cada pestaña es una página de ancho completo con su propio scroll vertical; el dedo mueve la tira
+     y se encaja en cada página. En el computador sigue el modo de siempre. ── */
+  html.pager,html.pager body{height:100%!important;overflow:hidden!important;overscroll-behavior:none}
+  html.pager body{padding-bottom:0;min-height:0}
+  html.pager main.wrap{position:fixed;inset:0;z-index:1;max-width:none;margin:0;padding:0;display:flex;
+    overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:auto}
+  html.pager main.wrap::-webkit-scrollbar{display:none}
+  html.pager main>.view{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;overflow-x:hidden;
+    scroll-snap-align:start;scroll-snap-stop:always;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
+    padding-left:max(var(--gut),calc(var(--sal) + 6px));padding-right:max(var(--gut),calc(var(--sar) + 6px));
+    padding-bottom:calc(var(--navh) + 30px);animation:none!important}
+  html.pager main>.view::-webkit-scrollbar{display:none}
+  html.pager #v-mercado{order:1} html.pager #v-cartera{order:2} html.pager #v-inicio{order:3}
+  html.pager #v-plan{order:4} html.pager #v-gastos{order:5}
+  html.pager #tkchart,html.pager .bars{touch-action:pan-y}
+  /* ajustes no es parte de la tira: se abre encima, con la misma foto de fondo */
+  html.pager main>#v-ajustes{position:fixed;inset:0;z-index:48;order:9;
+    background:var(--bg) url("bg-dark-tall.jpg") center/cover no-repeat}
+  @media(prefers-color-scheme:light){ html.pager:not([data-theme="dark"]) main>#v-ajustes{background-image:url("bg-light-tall.jpg")} }
+  html.pager[data-theme="light"] main>#v-ajustes{background-image:url("bg-light-tall.jpg")}
   /* deslizar: las pestañas forman una tira; la vecina se pone al lado (misma capa, sin fondo propio) y las dos
      se mueven juntas con el dedo */
   main{touch-action:pan-y pinch-zoom}
@@ -3613,9 +3635,15 @@ function setSnd(on){
 var VIEWS=["mercado","cartera","inicio","plan","gastos"];   /* orden de la barra y del deslizar */
 var ALLV=VIEWS.concat(["ajustes"]);
 var CURV="inicio", PREVV="inicio";
+var PAGER=document.documentElement.classList.contains("pager");
+function pagerGo(v,instant){
+  var m=document.querySelector("main"), i=VIEWS.indexOf(v); if(!m||i<0) return;
+  m.scrollTo({left:i*m.clientWidth, behavior:instant?"auto":"smooth"});
+}
 function show(v,dir,instant){
   if(v==="dinero") v="inicio";
   if(ALLV.indexOf(v)<0) v="inicio";
+  if(PAGER){ return showPager(v,instant); }
   var changed=(v!==CURV);
   if(changed && CURV!=="ajustes") PREVV=CURV;
   if(dir===undefined && changed){ var a=VIEWS.indexOf(CURV), b=VIEWS.indexOf(v); dir=(a>=0&&b>=0&&b<a)?-1:1; }
@@ -3659,6 +3687,52 @@ Array.prototype.forEach.call(document.querySelectorAll(".subtabs"),function(t){
 });
 (function(){ var sf=document.getElementById("setFab"); if(sf) sf.addEventListener("click",function(e){
   e.preventDefault(); show(CURV==="ajustes"?PREVV:"ajustes"); }); })();
+/* modo carrusel (teléfono): mostrar = desplazar la tira; la pestaña "actual" la define dónde se detuvo */
+function pagerMark(v){
+  var changed=(v!==CURV);
+  if(changed && CURV!=="ajustes") PREVV=CURV;
+  CURV=v;
+  document.documentElement.setAttribute("data-view",v);
+  Array.prototype.forEach.call(document.querySelectorAll("nav button[data-go]"),function(b){
+    b.setAttribute("aria-current", b.getAttribute("data-go")===v ? "true":"false"); });
+  var sf=document.getElementById("setFab");
+  if(sf){ sf.setAttribute("aria-pressed",v==="ajustes"?"true":"false");
+    sf.querySelector("span").textContent=v==="ajustes"?"Cerrar ajustes":"Ajustes";
+    sf.setAttribute("aria-label",v==="ajustes"?"Cerrar ajustes":"Ajustes"); }
+  if(location.hash.slice(1)!==v) history.replaceState(null,"","#"+v);
+  return changed;
+}
+var PG={target:null};
+function showPager(v,instant){
+  var aj=document.getElementById("v-ajustes");
+  VIEWS.forEach(function(x){ var n=document.getElementById("v-"+x); if(n.hidden) n.hidden=false; });
+  if(v==="ajustes"){ aj.hidden=false; aj.scrollTop=0; if(pagerMark("ajustes")) sfxTab(); return; }
+  aj.hidden=true;
+  var was=CURV;
+  if(was==="ajustes"){ pagerMark(v); }
+  PG.target=instant?null:v;
+  pagerGo(v,instant||was==="ajustes");
+  if(instant||was==="ajustes"){ pagerMark(v); navInd(VIEWS.indexOf(v)); }
+}
+(function(){
+  if(!PAGER) return;
+  var m=document.querySelector("main"); if(!m) return;
+  var t=0;
+  function pos(){ return m.scrollLeft/Math.max(1,m.clientWidth); }
+  function settle(){
+    var p=pos(), i=Math.round(p); if(Math.abs(p-i)>0.02) return;
+    var v=VIEWS[Math.max(0,Math.min(VIEWS.length-1,i))];
+    PG.target=null; navInd(i);
+    if(CURV!=="ajustes" && pagerMark(v)) sfxTab();
+  }
+  m.addEventListener("scroll",function(){
+    if(CURV==="ajustes") return;
+    navInd(pos(),true);
+    clearTimeout(t); t=setTimeout(settle,90);
+  },{passive:true});
+  if("onscrollend" in window) m.addEventListener("scrollend",function(){ clearTimeout(t); settle(); });
+  window.addEventListener("resize",function(){ var i=VIEWS.indexOf(CURV); if(i>=0) m.scrollLeft=i*m.clientWidth; });
+})();
 /* deslizar de lado a lado para cambiar de pestana: como una tira de páginas. La vecina se pone pegada al borde
    de la actual y las dos se mueven juntas, 1 a 1 con el dedo. El resaltado de la barra viaja a la par.
    Tocar una pestaña de la barra hace el mismo recorrido, animado. */
@@ -3677,7 +3751,7 @@ function navInd(pos,drag){
 window.addEventListener("resize",function(){ navInd(VIEWS.indexOf(CURV)); });
 (function(){
   var m=document.querySelector("main");
-  if(!m) return;
+  if(!m||PAGER) return;
   var nb=null, cur=null, side=0, W=0, raf=0, busy=false, from=-1;
   var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* la vecina no se mueve de su lugar en el DOM (moverla reiniciaría sus animaciones): se fija arriba,
@@ -3772,7 +3846,7 @@ document.addEventListener("click",function(e){
   var n=e.target;
   if(!n || typeof n.closest!=="function") return;
   if(n.closest("[data-close]")){ closeModal(); return; }
-  var t=n.closest("[data-go]"); if(t){ e.preventDefault(); var g=t.getAttribute("data-go"); if(slideTo) slideTo(g); else show(g); }
+  var t=n.closest("[data-go]"); if(t){ e.preventDefault(); var g=t.getAttribute("data-go"); if(slideTo&&!PAGER) slideTo(g); else show(g); }
 });
 document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeModal(); });
 window.addEventListener("hashchange",function(){ show(location.hash.slice(1)); });
@@ -4068,7 +4142,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v39";
+var APPV = "v40";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

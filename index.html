@@ -573,7 +573,9 @@
     .sectfig .cv{font-size:11px;fill:var(--faint);font-variant-numeric:tabular-nums}
     /* lluvia de monedas al elegir: caen por todo el recuadro girando sobre su eje, con canto de verdad (capas en 3D) */
     #sectors{position:relative}
-    .srain{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:3}
+    /* de fondo: detrás del gráfico y la lista, algo apagadas para que el texto se siga leyendo */
+    .srain{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0;opacity:.5}
+    #sectors>*:not(.srain){position:relative;z-index:1}
     .rc{position:absolute;top:0;width:var(--s);height:var(--s);margin-left:calc(var(--s)/-2);perspective:420px;will-change:transform,opacity;
       animation:rcFall var(--dur) cubic-bezier(.45,.05,.75,.6) var(--del) both}
     .rc3{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:rcSpin var(--spin) linear var(--del) infinite}
@@ -2310,7 +2312,7 @@ var RAINT=0;
 function coinRain(box,o){
   var old=box.querySelector(".srain"); if(old) old.remove(); clearTimeout(RAINT);
   var H=box.offsetHeight, Wd=box.offsetWidth; if(!H||!Wd) return;
-  var rain=el("div",{class:"srain","aria-hidden":"true"}); box.appendChild(rain);
+  var rain=el("div",{class:"srain","aria-hidden":"true"}); box.insertBefore(rain,box.firstChild);
   var tks=o.unds.slice(0,14), tot=0; tks.forEach(function(t){ tot+=o.und[t]; });
   var n=Math.max(14,Math.min(26,Math.round(Wd/22))), list=[];
   /* cada empresa según su peso, pero ninguna más de un tercio de la lluvia: así se ven todas */
@@ -3514,7 +3516,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v28";
+var APPV = "v29";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

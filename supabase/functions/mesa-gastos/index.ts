@@ -81,6 +81,8 @@ function parse(m: Mail): Gasto | null {
   const body = (m.body || "").slice(0, MAX_BODY);
   const text = (subject + " \n " + body).replace(/[ \t\u00a0]+/g, " ");
   const flat = text.replace(/\s+/g, " ");
+  // publicidad: los avisos de compra no traen "ver como página web" ni enlace para desuscribirse
+  if (/(ver este correo(?: electr[oó]nico)? como una p[aá]gina web|desuscrib|darte de baja|dejar de recibir|unsubscribe)/i.test(flat)) return null;
 
   let kind: Gasto["kind"] = "otro";
   if (/(abono|recibiste|te transfiri[oó]|te ha transferido|transferencia recibida|has recibido|ha recibido una transferencia|dep[oó]sito recibido|reembolso|devoluci[oó]n)/i.test(flat)) kind = "ingreso";

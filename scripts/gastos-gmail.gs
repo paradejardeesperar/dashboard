@@ -32,6 +32,8 @@ function generarLlave() {
 
 function enviarGastos() { procesar_("newer_than:3d"); }
 function cargarHistorial() { procesar_("newer_than:90d"); }
+// Vuelve a mandar todo lo de los últimos 90 días, incluso lo ya registrado (sirve cuando se mejoran las reglas).
+function reprocesarTodo() { procesar_("newer_than:90d", true); }
 
 function instalar() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
@@ -43,28 +45,46 @@ function instalar() {
   Logger.log("Listo: revisará tus avisos cada 10 minutos.");
 }
 
-function procesar_(rango) {
+function texto_(m) {
+  // muchos avisos vienen solo en HTML (el texto plano trae apenas el asunto): se saca el texto del HTML
+  var plano = m.getPlainBody() || "";
+  if (plano.replace(/\s+/g, " ").length > 200) return plano.slice(0, 6000);
+  var html = m.getBody() || "";
+  var t = html.replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, " ")
+              .replace(/<br\s*\/?>|<\/(p|div|tr|td|li|h\d)>/gi, "\n")
+              .replace(/<[^>]+>/g, " ")
+              .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#36;|&dollar;/g, "$")
+              .replace(/&aacute;/g, "á").replace(/&eacute;/g, "é").replace(/&iacute;/g, "í").replace(/&oacute;/g, "ó").replace(/&uacute;/g, "ú").replace(/&ntilde;/g, "ñ")
+              .replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(+n); })
+              .replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n");
+  return (plano + "\n" + t).slice(0, 6000);
+}
+
+function procesar_(rango, todos) {
   var token = PropertiesService.getScriptProperties().getProperty("MESA_TOKEN");
   if (!token) throw new Error("Falta la llave: ejecuta generarLlave (paso 2).");
   var label = GmailApp.getUserLabelByName(ETIQUETA) || GmailApp.createLabel(ETIQUETA);
   var desde = REMITENTES.concat(REENVIOS_DESDE);
-  var q = "from:(" + desde.join(" OR ") + ") " + rango + " -label:" + ETIQUETA;
+  var q = "from:(" + desde.join(" OR ") + ") " + rango + (todos ? "" : " -label:" + ETIQUETA);
   var enviados = 0;
-  for (var start = 0; start < 500; start += 50) {
-    var threads = GmailApp.search(q, 0, 50);   // siempre desde 0: los ya etiquetados salen de la búsqueda
+  for (var start = 0; start < 1000; start += 50) {
+    // sin "todos", siempre desde 0: lo ya etiquetado sale de la búsqueda
+    var threads = GmailApp.search(q, todos ? start : 0, 50);
     if (!threads.length) break;
     var items = [];
     threads.forEach(function (th) {
       th.getMessages().forEach(function (m) {
         items.push({ id: m.getId(), from: m.getFrom(), subject: m.getSubject(),
-                     date: m.getDate().toISOString(), body: m.getPlainBody().slice(0, 6000) });
+                     date: m.getDate().toISOString(), body: texto_(m) });
       });
     });
-    var res = UrlFetchApp.fetch(URL_FUNCION, {
-      method: "post", contentType: "application/json", muteHttpExceptions: true,
-      payload: JSON.stringify({ token: token, items: items.slice(0, 100) })
-    });
-    if (res.getResponseCode() !== 200) throw new Error("mesa-gastos respondió " + res.getResponseCode() + ": " + res.getContentText().slice(0, 200));
+    for (var i = 0; i < items.length; i += 100) {
+      var res = UrlFetchApp.fetch(URL_FUNCION, {
+        method: "post", contentType: "application/json", muteHttpExceptions: true,
+        payload: JSON.stringify({ token: token, items: items.slice(i, i + 100) })
+      });
+      if (res.getResponseCode() !== 200) throw new Error("mesa_gastos respondió " + res.getResponseCode() + ": " + res.getContentText().slice(0, 200));
+    }
     label.addToThreads(threads);
     enviados += items.length;
     if (threads.length < 50) break;

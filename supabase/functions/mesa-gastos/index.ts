@@ -17,7 +17,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 type Mail = { id: string; from?: string; subject?: string; date?: string; body?: string };
 type Gasto = {
-  date: string; amount: number | null; currency: string; kind: "gasto" | "ingreso" | "otro";
+  date: string; amount: number | null; currency: string; kind: "gasto" | "ingreso" | "traspaso" | "otro";
   merchant: string; category: string; catByUser?: boolean; source: string; card: string | null;
   subject: string; parsed: boolean; raw?: string; mailId: string; receivedAt: string;
 };
@@ -67,13 +67,14 @@ function sourceOf(from: string, body = ""): string {
 
 function category(merchant: string, kind: string, text: string): string {
   if (kind === "ingreso") return "Ingresos";
+  if (kind === "traspaso") return "Transferencias";
   if (/transferencia|transferiste|traspaso/i.test(text) && !/compra/i.test(text)) return "Transferencias";
   for (const [c, re] of CATS) if (re.test(merchant)) return c;
   return "Otros";
 }
 
 function mask(s: string): string {
-  return s.replace(/\d{6,}/g, (m) => "••••" + m.slice(-4)).replace(/\b\d{1,2}\.\d{3}\.\d{3}-[\dkK]\b/g, "RUT oculto");
+  return s.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "correo oculto").replace(/\d{6,}/g, (m) => "••••" + m.slice(-4)).replace(/\b\d{1,2}\.\d{3}\.\d{3}-[\dkK]\b/g, "RUT oculto");
 }
 
 function parse(m: Mail): Gasto | null {
@@ -82,10 +83,14 @@ function parse(m: Mail): Gasto | null {
   const text = (subject + " \n " + body).replace(/[ \t\u00a0]+/g, " ");
   const flat = text.replace(/\s+/g, " ");
   // publicidad: los avisos de compra no traen "ver como página web" ni enlace para desuscribirse
+  // promociones, cartolas y avisos de cuenta que no son un movimiento
+  if (/(cartola|participa por|eval[uú]a|regalo|te toc[oó]|por nuestra cuenta|activad[ií]sima|ya tienes tu tarjeta|bienvenid|cup[oó]n|descuento|promoci[oó]n|beneficio|concurso|sorteo)/i.test(subject)) return null;
+  // Copec Pay manda mucha publicidad desde la misma casilla: solo cuentan los avisos de movimiento
+  if (sourceOf(m.from || "", body) === "Copec Pay" && !/^(compra|pago|cargo|transferencia|abono|recarga|devoluci[oó]n|reembolso|recibiste|te (?:han |ha )?transferi|giro|retiro)/i.test(subject.trim())) return null;
   if (/(ver este correo(?: electr[oó]nico)? como una p[aá]gina web|desuscrib|darte de baja|dejar de recibir|unsubscribe)/i.test(flat)) return null;
 
   let kind: Gasto["kind"] = "otro";
-  if (/(abono|recibiste|te transfiri[oó]|te ha transferido|transferencia recibida|has recibido|ha recibido una transferencia|dep[oó]sito recibido|reembolso|devoluci[oó]n)/i.test(flat)) kind = "ingreso";
+  if (/(abono|ha efectuado una transferencia (?:de fondos )?a tu cuenta|recibiste|te transfiri[oó]|te ha transferido|transferencia recibida|has recibido|ha recibido una transferencia|dep[oó]sito recibido|reembolso|devoluci[oó]n)/i.test(flat)) kind = "ingreso";
   else if (/(compra|cargo|pagaste|pago|transferencia a|transferiste|giro|avance|d[eé]bito)/i.test(flat)) kind = "gasto";
 
   let currency = "CLP", amount: number | null = null;
@@ -97,11 +102,12 @@ function parse(m: Mail): Gasto | null {
   // comercio: "... en COMERCIO el 21/12/2026" · "Comercio: X" · "a NOMBRE" (transferencias)
   let merchant = "";
   const pats = [
+    /nuestro\(a\) cliente\s+\*?([^*\n]{2,60}?)\*?\s+ha efectuado/i,
     /\ben\s+([A-Z0-9][^\n]{1,60}?)\s+(?:el|con fecha|a las)\s+\d/,
     /transferiste\s+(?:US)?\$\s?[\d.,]+\s+a\s+([^\n,.$]{2,60})/i,
     /([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ.]+(?: [A-Za-zÁÉÍÓÚÑáéíóúñ.]+){0,4})\s+te (?:ha )?transferi/,
     /comercio\s*:?\s*([^\n.]{2,60})/i,
-    /(?:destinatario|beneficiario|nombre del destinatario)\s*:?\s*([^\n]{2,60})/i,
+    /(?:beneficiario|nombre del destinatario|destinatario\s*:)\s*:?\s*([^\n]{2,60})/i,
     /(?:transferencia a|transferiste a)\s+([^\n,.$]{2,60})/i,
     /(?:de parte de|remitente|te transfiri[oó])\s*:?\s*([^\n,.$]{2,60})/i,
   ];
@@ -110,6 +116,8 @@ function parse(m: Mail): Gasto | null {
     for (const re of pats) { const x = re.exec(src); if (x && !/^terceros$/i.test(x[1].trim())) { merchant = x[1].trim(); break; } }
     if (merchant) break;
   }
+  // asunto tipo "Compra en Carga bip!" (Copec Pay)
+  if (!merchant) { const x = /^compra en\s+(.{2,60})$/i.exec(subject.trim()); if (x) merchant = x[1]; }
   merchant = mask(merchant.replace(/\s+/g, " ").replace(/[*]+$/, "").trim()).slice(0, 60);
 
   let date = m.date ? new Date(m.date) : new Date();
@@ -121,11 +129,24 @@ function parse(m: Mail): Gasto | null {
   }
   const card = (/\*{2,}\s?(\d{4})\b/.exec(flat) || /terminad[ao] en\s+(\d{4})\b/i.exec(flat) || [])[1] || null;
 
+  // transferencia entre cuentas propias (mismo nombre de origen y de destino): no es ingreso ni gasto
+  let source = sourceOf(m.from || "", body);
+  if (kind === "ingreso") {
+    const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z]+/).filter(Boolean);
+    const to = /Estimad[oa]\(?a?\)?:?\s*\*?([^*\n]{2,60}?)\*?\s+Te informamos/i.exec(flat);
+    if (to && merchant) {
+      const a = norm(to[1]), b = norm(merchant);
+      if (a.length >= 2 && b.includes(a[0]) && b.includes(a[a.length - 1])) kind = "traspaso";
+    }
+    // el aviso lo manda el banco de origen; la plata llega a la cuenta de destino
+    const dest = /Banco\s+(.{2,30}?)\s+Cuenta destino/i.exec(flat);
+    if (dest && /copec/i.test(dest[1])) source = "Copec Pay";
+  }
   if (kind === "otro" && amount === null) return null; // publicidad u otros avisos: no es un movimiento
   const parsed = amount !== null && amount > 0 && kind !== "otro";
   const g: Gasto = {
     date: date.toISOString(), amount, currency, kind, merchant: merchant || subject.slice(0, 60),
-    category: category(merchant, kind, flat), source: sourceOf(m.from || "", body), card, subject,
+    category: category(merchant + " " + subject, kind, flat), source, card, subject,
     parsed, mailId: m.id, receivedAt: m.date || new Date().toISOString(),
   };
   if (!parsed) g.raw = mask(flat.slice(0, 600)); // para poder ajustar las reglas si un formato no se reconoce

@@ -2346,12 +2346,12 @@ function renderGastos(){
     GX_CATS.forEach(function(c){ var o=el("option",{value:c,text:c}); if(c===(g.category||"Otros")) o.selected=true; sel.appendChild(o); });
     sel.onchange=function(){ if(!S.db) return; var d={}; for(var k in g){ if(k!=="__id"&&Object.prototype.hasOwnProperty.call(g,k)) d[k]=g[k]; }
       d.category=sel.value; d.catByUser=true; S.db.collection("gastos").doc(g.__id).set(d); sfxPick(); };
-    var dt=new Date(g.date), meta=[isNaN(dt)?"":dt.toLocaleDateString("es-CL",{day:"2-digit",month:"short"}).replace(".",""), g.source||"", g.card?"••"+g.card:""].filter(Boolean).join(" · ");
+    var dt=new Date(g.date), meta=[isNaN(dt)?"":dt.toLocaleDateString("es-CL",{day:"2-digit",month:"short"}).replace(".",""), g.kind==="traspaso"?"entre tus cuentas":"", g.source||"", g.card?"••"+g.card:""].filter(Boolean).join(" · ");
     var sub=el("div",{class:"gxs"},[sel, el("span",{text:meta})]);
     if(!g.parsed) sub.insertBefore(el("span",{class:"rv",text:"Sin leer bien"}),sel);
     ul.appendChild(el("div",{class:"gxrow"},[
       el("div",{class:"gxm",text:g.merchant||g.subject||"Movimiento"}),
-      el("div",{class:"gxa"+(inn?" in":""),text:isFinite(a)&&g.parsed?(inn?"+":"−")+clp(a):"—"}),
+      el("div",{class:"gxa"+(inn?" in":""),text:isFinite(a)&&g.parsed?(g.kind==="traspaso"?"⇄ ":inn?"+":"−")+clp(a):"—"}),
       sub]));
   });
   if(!list.length) ul.appendChild(el("p",{class:"empty",text:"Sin movimientos este mes."}));
@@ -3314,7 +3314,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v23";
+var APPV = "v24";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

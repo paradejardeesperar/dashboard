@@ -197,6 +197,16 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   .motion .view{animation:none}
   /* la barra la mueve GSAP: sin transición CSS de left/width, que lo frenaría */
   .motion .bars .seg{transition:height .18s ease,filter .18s ease}
+  /* computador: sin desenfoque de fondo. En pantalla grande la barra de pestañas mide todo el ancho y el
+     desenfoque se recalcula en cada cuadro de scroll; un fondo casi opaco se ve igual y cuesta casi nada */
+  @media(min-width:900px){
+    nav,.setfab,.chatfab,.notchbar,.modalwrap,.loadwrap,.authwrap,.subtabs button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+    nav{background:color-mix(in srgb,var(--panel) 98%,var(--bg))}
+    .setfab,.chatfab{background:var(--panel2)}
+    .notchbar{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+    .modalwrap{background:color-mix(in srgb,var(--bg) 90%,transparent)}
+    .loadwrap,.authwrap{background:color-mix(in srgb,var(--bg) 94%,transparent)}
+  }
   /* luz que sigue al cursor sobre las tarjetas (solo computador: motion.js pone .lit) */
   .motion .card{position:relative}
   .motion .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
@@ -270,7 +280,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   nav button[aria-current="true"] span{color:var(--accent)}
   .navind{position:absolute;z-index:0;top:6px;height:56px;left:0;width:0;border-radius:15px;pointer-events:none;
     background:color-mix(in srgb,var(--accent) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 32%,transparent);
-    transition:left .34s cubic-bezier(.2,.8,.2,1),width .34s cubic-bezier(.2,.8,.2,1)}
+    transition:transform .34s cubic-bezier(.2,.8,.2,1),width .34s cubic-bezier(.2,.8,.2,1)}
   .navind.drag{transition:none}
   /* Inicio: ficha de color que sobresale */
   nav button[data-go="inicio"]{height:56px;justify-content:flex-end;padding-bottom:3px}
@@ -3781,18 +3791,26 @@ function showPager(v,instant){
    de la actual y las dos se mueven juntas, 1 a 1 con el dedo. El resaltado de la barra viaja a la par.
    Tocar una pestaña de la barra hace el mismo recorrido, animado. */
 var SW={live:false}, slideTo=null;
+/* las posiciones de los botones se miden una vez (y al cambiar el tamaño): medirlas en cada cuadro obligaba
+   al navegador a recalcular el diseño de toda la página, muy caro en pantalla grande */
+var NAVR=null;
+function navMeasure(){
+  var nav=document.querySelector("nav"); if(!nav) return null;
+  var nr=nav.getBoundingClientRect();
+  NAVR={ind:nav.querySelector(".navind"), b:VIEWS.map(function(v){ var r=nav.querySelector('button[data-go="'+v+'"]').getBoundingClientRect(); return {l:r.left-nr.left,w:r.width}; })};
+  if(!NAVR.b[0].w) NAVR=null;
+  return NAVR;
+}
 function navInd(pos,drag){
-  var nav=document.querySelector("nav"), ind=nav&&nav.querySelector(".navind"); if(!ind) return;
+  var R=NAVR||navMeasure(); if(!R||!R.ind) return; var ind=R.ind;
   ind.classList.toggle("drag",!!drag);
   if(pos==null||pos<0){ ind.style.opacity="0"; return; }
-  var bs=VIEWS.map(function(v){ return nav.querySelector('button[data-go="'+v+'"]'); });
   pos=Math.max(0,Math.min(VIEWS.length-1,pos));
-  var i=Math.floor(pos), f=pos-i, a=bs[i], b=bs[Math.min(i+1,bs.length-1)];
-  var nr=nav.getBoundingClientRect(), ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect();
-  var la=ra.left-nr.left, lb=rb.left-nr.left, w=ra.width+(rb.width-ra.width)*f;
-  ind.style.opacity="1"; ind.style.left=(la+(lb-la)*f+4)+"px"; ind.style.width=Math.max(0,w-8)+"px";
+  var i=Math.floor(pos), f=pos-i, a=R.b[i], b=R.b[Math.min(i+1,R.b.length-1)];
+  var w=a.w+(b.w-a.w)*f;
+  ind.style.opacity="1"; ind.style.transform="translateX("+(a.l+(b.l-a.l)*f+4)+"px)"; ind.style.width=Math.max(0,w-8)+"px";
 }
-window.addEventListener("resize",function(){ navInd(VIEWS.indexOf(CURV)); });
+window.addEventListener("resize",function(){ NAVR=null; navInd(VIEWS.indexOf(CURV)); });
 (function(){
   var m=document.querySelector("main");
   if(!m||PAGER) return;
@@ -4186,7 +4204,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v45";
+var APPV = "v46";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

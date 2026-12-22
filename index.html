@@ -107,22 +107,17 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   .loadwrap{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
     padding:var(--sat) var(--sar) var(--sab) var(--sal);
     background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(34px) saturate(1.2);-webkit-backdrop-filter:blur(34px) saturate(1.2);
-    transition:opacity .45s ease}
-  .loadwrap.gone{opacity:0;pointer-events:none}
+    transition:opacity .75s ease,backdrop-filter .75s ease,-webkit-backdrop-filter .75s ease;animation:ldIn .6s ease both}
+  @keyframes ldIn{from{opacity:0;backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}}
+  .loadwrap.gone{opacity:0;pointer-events:none;backdrop-filter:blur(0) saturate(1);-webkit-backdrop-filter:blur(0) saturate(1)}
+  .loadcard{transition:transform .75s cubic-bezier(.4,0,.2,1),opacity .6s ease}
+  .loadwrap.gone .loadcard{transform:scale(1.06);opacity:0}
   .loadcard{width:min(420px,88vw);text-align:center}
-  .ldD{display:block;width:min(200px,46vw);height:auto;margin:0 auto;overflow:visible;
-    filter:drop-shadow(0 0 18px rgba(236,92,190,.35))}
-  .lds{stroke-dasharray:1 1;stroke-dashoffset:1;animation:ldDraw .42s cubic-bezier(.55,.1,.35,1) forwards}
-  .lds.s1{animation-delay:.15s}.lds.s2{animation-delay:.5s;animation-duration:.3s}
-  .lds.s3{animation-delay:.72s;animation-duration:.6s}.lds.s4{animation-delay:1.22s;animation-duration:.45s}
-  @keyframes ldDraw{to{stroke-dashoffset:0}}
-  .ldglow{opacity:0;animation:ldGlow .7s ease-out 1.6s forwards}
-  @keyframes ldGlow{0%{opacity:0}45%{opacity:1}100%{opacity:1}}
+  .ldD{display:block;width:200px;height:200px;margin:0 auto;filter:drop-shadow(0 0 16px rgba(236,92,190,.32))}
   .ldlogo{margin-top:14px;font-size:22px;font-weight:800;letter-spacing:.42em;padding-left:.42em;line-height:1;
     background:linear-gradient(90deg,#9aa6ff,#d77be8 50%,#ff8f9d);-webkit-background-clip:text;background-clip:text;color:transparent;
-    opacity:0;transform:translateY(6px);animation:ldWord .6s ease-out 1.45s forwards}
-  @keyframes ldWord{to{opacity:1;transform:none}}
-  @media (prefers-reduced-motion:reduce){.lds{stroke-dashoffset:0}.ldglow,.ldlogo{opacity:1;transform:none}}
+    opacity:0;transform:translateY(8px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+  .ldlogo.on{opacity:1;transform:none}
   .ldbarw{margin-top:26px;height:14px;border-radius:999px;background:var(--panel2);
     border:1px solid var(--line);overflow:hidden}
   .ldbar{display:block;height:100%;width:0;border-radius:999px;
@@ -440,17 +435,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
 
 <div class="loadwrap" id="loader">
   <div class="loadcard">
-    <svg class="ldD" viewBox="0 0 1125 1125" aria-hidden="true">
-      <defs><mask id="ldMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1125" height="1125">
-        <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
-          <path class="lds s1" pathLength="1" d="M300 150 L300 1000" stroke-width="210"/>
-          <path class="lds s2" pathLength="1" d="M115 175 L760 175" stroke-width="70"/>
-          <path class="lds s3" pathLength="1" d="M600 190 C840 200 905 360 895 600 C885 840 790 960 560 965 L115 975" stroke-width="310"/>
-          <path class="lds s4" pathLength="1" d="M1005 150 C840 440 600 520 440 640 C310 740 220 880 120 985" stroke-width="90"/>
-        </g></mask></defs>
-      <image href="icons/logo-d.webp" width="1125" height="1125" mask="url(#ldMask)"/>
-      <image class="ldglow" href="icons/logo-d.webp" width="1125" height="1125"/>
-    </svg>
+    <canvas class="ldD" id="ldCv" aria-hidden="true"></canvas>
     <div class="ldlogo">DASHBOARD</div>
     <div class="ldbarw"><i class="ldbar" id="ldBar"></i></div>
     <div class="ldfoot"><span id="ldPct">0%</span></div>
@@ -3989,11 +3974,77 @@ document.addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeModal(); });
 window.addEventListener("hashchange",function(){ show(location.hash.slice(1)); });
 
+/* ───────── la D de la pantalla de carga: una pincelada continua dibujada en un lienzo, cuadro a cuadro ───────── */
+var LD={done:false};
+(function(){
+  var cv=document.getElementById("ldCv"); if(!cv||!cv.getContext){ LD.done=true; return; }
+  var CSS=Math.round(Math.min(200,window.innerWidth*0.46)), dpr=Math.min(3,window.devicePixelRatio||1), N=Math.round(CSS*dpr), k=N/1125;
+  cv.style.width=cv.style.height=CSS+"px"; cv.width=cv.height=N;
+  var ctx=cv.getContext("2d"), mk=document.createElement("canvas"); mk.width=mk.height=N; var mx=mk.getContext("2d");
+  /* trazos sobre la imagen de 1125 px: tallo, base y curva, barra de arriba, diagonal */
+  var SEGS=[["M300 150 L300 985",215],
+            ["M300 985 L560 972 C790 962 888 842 897 600 C905 360 840 205 600 190",310],
+            ["M640 182 L115 176",72],
+            ["M1005 150 C840 440 600 520 440 640 C310 740 220 880 120 985",92]];
+  var svg=document.createElementNS("http://www.w3.org/2000/svg","svg"); svg.setAttribute("width","0"); svg.setAttribute("height","0");
+  svg.style.position="absolute"; document.body.appendChild(svg);
+  var total=0;
+  SEGS=SEGS.map(function(g){
+    var pe=document.createElementNS("http://www.w3.org/2000/svg","path"); pe.setAttribute("d",g[0]); svg.appendChild(pe);
+    var len=pe.getTotalLength(), n=Math.max(8,Math.ceil(len/5)), pts=[];
+    for(var i=0;i<=n;i++){ var q=pe.getPointAtLength(len*i/n); pts.push([q.x,q.y]); }
+    total+=len; return {w:g[1],len:len,pts:pts};
+  });
+  svg.parentNode.removeChild(svg);
+  var img=new Image(), word=document.querySelector(".ldlogo"), DRAW=2100, GLOW=650, t0=0, started=false;
+  function ease(x){ return -(Math.cos(Math.PI*x)-1)/2; }
+  function frame(p,glow){
+    var L=p*total, tip=null;
+    mx.setTransform(1,0,0,1,0,0); mx.clearRect(0,0,N,N); mx.setTransform(k,0,0,k,0,0);
+    mx.lineCap="round"; mx.lineJoin="round"; mx.strokeStyle="#fff";
+    for(var i=0;i<SEGS.length&&L>0;i++){
+      var g=SEGS[i], pts=g.pts, upto=Math.min(1,L/g.len)*(pts.length-1), m=Math.floor(upto), f=upto-m;
+      mx.lineWidth=g.w; mx.beginPath(); mx.moveTo(pts[0][0],pts[0][1]);
+      for(var j=1;j<=m;j++) mx.lineTo(pts[j][0],pts[j][1]);
+      if(m<pts.length-1){ var x=pts[m][0]+(pts[m+1][0]-pts[m][0])*f, y=pts[m][1]+(pts[m+1][1]-pts[m][1])*f; mx.lineTo(x,y); tip=[x,y,g.w]; }
+      mx.stroke(); L-=g.len;
+    }
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1; ctx.clearRect(0,0,N,N);
+    ctx.drawImage(img,0,0,N,N); ctx.globalCompositeOperation="destination-in"; ctx.drawImage(mk,0,0);
+    ctx.globalCompositeOperation="source-over";
+    if(glow>0){ ctx.globalAlpha=glow; ctx.drawImage(img,0,0,N,N); ctx.globalAlpha=1; }
+    if(tip&&p<1){ /* la punta del pincel brilla mientras avanza */
+      var r=Math.max(70,tip[2]*.75)*k, gr=ctx.createRadialGradient(tip[0]*k,tip[1]*k,0,tip[0]*k,tip[1]*k,r);
+      gr.addColorStop(0,"rgba(255,240,252,.95)"); gr.addColorStop(.35,"rgba(255,140,220,.45)"); gr.addColorStop(1,"rgba(255,120,210,0)");
+      ctx.globalCompositeOperation="lighter"; ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(tip[0]*k,tip[1]*k,r,0,7); ctx.fill();
+      ctx.globalCompositeOperation="source-over";
+    }
+  }
+  function loop(ts){
+    if(!t0) t0=ts;
+    var e=ts-t0, p=Math.min(1,e/DRAW), gl=Math.max(0,Math.min(1,(e-DRAW+150)/GLOW));
+    frame(ease(p),gl<1?Math.sin(gl*Math.PI/2):1);
+    if(e>DRAW*.72&&word) word.classList.add("on");
+    if(e<DRAW+GLOW){ requestAnimationFrame(loop); return; }
+    LD.done=true; if(typeof loadKick==="function") loadKick();
+  }
+  function visible(){ var a=document.querySelector(".authwrap"); return !(a&&!a.hidden&&a.offsetParent!==null&&getComputedStyle(a).display!=="none"); }
+  function wait(){ if(LOAD&&LOAD.closed){ LD.done=true; return; } if(visible()){ started=true; requestAnimationFrame(loop); } else setTimeout(wait,120); }
+  function go(){
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){ frame(1,1); if(word) word.classList.add("on"); LD.done=true; return; }
+    wait();
+  }
+  img.onload=go; img.onerror=function(){ LD.done=true; if(word) word.classList.add("on"); };
+  img.src="icons/logo-d.webp";
+  window.__ldRestart=function(){ t0=0; LD.done=false; if(word) word.classList.remove("on"); requestAnimationFrame(loop); };
+  setTimeout(function(){ LD.done=true; },9000); /* nunca retiene la app más de la cuenta */
+})();
+
 /* ───────── pantalla de carga ───────── */
 var LOAD={done:0, total:15, ready:false, closed:false, seen:{}, shown:0, raf:0, last:0};
 /* la barra no salta: avanza a un ritmo máximo (la carrera completa dura al menos LOAD_MIN ms), sigue a los datos
    que van llegando hasta el 92% y el último tramo lo recorre cuando todo está listo. Al tocar 100% se entra, sin espera. */
-var LOAD_MIN=2100;  /* deja ver la D dibujándose completa */
+var LOAD_MIN=2100;
 function loadPaint(){
   var bar=document.getElementById("ldBar"), pe=document.getElementById("ldPct"), p=LOAD.shown;
   if(bar) bar.style.width=p.toFixed(2)+"%";
@@ -4006,7 +4057,7 @@ function loadLoop(ts){
   var gap=target-LOAD.shown;
   if(gap>0){ var step=Math.max(dt*100/LOAD_MIN*Math.min(1,0.35+gap/30), 0.02); LOAD.shown=Math.min(target,LOAD.shown+step); }
   loadPaint();
-  if(LOAD.ready&&LOAD.shown>=100){ loadClose(); return; }
+  if(LOAD.ready&&LOAD.shown>=100&&LD.done){ loadClose(); return; }
   if(gap<=0&&!LOAD.ready){ LOAD.last=0; return; }   /* espera el próximo dato sin gastar cuadros */
   LOAD.raf=requestAnimationFrame(loadLoop);
 }
@@ -4068,7 +4119,7 @@ function loadClose(){
   if(LOAD.closed) return;
   LOAD.closed=true;
   var w=document.getElementById("loader");
-  if(w){ w.classList.add("gone"); setTimeout(function(){ w.hidden=true; },500); }
+  if(w){ w.classList.add("gone"); setTimeout(function(){ w.hidden=true; },800); }
   if(window.MOTION&&MOTION.on){
     /* al abrir: el total cuenta hacia arriba, la pestaña entra en cascada y la barra crece */
     var tn=document.getElementById("total").firstChild, t=totals();
@@ -4316,7 +4367,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v58";
+var APPV = "v59";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

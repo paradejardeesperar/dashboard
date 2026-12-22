@@ -176,6 +176,11 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   html.pager #v-plan{order:4} html.pager #v-gastos{order:5}
   html.pager #tkchart,html.pager .bars{touch-action:pan-y}
   .setfab svg{transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes rvKid{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  .rvin>*{animation:rvKid .5s cubic-bezier(.2,.8,.2,1) both}
+  .rvin>*:nth-child(2){animation-delay:.08s} .rvin>*:nth-child(3){animation-delay:.14s}
+  .rvin>*:nth-child(4){animation-delay:.2s} .rvin>*:nth-child(n+5){animation-delay:.26s}
+  .rvout>*{transition:opacity .2s ease;opacity:0}
   .setfab[aria-pressed="true"] svg{transform:rotate(120deg)}
   /* ajustes no es parte de la tira: se abre encima, con la misma foto de fondo */
   html.pager main>#v-ajustes{position:fixed;inset:0;z-index:48;order:9;
@@ -3359,26 +3364,34 @@ function chatRenderAll(){
   close();
   chatScroll();
 }
-/* abrir y cerrar paneles (Ajustes, el chat) como un círculo que crece desde el botón que los abrió */
+/* abrir y cerrar paneles (Ajustes, el chat): un círculo que crece desde el botón que los abrió, con fundido y
+   un leve zoom; el contenido entra escalonado. Con transiciones CSS (más confiables en Safari que animate()). */
 function reveal(node, from, open, done){
   var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(node.__rv){ try{ node.__rv.cancel(); }catch(e){} node.__rv=null; }
+  clearTimeout(node.__rvT); node.classList.remove("rvin","rvout");
   if(open) node.hidden=false;
-  if(RM||!node.animate||!from){ if(!open) node.hidden=true; if(done) done(); return; }
+  if(RM||!from){ node.style.cssText=node.style.cssText.replace(/(-webkit-)?clip-path[^;]*;?|transition[^;]*;?|opacity[^;]*;?|transform[^;]*;?/g,""); if(!open) node.hidden=true; if(done) done(); return; }
   var r=node.getBoundingClientRect(), f=from.getBoundingClientRect();
   var x=f.left+f.width/2-r.left, y=f.top+f.height/2-r.top;
   var R=Math.ceil(Math.max(Math.hypot(x,y),Math.hypot(r.width-x,y),Math.hypot(x,r.height-y),Math.hypot(r.width-x,r.height-y)))+4;
-  var a="circle("+(f.width/2)+"px at "+x+"px "+y+"px)", b="circle("+R+"px at "+x+"px "+y+"px)";
-  var ms=open?560:380;
-  var an=node.animate({clipPath:open?[a,b]:[b,a]},{duration:ms,easing:open?"cubic-bezier(.22,.9,.24,1)":"cubic-bezier(.5,0,.75,0)",fill:"both"});
-  node.__rv=an;
-  var kids=Array.prototype.slice.call(node.children,0,6);
-  kids.forEach(function(k,i){
-    if(open) k.animate([{opacity:0,transform:"translateY(18px) scale(.98)"},{opacity:1,transform:"none"}],
-      {duration:460,delay:90+i*45,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"});
-    else k.animate([{opacity:1},{opacity:0}],{duration:200,easing:"ease-out",fill:"forwards"}).onfinish=function(){ this.cancel(); };
+  var small="circle("+Math.max(10,f.width/2)+"px at "+x+"px "+y+"px)", big="circle("+R+"px at "+x+"px "+y+"px)";
+  var ms=open?620:420, ease=open?"cubic-bezier(.2,.85,.25,1)":"cubic-bezier(.55,0,.75,.2)";
+  var st=node.style;
+  function set(cp,op,tf){ st.webkitClipPath=cp; st.clipPath=cp; st.opacity=op; st.transform=tf; }
+  st.transformOrigin=x+"px "+y+"px";
+  st.transition="none";
+  if(open) set(small,"0.4","scale(.94)"); else set(big,"1","none");
+  node.getBoundingClientRect(); /* fija el punto de partida */
+  st.transition="clip-path "+ms+"ms "+ease+",-webkit-clip-path "+ms+"ms "+ease+",opacity "+(open?ms*0.6:ms)+"ms ease,transform "+ms+"ms "+ease;
+  requestAnimationFrame(function(){
+    if(open){ node.classList.add("rvin"); set(big,"1","none"); }
+    else { node.classList.add("rvout"); set(small,"0.2","scale(.94)"); }
   });
-  an.onfinish=function(){ node.__rv=null; if(!open) node.hidden=true; an.cancel(); if(done) done(); };
+  node.__rvT=setTimeout(function(){
+    st.transition=""; st.webkitClipPath=""; st.clipPath=""; st.opacity=""; st.transform=""; st.transformOrigin="";
+    node.classList.remove("rvin","rvout");
+    if(!open) node.hidden=true; if(done) done();
+  },ms+60);
 }
 function chatOpen(prefill){
   var c=document.getElementById("chat"); var was=!c.hidden; document.body.classList.add("chatopen");
@@ -4173,7 +4186,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v44";
+var APPV = "v45";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

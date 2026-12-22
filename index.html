@@ -106,17 +106,28 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   /* pantalla de carga */
   .loadwrap{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
     padding:var(--sat) var(--sar) var(--sab) var(--sal);
-    background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(34px) saturate(1.2);-webkit-backdrop-filter:blur(34px) saturate(1.2);
     transition:opacity .45s ease}
   .loadwrap.gone{opacity:0;pointer-events:none}
   .loadcard{width:min(420px,88vw);text-align:center}
-  .ldlogo{font-family:var(--money);font-size:64px;letter-spacing:.02em;color:var(--moneyc);line-height:1}
-  .ldsub{margin-top:8px;font-size:14px;color:var(--faint);letter-spacing:.04em}
+  .ldD{display:block;width:min(200px,46vw);height:auto;margin:0 auto;overflow:visible;
+    filter:drop-shadow(0 0 18px rgba(236,92,190,.35))}
+  .lds{stroke-dasharray:1 1;stroke-dashoffset:1;animation:ldDraw .42s cubic-bezier(.55,.1,.35,1) forwards}
+  .lds.s1{animation-delay:.15s}.lds.s2{animation-delay:.5s;animation-duration:.3s}
+  .lds.s3{animation-delay:.72s;animation-duration:.6s}.lds.s4{animation-delay:1.22s;animation-duration:.45s}
+  @keyframes ldDraw{to{stroke-dashoffset:0}}
+  .ldglow{opacity:0;animation:ldGlow .7s ease-out 1.6s forwards}
+  @keyframes ldGlow{0%{opacity:0}45%{opacity:1}100%{opacity:1}}
+  .ldlogo{margin-top:14px;font-size:22px;font-weight:800;letter-spacing:.42em;padding-left:.42em;line-height:1;
+    background:linear-gradient(90deg,#9aa6ff,#d77be8 50%,#ff8f9d);-webkit-background-clip:text;background-clip:text;color:transparent;
+    opacity:0;transform:translateY(6px);animation:ldWord .6s ease-out 1.45s forwards}
+  @keyframes ldWord{to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.lds{stroke-dashoffset:0}.ldglow,.ldlogo{opacity:1;transform:none}}
   .ldbarw{margin-top:26px;height:14px;border-radius:999px;background:var(--panel2);
     border:1px solid var(--line);overflow:hidden}
   .ldbar{display:block;height:100%;width:0;border-radius:999px;
     background:linear-gradient(90deg,var(--accent),var(--moneyc))}
-  .ldfoot{display:flex;justify-content:space-between;margin-top:9px;font-size:12.5px;color:var(--faint);
+  .ldfoot{display:flex;justify-content:flex-end;margin-top:9px;font-size:12.5px;color:var(--faint);
     font-variant-numeric:tabular-nums}
   .ldgo{margin-top:24px;width:100%;padding:15px 18px;border:0;border-radius:13px;font-size:17px;
     font-weight:800;letter-spacing:.09em;background:var(--moneyc);color:#06220a;
@@ -213,12 +224,12 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   /* computador: sin desenfoque de fondo. En pantalla grande la barra de pestañas mide todo el ancho y el
      desenfoque se recalcula en cada cuadro de scroll; un fondo casi opaco se ve igual y cuesta casi nada */
   @media(min-width:900px){
-    nav,.setfab,.chatfab,.notchbar,.modalwrap,.loadwrap,.authwrap,.subtabs button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+    nav,.setfab,.chatfab,.notchbar,.modalwrap,.authwrap,.subtabs button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
     nav{background:color-mix(in srgb,var(--panel) 98%,var(--bg))}
     .setfab,.chatfab{background:var(--panel2)}
     .notchbar{background:color-mix(in srgb,var(--bg) 92%,transparent)}
     .modalwrap{background:color-mix(in srgb,var(--bg) 90%,transparent)}
-    .loadwrap,.authwrap{background:color-mix(in srgb,var(--bg) 94%,transparent)}
+    .authwrap{background:color-mix(in srgb,var(--bg) 94%,transparent)}
   }
   /* luz que sigue al cursor sobre las tarjetas (solo computador: motion.js pone .lit) */
   .motion .card{position:relative}
@@ -429,10 +440,20 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
 
 <div class="loadwrap" id="loader">
   <div class="loadcard">
+    <svg class="ldD" viewBox="0 0 1125 1125" aria-hidden="true">
+      <defs><mask id="ldMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1125" height="1125">
+        <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+          <path class="lds s1" pathLength="1" d="M300 150 L300 1000" stroke-width="210"/>
+          <path class="lds s2" pathLength="1" d="M115 175 L760 175" stroke-width="70"/>
+          <path class="lds s3" pathLength="1" d="M600 190 C840 200 905 360 895 600 C885 840 790 960 560 965 L115 975" stroke-width="310"/>
+          <path class="lds s4" pathLength="1" d="M1005 150 C840 440 600 520 440 640 C310 740 220 880 120 985" stroke-width="90"/>
+        </g></mask></defs>
+      <image href="icons/logo-d.webp" width="1125" height="1125" mask="url(#ldMask)"/>
+      <image class="ldglow" href="icons/logo-d.webp" width="1125" height="1125"/>
+    </svg>
     <div class="ldlogo">DASHBOARD</div>
-    <div class="ldsub">cargando tus datos</div>
     <div class="ldbarw"><i class="ldbar" id="ldBar"></i></div>
-    <div class="ldfoot"><span id="ldStatus">conectando</span><span id="ldPct">0%</span></div>
+    <div class="ldfoot"><span id="ldPct">0%</span></div>
     <button class="ldsnd" id="ldSnd" type="button" aria-pressed="false">Sonido: apagado</button>
   </div>
 </div>
@@ -3972,7 +3993,7 @@ window.addEventListener("hashchange",function(){ show(location.hash.slice(1)); }
 var LOAD={done:0, total:15, ready:false, closed:false, seen:{}, shown:0, raf:0, last:0};
 /* la barra no salta: avanza a un ritmo máximo (la carrera completa dura al menos LOAD_MIN ms), sigue a los datos
    que van llegando hasta el 92% y el último tramo lo recorre cuando todo está listo. Al tocar 100% se entra, sin espera. */
-var LOAD_MIN=1500;
+var LOAD_MIN=2100;  /* deja ver la D dibujándose completa */
 function loadPaint(){
   var bar=document.getElementById("ldBar"), pe=document.getElementById("ldPct"), p=LOAD.shown;
   if(bar) bar.style.width=p.toFixed(2)+"%";
@@ -3994,8 +4015,6 @@ function loadTick(path){
   if(LOAD.seen[path]) return;
   LOAD.seen[path]=true;
   LOAD.done++;
-  var st=document.getElementById("ldStatus");
-  if(st) st.textContent=path;
   sfxBoot(LOAD.done, LOAD.total);
   loadKick();
   if(LOAD.done>=LOAD.total) loadReady();
@@ -4043,8 +4062,6 @@ function loadReady(){
   setTimeout(function(){ pricesTick(false); },2500);
   if(LOAD.ready) return;
   LOAD.ready=true;
-  var st=document.getElementById("ldStatus");
-  if(st) st.textContent="listo";
   loadKick();
 }
 function loadClose(){
@@ -4299,7 +4316,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v57";
+var APPV = "v58";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

@@ -4000,7 +4000,35 @@ function loadTick(path){
   loadKick();
   if(LOAD.done>=LOAD.total) loadReady();
 }
+
+/* ───────── precios al día: con la bolsa de EE. UU. abierta, si los precios guardados tienen más de 10 min,
+   le pide a la función mesa-precios de Supabase que los actualice (no depende de GitHub Actions, que
+   atrasa o se salta las corridas programadas). El resultado llega solo por Realtime. ───────── */
+var PX={busy:false,last:0};
+function nyNow(){
+  try{ var f=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
+    var o={}; f.forEach(function(x){ o[x.type]=x.value; }); return {wd:o.weekday, min:(+o.hour%24)*60+(+o.minute)}; }catch(e){ return null; }
+}
+function pricesStale(){
+  var t=nyNow(); if(!t||t.wd==="Sat"||t.wd==="Sun") return false;
+  if(t.min<9*60+25||t.min>16*60+25) return false; /* sesión 9:30-16:00 NY, con margen para el cierre */
+  var newest=0; Object.keys(S.quotes||{}).forEach(function(k){ var a=Date.parse(S.quotes[k]&&S.quotes[k].asof); if(a>newest) newest=a; });
+  return !newest || Date.now()-newest>10*60000;
+}
+async function pricesTick(force){
+  var A=window.mesaAuth; if(!A||!A.fnUrl||PX.busy||document.hidden) return;
+  if(!force&&(!pricesStale()||Date.now()-PX.last<4*60000)) return;
+  PX.busy=true; PX.last=Date.now();
+  try{ var tok=await A.token(); if(!tok) return;
+    var o={method:"POST",headers:{"Authorization":"Bearer "+tok,"apikey":A.anonKey||"","Content-Type":"application/json"},body:"{}"};
+    var r=await fetch(A.fnUrl+(PX.name||"mesa-precios"),o);
+    if(r.status===404&&!PX.name){ PX.name="mesa_precios"; await fetch(A.fnUrl+PX.name,o); } /* el editor de Supabase a veces cambia el guion */
+  }catch(e){} finally{ PX.busy=false; }
+}
+setInterval(function(){ pricesTick(false); },60000);
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) setTimeout(function(){ pricesTick(false); },1500); });
 function loadReady(){
+  setTimeout(function(){ pricesTick(false); },2500);
   if(LOAD.ready) return;
   LOAD.ready=true;
   var st=document.getElementById("ldStatus");
@@ -4259,7 +4287,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v48";
+var APPV = "v49";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

@@ -4004,16 +4004,26 @@ function loadTick(path){
 /* ───────── precios al día: con la bolsa de EE. UU. abierta, si los precios guardados tienen más de 10 min,
    le pide a la función mesa-precios de Supabase que los actualice (no depende de GitHub Actions, que
    atrasa o se salta las corridas programadas). El resultado llega solo por Realtime. ───────── */
-var PX={busy:false,last:0};
+var PX={busy:false,last:0,quiet:0};
 function nyNow(){
-  try{ var f=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
-    var o={}; f.forEach(function(x){ o[x.type]=x.value; }); return {wd:o.weekday, min:(+o.hour%24)*60+(+o.minute)}; }catch(e){ return null; }
+  try{ var f=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"numeric",day:"numeric",weekday:"short",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
+    var o={}; f.forEach(function(x){ o[x.type]=x.value; });
+    var min=(+o.hour%24)*60+(+o.minute), wall=Date.UTC(+o.year,+o.month-1,+o.day,+o.hour%24,+o.minute);
+    return {wd:o.weekday, min:min, off:wall-Math.floor(Date.now()/60000)*60000, y:+o.year, m:+o.month-1, d:+o.day}; }catch(e){ return null; }
+}
+/* último cierre de la bolsa (16:00 NY de un día hábil; los feriados no se consideran) en milisegundos UTC */
+function lastClose(t){
+  var DW={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}, wd=DW[t.wd], back=0;
+  if(!(wd>=1&&wd<=5&&t.min>=16*60)) { do { back++; wd=(wd+6)%7; } while(wd===0||wd===6); }
+  return Date.UTC(t.y,t.m,t.d-back,16,0)-t.off;
 }
 function pricesStale(){
-  var t=nyNow(); if(!t||t.wd==="Sat"||t.wd==="Sun") return false;
-  if(t.min<9*60+25||t.min>16*60+25) return false; /* sesión 9:30-16:00 NY, con margen para el cierre */
+  var t=nyNow(); if(!t) return false;
   var newest=0; Object.keys(S.quotes||{}).forEach(function(k){ var a=Date.parse(S.quotes[k]&&S.quotes[k].asof); if(a>newest) newest=a; });
-  return !newest || Date.now()-newest>10*60000;
+  var open=t.wd!=="Sat"&&t.wd!=="Sun"&&t.min>=9*60+25&&t.min<=16*60+5;
+  if(open) return !newest || Date.now()-newest>10*60000;
+  /* fuera de horario: una vez, si falta el precio de cierre (en un feriado no hay nada nuevo: se calla una hora) */
+  return Date.now()>PX.quiet && (!newest || newest<lastClose(t)-60000);
 }
 async function pricesTick(force){
   var A=window.mesaAuth; if(!A||!A.fnUrl||PX.busy||document.hidden) return;
@@ -4022,7 +4032,9 @@ async function pricesTick(force){
   try{ var tok=await A.token(); if(!tok) return;
     var o={method:"POST",headers:{"Authorization":"Bearer "+tok,"apikey":A.anonKey||"","Content-Type":"application/json"},body:"{}"};
     var r=await fetch(A.fnUrl+(PX.name||"mesa-precios"),o);
-    if(r.status===404&&!PX.name){ PX.name="mesa_precios"; await fetch(A.fnUrl+PX.name,o); } /* el editor de Supabase a veces cambia el guion */
+    if(r.status===404&&!PX.name){ PX.name="mesa_precios"; r=await fetch(A.fnUrl+PX.name,o); } /* el editor de Supabase a veces cambia el guion */
+    var j=null; try{ j=await r.json(); }catch(e){}
+    if(j&&j.updated===0&&!j.skipped) PX.quiet=Date.now()+3600000; /* nada nuevo (feriado o sin cambios): espera una hora */
   }catch(e){} finally{ PX.busy=false; }
 }
 setInterval(function(){ pricesTick(false); },60000);
@@ -4287,7 +4299,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v49";
+var APPV = "v50";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

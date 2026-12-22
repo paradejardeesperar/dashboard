@@ -1,31 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#060d16"/>
-      <stop offset=".42" stop-color="#1d1838"/>
-      <stop offset=".68" stop-color="#6b2f63"/>
-      <stop offset=".82" stop-color="#e0617a"/>
+    <linearGradient id="sky" x1="0" y1="0" x2=".35" y2="1">
+      <stop offset="0" stop-color="#3b1a78"/>
+      <stop offset=".38" stop-color="#b8307f"/>
+      <stop offset=".66" stop-color="#ff5f6d"/>
+      <stop offset=".86" stop-color="#ff9a4d"/>
+      <stop offset="1" stop-color="#ffc56a"/>
     </linearGradient>
-    <radialGradient id="glow" cx=".5" cy=".66" r=".42">
-      <stop offset="0" stop-color="#8fe34f" stop-opacity=".55"/>
-      <stop offset="1" stop-color="#8fe34f" stop-opacity="0"/>
+    <radialGradient id="haze" cx=".5" cy=".72" r=".55">
+      <stop offset="0" stop-color="#ffd38a" stop-opacity=".75"/>
+      <stop offset=".55" stop-color="#ff7a7a" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#ff7a7a" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#c6f58f"/>
-      <stop offset="1" stop-color="#8fe34f"/>
+      <stop offset="0" stop-color="#fff1b0"/><stop offset="1" stop-color="#ff8d5c"/>
     </linearGradient>
-    <linearGradient id="c1" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2a2350"/><stop offset="1" stop-color="#101c2a"/>
+    <linearGradient id="palm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a1146"/><stop offset="1" stop-color="#1d0a2e"/>
     </linearGradient>
-    <linearGradient id="c2" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#16213a"/><stop offset="1" stop-color="#060d16"/>
-    </linearGradient>
+    <clipPath id="sc"><circle cx="256" cy="360" r="120"/></clipPath>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#4a0f3d" flood-opacity=".55"/></filter>
   </defs>
   <rect width="512" height="512" fill="url(#sky)"/>
-  <rect width="512" height="512" fill="url(#glow)"/>
-  <circle cx="256" cy="330" r="96" fill="url(#sun)"/>
-  <!-- mar de nubes: dos capas, la de atras con canto iluminado -->
-  <path d="M0 338c40-22 78-24 112-8 30-26 74-30 108-6 34-24 82-26 116-2 34-20 76-22 112 0 26-10 46-10 64-4V512H0z" fill="url(#c1)"/>
-  <path d="M0 338c40-22 78-24 112-8 30-26 74-30 108-6 34-24 82-26 116-2 34-20 76-22 112 0 26-10 46-10 64-4" fill="none" stroke="#ff9fb0" stroke-opacity=".55" stroke-width="3"/>
-  <path d="M0 392c34-20 70-20 100-4 30-22 72-24 104-4 34-22 78-22 110 0 34-20 76-20 108 2 30-14 60-14 90-2V512H0z" fill="url(#c2)"/>
+  <rect width="512" height="512" fill="url(#haze)"/>
+  <!-- sol con franjas -->
+  <g clip-path="url(#sc)">
+    <rect x="130" y="240" width="252" height="240" fill="url(#sun)" opacity=".9"/>
+    <g fill="#ff6f73" opacity=".85">
+      <rect x="120" y="372" width="280" height="7"/><rect x="120" y="392" width="280" height="10"/>
+      <rect x="120" y="414" width="280" height="13"/><rect x="120" y="440" width="280" height="17"/>
+    </g>
+  </g>
+  <!-- palmeras -->
+  <g fill="url(#palm)">
+    <path d="M70 512c6-70 14-140 40-214l9 3c-22 74-30 142-34 211z"/>
+    <path d="M114 298c-30-26-70-34-104-22 36-4 70 10 98 30zM114 298c-14-36-46-60-86-62 36 10 62 34 78 66zM114 298c8-36 36-62 74-66-32 14-56 38-66 70zM114 298c32-18 72-16 102 6-34-10-68-6-96 12zM114 298c-34-6-70 8-92 36 26-20 58-30 90-24z"/>
+    <path d="M452 512c-4-58-10-114-30-174l-9 3c18 60 24 114 25 171z"/>
+    <path d="M418 338c26-22 60-28 90-16-32-2-60 10-84 26zM418 338c12-30 40-50 74-52-30 8-54 28-66 56zM418 338c-6-30-30-52-62-56 28 12 48 32 56 60zM418 338c-26-16-60-14-86 4 28-8 58-4 80 10z"/>
+    <path d="M0 470c60-14 120-16 180-6 50-10 104-12 160-2 60-10 116-8 172 4v46H0z" opacity=".9"/>
+  </g>
+  <!-- billetera de Mesa -->
+  <g filter="url(#sh)" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 196a26 26 0 0 1 26-26h146a22 22 0 0 1 22 22v18"/>
+    <path d="M150 196v110a26 26 0 0 0 26 26h172a22 22 0 0 0 22-22v-28"/>
+    <path d="M378 218h-58a34 34 0 0 0 0 68h58z"/>
+  </g>
 </svg>

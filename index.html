@@ -3711,6 +3711,7 @@ function showPager(v,instant){
   var was=CURV;
   if(was==="ajustes"){ pagerMark(v); }
   PG.target=instant?null:v;
+  if(was!=="ajustes" && pagerMark(v) && !instant) sfxTab();
   pagerGo(v,instant||was==="ajustes");
   if(instant||was==="ajustes"){ pagerMark(v); navInd(VIEWS.indexOf(v)); }
 }
@@ -3719,6 +3720,7 @@ function showPager(v,instant){
   var m=document.querySelector("main"); if(!m) return;
   var t=0;
   function pos(){ return m.scrollLeft/Math.max(1,m.clientWidth); }
+  m.addEventListener("touchstart",function(){ PG.target=null; },{passive:true});
   function settle(){
     var p=pos(), i=Math.round(p); if(Math.abs(p-i)>0.02) return;
     var v=VIEWS[Math.max(0,Math.min(VIEWS.length-1,i))];
@@ -3727,7 +3729,10 @@ function showPager(v,instant){
   }
   m.addEventListener("scroll",function(){
     if(CURV==="ajustes") return;
-    navInd(pos(),true);
+    var p=pos(); navInd(p,true);
+    /* la pestaña se marca apenas pasas la mitad, sin esperar a que la tira se detenga */
+    var v=VIEWS[Math.max(0,Math.min(VIEWS.length-1,Math.round(p)))];
+    if(v!==CURV && (!PG.target||PG.target===v)){ if(pagerMark(v)) sfxTab(); }
     clearTimeout(t); t=setTimeout(settle,90);
   },{passive:true});
   if("onscrollend" in window) m.addEventListener("scrollend",function(){ clearTimeout(t); settle(); });
@@ -4142,7 +4147,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v40";
+var APPV = "v41";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

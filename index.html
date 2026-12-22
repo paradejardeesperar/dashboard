@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dashboard</title>
-<script>try{if(matchMedia("(hover:none) and (pointer:coarse)").matches)document.documentElement.classList.add("pager")}catch(e){}
+<script>document.documentElement.classList.add("pager");
 try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -165,13 +165,20 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   html.pager,html.pager body{height:100%!important;overflow:hidden!important;overscroll-behavior:none}
   html.pager body{padding-bottom:0;min-height:0}
   html.pager main.wrap{position:fixed;inset:0;z-index:1;max-width:none;margin:0;padding:0;display:flex;
-    overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:auto}
+    overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;will-change:scroll-position;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:auto}
   html.pager main.wrap::-webkit-scrollbar{display:none}
-  html.pager main>.view{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;overflow-x:hidden;
+  html.pager main>.view{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;overflow-x:clip;
     scroll-snap-align:start;scroll-snap-stop:always;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
     padding-left:max(var(--gut),calc(var(--sal) + 6px));padding-right:max(var(--gut),calc(var(--sar) + 6px));
-    padding-bottom:calc(var(--navh) + 30px);animation:none!important}
+    padding-bottom:calc(var(--navh) + 30px);animation:none!important;will-change:scroll-position}
   html.pager main>.view::-webkit-scrollbar{display:none}
+  /* computador: el contenido queda centrado con el ancho de siempre; con trackpad, deslizar de lado cambia de pestaña */
+  @media(min-width:900px){
+    html.pager main>.view{padding-left:max(24px,calc((100vw - 1180px)/2 + 24px));padding-right:max(24px,calc((100vw - 1180px)/2 + 24px));
+      scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--tx) 22%,transparent) transparent}
+    html.pager main>.view::-webkit-scrollbar{display:block;width:8px}
+    html.pager main>.view::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--tx) 22%,transparent);border-radius:8px}
+  }
   html.pager #v-mercado{order:1} html.pager #v-cartera{order:2} html.pager #v-inicio{order:3}
   html.pager #v-plan{order:4} html.pager #v-gastos{order:5}
   html.pager #tkchart,html.pager .bars{touch-action:pan-y}
@@ -3770,6 +3777,21 @@ function showPager(v,instant){
   var t=0;
   function pos(){ return m.scrollLeft/Math.max(1,m.clientWidth); }
   m.addEventListener("touchstart",function(){ PG.target=null; },{passive:true});
+  /* trackpad en el computador: un gesto horizontal pasa a la pestaña vecina (una por gesto) */
+  var wx=0, wlock=0, wt=0;
+  m.addEventListener("wheel",function(e){
+    if(CURV==="ajustes") return;
+    if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    var now=e.timeStamp;
+    if(now-wt>260){ wx=0; wlock=0; } wt=now; /* un gesto nuevo empieza tras una pausa */
+    if(wlock) return;
+    wx+=e.deltaX;
+    if(Math.abs(wx)>50){
+      var i=VIEWS.indexOf(CURV), j=i+(wx>0?1:-1); wx=0;
+      if(j>=0&&j<VIEWS.length){ show(VIEWS[j]); } wlock=1;
+    }
+  },{passive:false});
   function settle(){
     var p=pos(), i=Math.round(p); if(Math.abs(p-i)>0.02) return;
     var v=VIEWS[Math.max(0,Math.min(VIEWS.length-1,i))];
@@ -4204,7 +4226,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v46";
+var APPV = "v47";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

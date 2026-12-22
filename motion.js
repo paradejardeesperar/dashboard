@@ -128,7 +128,8 @@
     }, { passive:true });
     document.addEventListener("pointerleave", function(){ if(last){ last.classList.remove("lit"); last = null; } });
 
-    if(window.Lenis){
+    /* con las pestañas en carrusel cada una tiene su propio scroll nativo: Lenis (scroll de la ventana) sobra */
+    if(window.Lenis && !document.documentElement.classList.contains("pager")){
       M.lenis = new Lenis({ autoRaf:true, lerp:0.12, wheelMultiplier:1, smoothWheel:true, syncTouch:false });
       M.toTop = function(){ M.lenis.scrollTo(0, { immediate:true }); };
     }

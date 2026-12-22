@@ -174,15 +174,21 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   html.pager main>.view::-webkit-scrollbar{display:none}
   /* computador: el contenido queda centrado con el ancho de siempre; con trackpad, deslizar de lado cambia de pestaña */
   @media(min-width:900px){
-    html.pager main>.view{padding-left:max(24px,calc((100vw - 1180px)/2 + 24px));padding-right:max(24px,calc((100vw - 1180px)/2 + 24px));
-      scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--tx) 22%,transparent) transparent}
-    html.pager main>.view::-webkit-scrollbar{display:block;width:8px}
-    html.pager main>.view::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--tx) 22%,transparent);border-radius:8px}
+    html.pager main>.view{padding-left:max(24px,calc((100vw - 1180px)/2 + 24px));padding-right:max(24px,calc((100vw - 1180px)/2 + 24px));scrollbar-width:none}
   }
   html.pager #v-mercado{order:1} html.pager #v-cartera{order:2} html.pager #v-inicio{order:3}
   html.pager #v-plan{order:4} html.pager #v-gastos{order:5}
   html.pager #tkchart,html.pager .bars{touch-action:pan-y}
   .setfab svg{transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+  /* una sola barra de scroll, fija al borde: muestra el scroll de la pestaña actual (las propias de cada
+     pestaña se deslizaban con ellas al cambiar). Aparece al hacer scroll; en el computador se puede arrastrar */
+  .vbar{display:none}
+  @media(hover:hover) and (pointer:fine){ html.pager main>.view{scrollbar-width:none} .vbar{display:block} }
+  .vbar{position:fixed;right:3px;top:calc(var(--sat) + 8px);bottom:calc(var(--navh) + 8px);width:10px;z-index:49;pointer-events:none}
+  .vbar i{position:absolute;right:2px;width:5px;top:0;height:40px;border-radius:6px;background:color-mix(in srgb,var(--tx) 38%,transparent);
+    opacity:0;transition:opacity .45s ease,width .15s ease;will-change:transform}
+  .vbar.on i,.vbar.drag i{opacity:1;transition:opacity .12s ease,width .15s ease}
+  @media(hover:hover) and (pointer:fine){ .vbar{pointer-events:auto} .vbar:hover i,.vbar.drag i{opacity:1;width:8px} }
   @keyframes rvKid{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
   .rvin>*{animation:rvKid .5s cubic-bezier(.2,.8,.2,1) both}
   .rvin>*:nth-child(2){animation-delay:.08s} .rvin>*:nth-child(3){animation-delay:.14s}
@@ -3755,6 +3761,7 @@ function pagerMark(v){
     sf.querySelector("span").textContent=v==="ajustes"?"Cerrar ajustes":"Ajustes";
     sf.setAttribute("aria-label",v==="ajustes"?"Cerrar ajustes":"Ajustes"); }
   if(location.hash.slice(1)!==v) history.replaceState(null,"","#"+v);
+  if(changed&&window.__vbPaint) __vbPaint(false);
   return changed;
 }
 var PG={target:null};
@@ -3777,6 +3784,32 @@ function showPager(v,instant){
   var t=0;
   function pos(){ return m.scrollLeft/Math.max(1,m.clientWidth); }
   m.addEventListener("touchstart",function(){ PG.target=null; },{passive:true});
+  /* barra de scroll única */
+  var vb=el("div",{class:"vbar","aria-hidden":"true"}), th=el("i"); vb.appendChild(th); document.body.appendChild(vb);
+  var vbT=0, vbRaf=0;
+  function curView(){ return document.getElementById("v-"+CURV); }
+  function vbPaint(show){
+    vbRaf=0; var v=curView(); if(!v) return;
+    var H=vb.clientHeight, sh=v.scrollHeight, ch=v.clientHeight;
+    if(sh<=ch+2){ vb.style.visibility="hidden"; return; } vb.style.visibility="";
+    var h=Math.max(36,H*ch/sh), y=(H-h)*v.scrollTop/(sh-ch);
+    th.style.height=h+"px"; th.style.transform="translateY("+y+"px)";
+    if(show){ vb.classList.add("on"); clearTimeout(vbT); vbT=setTimeout(function(){ vb.classList.remove("on"); },900); }
+  }
+  VIEWS.concat(["ajustes"]).forEach(function(id){ var n=document.getElementById("v-"+id); if(n) n.addEventListener("scroll",function(){
+    if(n.id==="v-"+CURV && !vbRaf) vbRaf=requestAnimationFrame(function(){ vbPaint(true); }); },{passive:true}); });
+  window.__vbPaint=vbPaint;
+  window.addEventListener("resize",function(){ vbPaint(false); });
+  vb.addEventListener("pointerdown",function(e){
+    var v=curView(); if(!v) return; e.preventDefault();
+    var H=vb.clientHeight, r=vb.getBoundingClientRect(), tr=th.getBoundingClientRect(), off;
+    if(e.clientY>=tr.top&&e.clientY<=tr.bottom) off=e.clientY-tr.top; else off=tr.height/2;
+    vb.classList.add("drag"); vb.setPointerCapture(e.pointerId);
+    function mv(ev){ var h=th.offsetHeight, y=Math.max(0,Math.min(H-h,ev.clientY-r.top-off));
+      v.scrollTop=y/(H-h)*(v.scrollHeight-v.clientHeight); }
+    function up(){ vb.classList.remove("drag"); vb.removeEventListener("pointermove",mv); vb.removeEventListener("pointerup",up); vb.removeEventListener("pointercancel",up); }
+    vb.addEventListener("pointermove",mv); vb.addEventListener("pointerup",up); vb.addEventListener("pointercancel",up); mv(e);
+  });
   /* trackpad en el computador: un gesto horizontal pasa a la pestaña vecina (una por gesto) */
   var wx=0, wlock=0, wt=0;
   m.addEventListener("wheel",function(e){
@@ -4226,7 +4259,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v47";
+var APPV = "v48";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

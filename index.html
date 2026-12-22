@@ -175,6 +175,8 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   html.pager #v-mercado{order:1} html.pager #v-cartera{order:2} html.pager #v-inicio{order:3}
   html.pager #v-plan{order:4} html.pager #v-gastos{order:5}
   html.pager #tkchart,html.pager .bars{touch-action:pan-y}
+  .setfab svg{transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+  .setfab[aria-pressed="true"] svg{transform:rotate(120deg)}
   /* ajustes no es parte de la tira: se abre encima, con la misma foto de fondo */
   html.pager main>#v-ajustes{position:fixed;inset:0;z-index:48;order:9;
     background:var(--bg) url("bg-dark-tall.jpg") center/cover no-repeat}
@@ -3357,16 +3359,39 @@ function chatRenderAll(){
   close();
   chatScroll();
 }
+/* abrir y cerrar paneles (Ajustes, el chat) como un círculo que crece desde el botón que los abrió */
+function reveal(node, from, open, done){
+  var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(node.__rv){ try{ node.__rv.cancel(); }catch(e){} node.__rv=null; }
+  if(open) node.hidden=false;
+  if(RM||!node.animate||!from){ if(!open) node.hidden=true; if(done) done(); return; }
+  var r=node.getBoundingClientRect(), f=from.getBoundingClientRect();
+  var x=f.left+f.width/2-r.left, y=f.top+f.height/2-r.top;
+  var R=Math.ceil(Math.max(Math.hypot(x,y),Math.hypot(r.width-x,y),Math.hypot(x,r.height-y),Math.hypot(r.width-x,r.height-y)))+4;
+  var a="circle("+(f.width/2)+"px at "+x+"px "+y+"px)", b="circle("+R+"px at "+x+"px "+y+"px)";
+  var ms=open?560:380;
+  var an=node.animate({clipPath:open?[a,b]:[b,a]},{duration:ms,easing:open?"cubic-bezier(.22,.9,.24,1)":"cubic-bezier(.5,0,.75,0)",fill:"both"});
+  node.__rv=an;
+  var kids=Array.prototype.slice.call(node.children,0,6);
+  kids.forEach(function(k,i){
+    if(open) k.animate([{opacity:0,transform:"translateY(18px) scale(.98)"},{opacity:1,transform:"none"}],
+      {duration:460,delay:90+i*45,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"});
+    else k.animate([{opacity:1},{opacity:0}],{duration:200,easing:"ease-out",fill:"forwards"}).onfinish=function(){ this.cancel(); };
+  });
+  an.onfinish=function(){ node.__rv=null; if(!open) node.hidden=true; an.cancel(); if(done) done(); };
+}
 function chatOpen(prefill){
-  var c=document.getElementById("chat"); c.hidden=false; document.body.classList.add("chatopen");
-  chatRenderAll();
+  var c=document.getElementById("chat"); var was=!c.hidden; document.body.classList.add("chatopen");
+  c.hidden=false; chatRenderAll();
+  if(!was) reveal(c,document.getElementById("chatFab"),true);
   var ta=document.getElementById("chatIn");
   if(prefill){ ta.value=prefill; }
   if(!("ontouchstart" in window) || prefill) setTimeout(function(){ ta.focus(); },50);
   try{ sfxOpen(); }catch(e){}
 }
 function chatClose(){
-  document.getElementById("chat").hidden=true; document.body.classList.remove("chatopen");
+  var c=document.getElementById("chat"); if(c.hidden) return;
+  reveal(c,document.getElementById("chatFab"),false,function(){ document.body.classList.remove("chatopen"); });
 }
 function chatBusy(on){
   CHAT.busy=on; document.getElementById("chatSend").disabled=on; document.getElementById("chatNew").disabled=on;
@@ -3706,9 +3731,10 @@ var PG={target:null};
 function showPager(v,instant){
   var aj=document.getElementById("v-ajustes");
   VIEWS.forEach(function(x){ var n=document.getElementById("v-"+x); if(n.hidden) n.hidden=false; });
-  if(v==="ajustes"){ aj.hidden=false; aj.scrollTop=0; if(pagerMark("ajustes")) sfxTab(); return; }
-  aj.hidden=true;
+  var fab=document.getElementById("setFab");
+  if(v==="ajustes"){ if(aj.hidden){ aj.scrollTop=0; reveal(aj,fab,true); } if(pagerMark("ajustes")) sfxTab(); return; }
   var was=CURV;
+  if(was==="ajustes"&&!aj.hidden) reveal(aj,fab,false); else aj.hidden=true;
   if(was==="ajustes"){ pagerMark(v); }
   PG.target=instant?null:v;
   if(was!=="ajustes" && pagerMark(v) && !instant) sfxTab();
@@ -4147,7 +4173,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v43";
+var APPV = "v44";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

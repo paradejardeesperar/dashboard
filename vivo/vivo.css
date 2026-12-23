@@ -319,3 +319,23 @@ nav .g-lin{stroke-dasharray:1.001}
 html.fino main>.view{-webkit-mask-image:linear-gradient(#000 calc(100% - 82px),rgba(0,0,0,.45) calc(100% - 62px),rgba(0,0,0,.1) calc(100% - 42px),transparent calc(100% - 24px));mask-image:linear-gradient(#000 calc(100% - 82px),rgba(0,0,0,.45) calc(100% - 62px),rgba(0,0,0,.1) calc(100% - 42px),transparent calc(100% - 24px))}
 /* Ajustes: noche lisa, sin foto */
 html.lab.pager main>#v-ajustes,html.lab.pager[data-theme] main>#v-ajustes{background:radial-gradient(120% 60% at 50% 0,color-mix(in srgb,#6a4bd0 34%,transparent),transparent 72%),var(--bg)}
+
+/* tarjeta que aparece sobre un ticker del texto */
+.hcard{position:fixed;z-index:141;width:272px;padding:15px 16px 13px;border-radius:22px;background:color-mix(in srgb,var(--panel2) 97%,transparent);border:1px solid color-mix(in srgb,var(--line) 85%,transparent);box-shadow:0 18px 50px rgba(4,3,20,.5);color:var(--tx);pointer-events:none;opacity:0;transform:scale(.8);transition:transform .26s cubic-bezier(.2,1.3,.35,1),opacity .14s ease} .hcard.on{opacity:1;transform:none}
+.hc1{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:center} .hc1 b{display:block;font-size:16px} .hc1 small{display:block;font-size:13.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .hc1 .hc2{text-align:right;font-variant-numeric:tabular-nums} .hc1 small.up{color:var(--up)} .hc1 small.dn{color:var(--dn)}
+.hcard svg{display:block;width:100%;height:62px;margin:12px 0 7px;overflow:visible} .hcard path{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-dasharray:1.001;animation:g-traza .7s cubic-bezier(.4,0,.2,1)} .hcard p{font-size:14px;color:var(--faint)}
+/* dólar y UF en una línea */
+html.lab .subrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 16px;font-size:15px} html.lab .subrow b{font-weight:650;color:var(--htx)} html.lab .subrow .ibtn{background:var(--vidrio);border-color:var(--vlin);color:var(--htx)}
+.trow[data-tk]{cursor:pointer}
+/* ── lo que viene ── */
+.lpista{max-width:72%!important} .lpista span{display:block;white-space:nowrap}
+.prox{margin-top:18px;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)} .prox h3{font-size:17px;font-weight:680;margin-bottom:8px}
+.pxr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;align-items:center;padding:8px 0} .pxr i{font-style:normal;width:46px;height:48px;border-radius:13px;display:grid;place-content:center;text-align:center;background:color-mix(in srgb,var(--accent2) 18%,transparent)} .pxr i b{display:block;font-family:var(--money);font-weight:400;font-size:21px;line-height:1} .pxr i small{font-size:13px;line-height:1.1;color:var(--dim)} .pxr i.hoy{background:var(--accent);color:var(--onacc)} .pxr i.hoy small{color:inherit}
+.pxr div>small{display:block;font-size:13.5px;color:var(--faint)} .px2{display:block;font-size:15.5px;line-height:1.35}
+/* ── tirar para actualizar: un sol que baja ── */
+.tirar{position:fixed;left:50%;top:var(--sat);z-index:70;width:52px;height:52px;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-70px) scale(.5);background:radial-gradient(circle at 38% 32%,#fff3d2,#ffc36b 58%,#ff9a62);box-shadow:0 0 34px rgba(255,180,100,.55)} .tirar.suelta{transition:transform .45s cubic-bezier(.2,1.2,.35,1),opacity .3s ease}
+.tirar i{position:absolute;inset:-7px;border-radius:50%;border:2.5px solid transparent;border-top-color:#ffd79a;opacity:0;transition:opacity .2s ease} .tirar.lista i{opacity:1} .tirar.gira i{opacity:1;animation:tgira .8s linear infinite} @keyframes tgira{to{transform:rotate(1turn)}}
+html.lab .chatfab{transition:opacity .3s ease,transform .4s cubic-bezier(.2,.9,.3,1)} html.leyendo .chatfab{transform:translateY(130px);opacity:0;pointer-events:none}
+.atj{display:grid;gap:4px} .atj div{display:flex;align-items:center;gap:14px;min-height:40px;font-size:16px} .atj kbd{min-width:58px;text-align:center;padding:5px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font:650 15px/1.2 inherit;font-family:inherit}
+@media(max-height:500px) and (orientation:landscape){ .lpista{left:190px!important;right:auto!important;text-align:left!important;top:13px} .lpista b,.lpista span{display:inline;margin-right:10px} .lpista .lbol+span{display:none}
+  #s-pos{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center} #s-pos .card{grid-column:1/-1} #s-pos .shead .asof,#s-pos .shead .mini{display:none} #s-pos .shead{margin:0} #s-pos .pctl{margin-bottom:9px} }

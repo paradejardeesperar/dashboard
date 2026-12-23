@@ -341,7 +341,7 @@ function datosPortada(anima){
   if(MODO==="viaje") return;
   var nr=historia(RNG); RUTA=nr||{v:[],f:[],n:0};
   if(RUTA.n){ RUTA.lo=Math.min.apply(null,RUTA.v); RUTA.hi=Math.max.apply(null,RUTA.v); bsol.setAttribute("aria-valuemin",0); bsol.setAttribute("aria-valuemax",RUTA.n-1); bsol.setAttribute("aria-valuenow",RUTA.n-1); bsol.setAttribute("aria-valuetext","Hoy, "+A.clp(t.all)); }
-  if(!lee1("viajo")&&RUTA.n) pista.appendChild(D.createTextNode("Arrastra el sol"));
+  if(window.UTIL) pista.appendChild(el("span",{class:"lbol",text:UTIL.bolsa()})); if(!lee1("viajo")&&RUTA.n) pista.appendChild(el("span",{text:"Arrastra el sol"}));
   bsol.style.display=RUTA.n?"":"none"; SOL.i=Math.max(0,RUTA.n-1); trazaRuta();
   if(anima&&MOV&&base.animate&&RUTA.n){ var L=base.getTotalLength(); base.animate([{strokeDasharray:L+" "+L,strokeDashoffset:-L},{strokeDasharray:L+" "+L,strokeDashoffset:0}],{duration:900,easing:"cubic-bezier(.4,0,.2,1)"}); }
   if(!MODO&&abierto) total.a(t.all); if(abierto) navega(t.all);
@@ -427,10 +427,11 @@ function abreFicha(tk,fila,info){
   var x=el("button",{class:"fx",type:"button","aria-label":"Cerrar"},[svg(CERRAR)]), h2=el("h2",{text:tk}), gx=el("div",{class:"fpx num"}), sub=el("div",{class:"fsub"}), cv=el("canvas"), gr=el("div",{class:"fgr ent"},[cv]), rg=el("div",{class:"frg ent",role:"group","aria-label":"Período"});
   var cab=el("div",{class:"fcab"},[el("div",{class:"asa"}), el("div",{class:"f1"},[el("div",{class:"moneda"},[el("span",{class:"giro"},[A.coin(tk,null,62)])]), el("div",{},[h2, el("p",{text:q.name||""})]), x])]);
   var dat=el("div",{class:"fdat ent"}); function dato(k,v,cl){ if(v) dat.appendChild(el("div",{},[el("small",{text:k}), el("b",{class:cl||"",text:v})])); }
-  if(p.qty) dato("Tienes",A.clp(p.clp)); if(p.cok&&p.cost>0) dato("Resultado",sg(p.pl)+A.usd(Math.abs(p.pl))+" ("+mpct(p.pl/p.cost*100)+")",p.pl>=0?"up":"dn");
+  if(p.qty){ dato("Tienes",A.clp(p.clp)); dato("Cantidad",p.qty.toLocaleString("es-CL",{maximumFractionDigits:4})+(p.qty===1?" acción":" acciones")); if(p.usd>0) dato("En dólares",A.usd(p.usd)); } if(p.cok&&p.cost>0) dato("Resultado",sg(p.pl)+A.usd(Math.abs(p.pl))+" ("+mpct(p.pl/p.cost*100)+")",p.pl>=0?"up":"dn");
   var cd=A.num(q.changePct), av; if(isFinite(cd)) dato("Última sesión",mpct(cd),cd>=0?"up":"dn"); if(p.qty) dato("Pesa en tu total",t.all>0?A.pct(p.clp/t.all*100):"");
   if(p.cok&&p.cost>0) dato("Costo promedio",A.usd(p.cost/p.qty)); av=A.annualVol(tk); if(isFinite(av)) dato("Volatilidad anual",A.pct(av*100));
-  var gd=A.latestGuide(), rol=null; try{ gd.profiles.forEach(function(pr){ (pr.positions||pr.items||[]).forEach(function(it){ if(String(it.ticker||it.t||"").toUpperCase()===tk&&it.role) rol=A.G_ROLE(it.role); }); }); }catch(e){} if(rol) dato("Rol en tu guía",rol[0]);
+  var pf={}; S.holdings.forEach(function(h){ if(h.profile&&String(h.ticker||"").toUpperCase()===tk) pf[h.profile]=1; }); if(Object.keys(pf).length) dato("Perfil",Object.keys(pf).join(" y "));
+  var gd=A.latestGuide(), rol=null, ob=null; try{ gd.profiles.forEach(function(pr){ (pr.positions||pr.items||[]).forEach(function(it){ if(String(it.ticker||it.t||"").toUpperCase()===tk){ if(it.role) rol=A.G_ROLE(it.role); if(A.num(it.targetWeight)>=0) ob=it; } }); }); }catch(e){} if(rol) dato("Rol en tu guía",rol[0]); if(ob) dato("Meta de peso en acciones",Math.round(A.num(ob.weight))+"% → "+Math.round(A.num(ob.targetWeight))+"%");
   var ir=el("button",{class:"fgo ent",type:"button",text:"Ver proyección en Cartera"});
   if(!p.qty) ir.textContent="Preguntarle al analista por "+tk; var inn=el("div",{class:"in"},[cab,gx,sub,gr,rg,dat,ir]), pan=el("div",{class:"ficha",role:"dialog","aria-modal":"true","aria-label":"Ficha de "+tk},[el("div",{class:"aura"}),inn]);
   var F=FI={tk:tk,fila:fila,pan:pan,c:[91,124,255],sucio:true,mira:-1,mk:1,foco:D.activeElement,ser:null,de:null,costo:p.cok&&p.cost>0?p.cost/p.qty:NaN,entra:MOV?0:1};
@@ -501,10 +502,10 @@ function cierraFicha(rapido){
   setTimeout(function(){ F.pan.remove(); tareas.splice(tareas.indexOf(F.tarea),1); },MOV?470:0); if(F.foco&&F.foco.focus) F.foco.focus({preventScroll:true});
 }
 D.addEventListener("click",function(e){
-  var n=e.target.closest&&e.target.closest("#positions .prow,#hoy .hmv"); if(!n) return; var b=n.querySelector(".tk b"), tk=b?b.textContent:null;
+  if(e.target.closest&&e.target.closest(".pmet")) return; var n=e.target.closest&&e.target.closest("#positions .prow,#hoy .hmv"); if(!n) return; var b=n.querySelector(".tk b"), tk=b?b.textContent:null;
   if(!tk){ var t=n.querySelector(".t"); tk=t&&t.lastChild?t.lastChild.textContent:""; } if(!tk) return; e.stopPropagation(); e.preventDefault(); abreFicha(tk.trim(),n);
 },true);
-D.addEventListener("keydown",function(e){ if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("#positions .prow,#hoy .hmv")){ e.preventDefault(); e.stopPropagation(); e.target.click(); }
+D.addEventListener("keydown",function(e){ if((e.key==="Enter"||e.key===" ")&&e.target.closest&&!e.target.closest(".pmet")&&e.target.closest("#positions .prow,#hoy .hmv,.wrow")){ e.preventDefault(); e.stopPropagation(); e.target.click(); }
   if(e.key==="Escape"){ if(FI) cierraFicha(); else if(MODO==="cuento") cierraDia(); else if(MODO==="torm") cierraTorm(); } },true);
 addEventListener("resize",function(){ if(FI){ FI.tam(); despierta(); } });
 
@@ -882,11 +883,26 @@ function cierraBusca(){ var b=BU; if(!b) return; BU=null; MODO=""; b.n.classList
 D.addEventListener("keydown",function(e){
   if(e.key==="Escape"){ if(AB) cierraAbanico(); else if(BU) cierraBusca(); else if(MA) cierraMareas(); else if(PM) cierraMeta(); }
   var t=e.target, esc2=t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName); if((e.key==="k"&&(e.metaKey||e.ctrlKey))||(e.key==="/"&&!esc2)){ if(!BU&&!MODO&&!FI&&abierto){ e.preventDefault(); if(AB) cierraAbanico(); abreBusca(); } } },true);
-/* la lista de seguimiento también abre ficha */
-D.addEventListener("click",function(e){ var w=e.target.closest&&e.target.closest(".wrow"), b=w&&w.querySelector(".wtk b"); if(b&&S.quotes[b.textContent]&&A.num(S.quotes[b.textContent].price)>0) abreFicha(b.textContent,w); });
+/* la lista de seguimiento, el congreso y los tickers dentro de un texto también abren ficha */
+function tickerDe(t){ var w=t&&t.closest&&t.closest(".tkl,.wrow,.trow[data-tk],#positions .prow,#hoy .hmv"); if(!w) return null; var tk=w.getAttribute("data-tk"), b=w.querySelector(".wtk b,.tk b"); if(!tk) tk=b?b.textContent:(w.querySelector(".t")||{lastChild:null}).lastChild&&w.querySelector(".t").lastChild.textContent; return tk?{tk:tk.trim(),n:w,nm:w.getAttribute("data-nm")||""}:null; }
+D.addEventListener("click",function(e){ var o=tickerDe(e.target); if(!o||!o.n.matches(".tkl,.wrow,.trow")) return; tarjeta(null); abreFicha(o.tk,o.n.matches(".wrow")?o.n:null,{n:o.nm||(S.quotes[o.tk]||{}).name||o.tk}); });
+/* con el mouse sobre un ticker del texto aparece su tarjeta: precio, cambio y seis meses */
+var TJ=null, tjT=0;
+function tarjeta(n,tk){ clearTimeout(tjT); if(TJ){ var o=TJ; TJ=null; o.classList.remove("on"); setTimeout(function(){ o.remove(); },180); } if(!n) return;
+  tjT=setTimeout(function(){ var q=S.quotes[tk]||{}, c=A.closesOf(tk).slice(-126), ch=A.num(q.changePct), p=A.num(q.price); if(p>0) c.push(p); if(!n.isConnected||!(p>0)) return;
+    var k=el("div",{class:"hcard"},[el("div",{class:"hc1"},[A.coin(tk,null,36),el("div",{},[el("b",{text:tk}),el("small",{text:q.name||""})]),el("div",{class:"hc2"},[el("b",{text:A.usd(p)}),isFinite(ch)?el("small",{class:ch>=0?"up":"dn",text:mpct(ch)}):null])])]);
+    if(c.length>10){ var lo=Math.min.apply(null,c), hi=Math.max.apply(null,c), g=sv("svg",{viewBox:"0 0 240 62",preserveAspectRatio:"none"}); g.appendChild(sv("path",{pathLength:1,d:c.map(function(z,i){ return (i?"L":"M")+(i/(c.length-1)*240).toFixed(1)+" "+(4+54*(1-(z-lo)/((hi-lo)||1))).toFixed(1); }).join("")})); k.appendChild(g); var s6=(c[c.length-1]/c[0]-1)*100; k.appendChild(el("p",{},[el("b",{class:s6>=0?"up":"dn",text:mpct(s6)}),D.createTextNode(" en 6 meses")])); }
+    D.body.appendChild(k); var r=n.getBoundingClientRect(), w=k.offsetWidth, h=k.offsetHeight, ab=r.top-h-12<8; k.style.left=lim(r.left+r.width/2-w/2,10,innerWidth-w-10)+"px"; k.style.top=(ab?r.bottom+12:r.top-h-12)+"px"; k.style.transformOrigin="50% "+(ab?"0":"100%"); TJ=k; void k.offsetWidth; k.classList.add("on"); },130); }
+if(FINO){ D.addEventListener("pointerover",function(e){ var t=e.target.closest&&e.target.closest(".tkl"); if(t) tarjeta(t,t.getAttribute("data-tk")); }); D.addEventListener("pointerout",function(e){ if(e.target.closest&&e.target.closest(".tkl")) tarjeta(null); }); D.addEventListener("scroll",function(){ if(TJ||tjT) tarjeta(null); },{passive:true,capture:true}); }
+/* clic derecho (o dejar el dedo) sobre una acción: lo que se puede hacer con ella */
+function menuTk(o,x,y){ A.pop(o.n,[{o:[{t:"Ver ficha",f:function(){ abreFicha(o.tk,null,{n:o.nm||o.tk}); }},{t:"Preguntarle al analista",f:function(){ A.chat("¿Cómo ves "+o.tk+" hoy? ¿Qué debería vigilar?"); }},S.holdings.some(function(h){ return String(h.ticker||"").toUpperCase()===o.tk; })?{t:"Ver su proyección",f:function(){ A.sel(o.tk); A.show("cartera"); $("v-cartera").scrollTo({top:0,behavior:MOV?"smooth":"auto"}); }}:null,{t:"Copiar "+o.tk,f:function(){ try{ navigator.clipboard.writeText(o.tk).then(function(){ A.toast(o.tk+" copiado."); }); }catch(e){} }}]}],{x:x,y:y}); }
+D.addEventListener("contextmenu",function(e){ var o=tickerDe(e.target); if(!o||!A.pop) return; e.preventDefault(); menuTk(o,e.clientX,e.clientY); });
+(function(){ var t=0, x=0, y=0, ya=false; D.addEventListener("touchstart",function(e){ ya=false; var o=tickerDe(e.target), p=e.touches[0]; clearTimeout(t); if(!o||e.touches.length>1) return; x=p.clientX; y=p.clientY; t=setTimeout(function(){ ya=true; menuTk(o,x,y); if(navigator.vibrate) navigator.vibrate(8); },480); },{passive:true});
+  D.addEventListener("touchmove",function(e){ var p=e.touches[0]; if(Math.abs(p.clientX-x)+Math.abs(p.clientY-y)>12) clearTimeout(t); },{passive:true}); ["touchend","touchcancel"].forEach(function(k){ D.addEventListener(k,function(e){ clearTimeout(t); if(ya&&e.cancelable) e.preventDefault(); },{passive:false}); }); })();
 /* reflejo que sigue al cursor dentro de los botones de la portada */
 esce.querySelector(".lacc").addEventListener("pointermove",function(e){ var b=e.target.closest("button"); if(b){ var r=b.getBoundingClientRect(); b.style.setProperty("--bx",e.clientX-r.left+"px"); b.style.setProperty("--by",e.clientY-r.top+"px"); } },{passive:true});
 setTimeout(function(){ if(abierto) navega(A.totals().all); mideNav(); },50);
+window.VIVO={feriados:feriados,abreDia:enInicio(abreDia),abreMeta:enInicio(abreMeta),abreTorm:enInicio(abreTorm),abreMareas:abreMareas,abreBusca:abreBusca,abreFicha:abreFicha,oculta:function(){ oculta(!OCU); },ocupado:function(){ return !!(MODO||FI||BU||MA||PM||AB); },mov:MOV,fino:FINO,vista:vista,toca:toca,lee:lee1,guarda:guarda1,mpct:mpct,mclp:mclp,svg:svg};
 window.__lab={pleno:function(v){ if(v!==undefined) PLENO=v; despierta(); return PLENO; },hielo:function(){ return HIELO; },barra:function(){ return {luz:xDe(main.scrollLeft/Math.max(1,main.clientWidth)),nW:nW,lienzo:agua.width,dpr:devicePixelRatio,real:bots.map(function(b){ var r=b.getBoundingClientRect(); return r.left-nav.getBoundingClientRect().left+r.width/2; })}; },abreMeta:abreMeta,abreMareas:abreMareas,abreBusca:abreBusca,oculta:oculta,dias:dias,sesiones:sesiones,dial:total,abreFicha:abreFicha,abreDia:abreDia,escena:escena,abreTorm:abreTorm,estado:function(){ return {E:E,Q:Q,MODO:MODO,n:RUTA.n,SOL:SOL,ESC:ESC,cal:calidad,gl:!!gl}; }};
 if(window.ResizeObserver) new ResizeObserver(function(){ if(MODO) return; var a=ESC.top, b=ESC.w; mideEsc(); if(a!==ESC.top||b!==ESC.w){ trazaRuta(); toca(600); } }).observe(hero);
 mideEsc(); toca(1000);

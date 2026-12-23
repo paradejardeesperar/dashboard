@@ -7,7 +7,7 @@ App estática (sin build) publicada en GitHub Pages, con los datos en Supabase.
 - `index.html` — el dashboard. Lee los datos por `window.claude.use("db")`, igual que cuando era artifact.
 - `db.js` — implementa esa interfaz sobre Supabase: login con email y contraseña, copia local para abrir sin conexión, cambios en vivo.
 - `vivo/vivo.js` y `vivo/vivo.css` — la capa viva: cielo, barra de agua, fichas de empresa, Tu día, ¿Y si cae?, Tu meta, Mareas, buscador y ocultar montos. Lee los datos por `window.LAB` (definido en `index.html`) y lo único que escribe es la meta (`settings/meta`). Si no carga, la app funciona con su diseño base.
-- `vivo/bolsa.json` — nombres y tickers de EE. UU. para el buscador. Se regenera con `python3 -I scripts/bolsa.py`.
+- `vivo/bolsa.json` — nombres y tickers de EE. UU. para el buscador. Lo actualiza cada domingo `.github/workflows/bolsa.yml`; a mano, `python3 -I scripts/bolsa.py`.
 - `config.js` — URL y llave pública del proyecto de Supabase.
 - `sw.js`, `manifest.webmanifest`, `icons/` — lo que la hace instalable en el iPhone.
 - `supabase/schema.sql` — la tabla `docs` y su regla de seguridad (cada fila solo la ve su dueño).

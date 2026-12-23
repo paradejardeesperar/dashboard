@@ -1,0 +1,41 @@
+# Lista de empresas del buscador (vivo/bolsa.json), una vez por semana: domingo en la mañana, hora de Chile.
+# Solo usa listas públicas de nombres y tickers. No ve tus datos ni usa secrets.
+name: Lista de la bolsa
+
+on:
+  schedule:
+    - cron: "23 11 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write # guardar la lista en el repo
+  pages: write    # pedir que se publique
+
+concurrency:
+  group: bolsa
+  cancel-in-progress: false
+
+jobs:
+  bolsa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Regenerar la lista
+        run: python3 -I scripts/bolsa.py
+      - name: Guardar y publicar si cambió
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- vivo/bolsa.json; then echo "Sin cambios"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vivo/bolsa.json
+          git commit -m "Lista de la bolsa al día"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          # un push hecho por Actions no siempre republica la página: se pide a mano
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

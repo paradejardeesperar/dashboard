@@ -1,4 +1,4 @@
-/* Versión de prueba: el cielo vivo y sus piezas. Se carga encima de los estilos de la app (html.lab). */
+/* El cielo vivo y sus piezas. Se carga encima de los estilos de la app (html.lab). */
 html.lab{--sol:#ffc36b;--htx:#fff;--hsub:rgba(255,255,255,.9);--hsh:0 1px 10px rgba(8,10,40,.6);--hlin:#fff;--pop:.62;--vidrio:rgba(9,16,34,.46);--vlin:rgba(255,255,255,.17);--ease:cubic-bezier(.2,.8,.2,1)}
 html.lab body::after{display:none}
 html.lab{background:var(--bg)} html.lab body{background:none}
@@ -162,10 +162,6 @@ html.cuento main,html.cuento nav,html.cuento .chatfab,html.cuento .setfab,html.c
 html.simula nav,html.simula .chatfab{opacity:0!important;pointer-events:none!important}
 html.simula #v-inicio{overflow:hidden!important}
 
-.lsello{position:fixed;z-index:57;left:max(14px,calc(var(--sal) + 10px));top:calc(var(--sat) + 12px);height:44px;display:flex;align-items:center;
-  padding:0 15px;border-radius:22px;background:var(--vidrio);border:1px solid var(--vlin);color:var(--htx);font-size:13.5px;font-weight:650;text-decoration:none;
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:opacity .4s ease}
-html:not([data-view="inicio"]) .lsello,html.cuento .lsello,html.lbaja .lsello{opacity:0;pointer-events:none}
 html.labquieto #cielo .palma img{animation:none}
 @media(max-height:500px) and (orientation:landscape){
   html.lab header.hero{padding-top:calc(var(--sat) + 12px)} .ltot{font-size:clamp(46px,16.5vh,76px)}
@@ -238,7 +234,7 @@ html.labquieto .onda{display:none}
 .abanico svg{width:26px;height:26px} .abanico span{font-size:13.5px;font-weight:660;line-height:1.15;text-align:center;font-style:normal}
 .abanico .mira i,.abanico button:focus-visible i{transform:scale(1.2);background:linear-gradient(160deg,#ffe2ab,#ffb257);color:#231205} .abanico button:focus-visible{outline:none}
 @media(hover:hover){ .abanico button:hover i{transform:scale(1.12);background:linear-gradient(160deg,#ffe2ab,#ffb257);color:#231205} }
-html.lab .setfab,html.lab .chatfab{transition:opacity .3s ease} html.abierto .setfab,html.abierto .chatfab,html.abierto .lsello{opacity:0;pointer-events:none}
+html.lab .setfab,html.lab .chatfab{transition:opacity .3s ease} html.abierto .setfab,html.abierto .chatfab{opacity:0;pointer-events:none}
 
 /* ── botones de la portada: sin imán, con un reflejo que sigue al cursor ── */
 .lacc button{position:relative;overflow:hidden}

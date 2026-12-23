@@ -1,4 +1,4 @@
-/* Versión de prueba. Capa encima de la app: solo LEE los datos (window.LAB), nunca escribe en Supabase.
+/* La capa viva de la app. LEE los datos por window.LAB; lo único que escribe es tu meta (settings/meta), al guardarla.
    Piezas: cielo vivo · dial de números · viaje en el tiempo (el sol) · ficha de empresa · Tu día · ¿Y si cae? */
 (function(){
 "use strict";
@@ -64,8 +64,8 @@ var FCLP={txt:A.clp,miles:"."}, FUSD={txt:A.usd,dec:2,coma:".",miles:","}, FDIF=
 
 /* ═════════ cielo: un shader. Hora real, clima según tu cartera ═════════ */
 var cielo=el("div",{id:"cielo","aria-hidden":"true"}), lz=el("canvas"),
-    pd=el("div",{class:"palma pd"},[el("img",{src:"prueba/palma-der.webp",alt:""})]),
-    pi=el("div",{class:"palma pi"},[el("img",{src:"prueba/palma-izq.webp",alt:""})]), velo=el("div",{class:"velo"});
+    pd=el("div",{class:"palma pd"},[el("img",{src:"vivo/palma-der.webp",alt:""})]),
+    pi=el("div",{class:"palma pi"},[el("img",{src:"vivo/palma-izq.webp",alt:""})]), velo=el("div",{class:"velo"});
 [lz,pi,pd,velo].forEach(function(n){ cielo.appendChild(n); }); D.body.insertBefore(cielo,D.body.firstChild);
 var FS=[
 "precision highp float;uniform vec2 R;uniform float T,h0,tor,pan,est,ola,nub;uniform vec2 sol;uniform vec3 c0,c1,c2,cs,cw;",
@@ -199,7 +199,6 @@ var bdia=el("button",{type:"button"},[D.createTextNode("Tu día")]), btor=el("bu
 bdia.insertBefore(svg(["M12 4v2","M5.6 6.6L7 8","M18.4 6.6L17 8","M7.5 15a4.5 4.5 0 0 1 9 0","M3 15h18","M7 19h10"]),bdia.firstChild);
 btor.insertBefore(svg(["M7 15.5a4 4 0 0 1 .4-8A5.5 5.5 0 0 1 18 9a3.4 3.4 0 0 1-.4 6.5","M12.5 11l-2.5 4.5h3.5L11 20"]),btor.firstChild);
 var esce=el("div",{class:"lstage",id:"labStage"},[ruta,rango,pista,bsol,el("div",{class:"lacc"},[bdia,btor])]); hero.appendChild(esce);
-D.body.appendChild(el("a",{class:"lsello",href:"./index.html",text:"Prueba · salir"}));
 
 /* tu cartera de hoy, hacia atrás: mismas posiciones, mismo dólar y mismas cuentas, con los cierres de cada día */
 function porTicker(){
@@ -296,11 +295,11 @@ function datosPortada(anima){
   if(anima&&MOV&&base.animate&&RUTA.n){ var L=base.getTotalLength(); base.animate([{strokeDasharray:L+" "+L,strokeDashoffset:-L},{strokeDasharray:L+" "+L,strokeDashoffset:0}],{duration:900,easing:"cubic-bezier(.4,0,.2,1)"}); }
   if(!MODO&&abierto) total.a(t.all); if(abierto) navega(t.all);
 }
-window.LABR=function(){ mideEsc(); datosPortada(false); toca(1200);
+window.LABR=function(){ leeMeta(); mideEsc(); datosPortada(false); toca(1200);
   [].forEach.call(D.querySelectorAll("#hoy .hmv"),function(n){ n.setAttribute("role","button"); n.setAttribute("tabindex","0"); }); };
 /* al entrar: amanece. El sol sale del mar mientras el total sube desde cero */
 window.LABO=function(){
-  if(abierto) return; abierto=true; mideEsc(); datosPortada(true); if(!MOV){ total.a(A.totals().all,true); toca(400); return; }
+  if(abierto) return; abierto=true; leeMeta(); mideEsc(); datosPortada(true); if(!MOV){ total.a(A.totals().all,true); toca(400); return; }
   E.h=(ESC.hz)/HH; E.sx=(ESC.left+SOL.x)/HH; E.sy=E.h+.1; E.tor=0; E.nub=.1; SOL.salta=true; total.k=.0026; total.a(0,true); total.a(A.totals().all); toca(4200);
   setTimeout(function(){ SOL.salta=false; total.k=.0075; avisa(); },3200);
 };
@@ -655,6 +654,15 @@ barco.onclick=function(){ abreMeta(); };
 var PM=null;
 function numero(s){ return parseInt(String(s).replace(/\D/g,""),10)||0; }
 function mil(n){ return n?String(n).replace(/\B(?=(\d{3})+$)/g,"."):""; }
+/* la meta vive en settings/meta, así se ve en todos tus equipos. Quitarla la deja en cero: así otro equipo
+   con una copia vieja no la revive. La copia local sirve mientras cargan los datos */
+var metaSub=false;
+function subeMeta(m){ guarda1("meta",m); if(S.db) S.db.collection("settings").doc("meta").set(m?{nombre:m.nombre,monto:m.monto,aporte:m.aporte,tasa:m.tasa,updatedAt:new Date().toISOString()}:{monto:0,updatedAt:new Date().toISOString()}).catch(function(){}); }
+function leeMeta(){
+  if(!(S.settings||[]).length) return; var d=S.settings.filter(function(x){ return x&&x.__id==="meta"; })[0];
+  if(!d){ if(META&&abierto&&!metaSub){ metaSub=true; subeMeta(META); } return; }
+  var n=A.num(d.monto)>0?{nombre:String(d.nombre||""),monto:A.num(d.monto),aporte:A.num(d.aporte)||0,tasa:A.num(d.tasa)||0}:null;
+  if(JSON.stringify(n)!==JSON.stringify(META)){ META=n; guarda1("meta",n); if(abierto&&!MODO) navega(A.totals().all); } }
 function abreMeta(){
   if(MODO||FI) return; var t=A.totals().all; if(!(t>0)) return; MODO="meta"; H.classList.add("simula"); vi.scrollTo({top:0,behavior:MOV?"smooth":"auto"}); A.open();
   var ap0=0; (S.settings||[]).forEach(function(x){ var m=A.num(x&&x.monthlyClp); if(m>ap0) ap0=m; }); var M=META?{nombre:META.nombre,monto:META.monto,aporte:META.aporte,tasa:META.tasa}:{nombre:"",monto:0,aporte:ap0||100000,tasa:4};
@@ -662,7 +670,7 @@ function abreMeta(){
   var ra=el("input",{type:"range",min:0,max:Math.max(1000000,M.aporte*2),step:10000,value:M.aporte}), ou=el("output"), res=el("p",{class:"res","aria-live":"polite"}), chips=el("div",{class:"chips"}), via=el("div",{class:"via","aria-hidden":"true"},[el("i",{},[barcoSVG()])]);
   ra.style.setProperty("--cero","0%");
   var x=el("button",{class:"dx",type:"button","aria-label":"Cerrar",style:"top:14px"},[svg(CERRAR)]), tc=el("div",{class:"tc"},[el("div",{class:"asa"}),el("h3",{text:"Tu meta"})]), li=el("button",{class:"lbtn",type:"button",text:"Guardar y zarpar"}), qu=el("button",{class:"quita",type:"button",text:"Quitar meta"}); qu.hidden=!META;
-  var p=el("div",{class:"torm meta",role:"dialog","aria-label":"Tu meta"},[tc,el("div",{class:"dos"},[el("label",{},[el("span",{text:"¿Para qué?"}),no]),el("label",{},[el("span",{text:"¿Cuánto? (CLP)"}),mo])]),via,res,el("label",{class:"mando"},[el("span",{},[D.createTextNode("Aportas al mes"),ou]),ra]),el("div",{class:"tit",text:"Rentabilidad al año, sobre la inflación"}),chips,el("p",{class:"pie",text:"Supone que todo rinde lo mismo cada año. En la vida real hay años malos y puedes demorarte más. La meta queda guardada solo en este equipo."}),el("div",{class:"fila"},[li,qu]),x]);
+  var p=el("div",{class:"torm meta",role:"dialog","aria-label":"Tu meta"},[tc,el("div",{class:"dos"},[el("label",{},[el("span",{text:"¿Para qué?"}),no]),el("label",{},[el("span",{text:"¿Cuánto? (CLP)"}),mo])]),via,res,el("label",{class:"mando"},[el("span",{},[D.createTextNode("Aportas al mes"),ou]),ra]),el("div",{class:"tit",text:"Rentabilidad al año, sobre la inflación"}),chips,el("p",{class:"pie",text:"Supone que todo rinde lo mismo cada año. En la vida real hay años malos y puedes demorarte más. La meta queda guardada en tu cuenta."}),el("div",{class:"fila"},[li,qu]),x]);
   function calc(){ var v=t, m=0, q=Math.pow(1+M.tasa/100,1/12), g=M.monto; ou.textContent=A.clp(M.aporte); A.clear(res); via.firstChild.style.left="calc("+lim(g?t/g:0,0,1)*100+"% - "+lim(g?t/g:0,0,1)*34+"px)"; li.disabled=!g;
     [].forEach.call(chips.children,function(b){ b.setAttribute("aria-pressed",+b.getAttribute("data-a")===M.tasa?"true":"false"); });
     if(!g){ res.textContent="Escribe un monto y te muestro cuánto falta."; return; } if(t>=g){ res.appendChild(el("b",{text:"Ya llegaste. "})); res.appendChild(D.createTextNode("Tienes "+A.clp(t)+".")); return; }
@@ -671,8 +679,8 @@ function abreMeta(){
     res.appendChild(el("b",{text:"Llegarías en "+FY.format(f)+", en "+du+". "})); res.appendChild(D.createTextNode("Llevas "+A.pct(t/g*100)+". De lo que falta, "+A.clp(Math.min(g-t,M.aporte*m))+" saldría de tus aportes"+(M.tasa&&g-t>M.aporte*m?" y "+A.clp(g-t-M.aporte*m)+" de la rentabilidad.":"."))); }
   [["Nada",0],["4%, prudente",4],["7%, como la bolsa a largo plazo",7]].forEach(function(c){ var b=el("button",{type:"button","data-a":c[1],text:c[0]}); b.onclick=function(){ M.tasa=c[1]; A.pick(); calc(); }; chips.appendChild(b); });
   mo.oninput=function(){ M.monto=Math.min(numero(mo.value),1e12); mo.value=mil(M.monto); calc(); }; no.oninput=function(){ M.nombre=no.value.trim(); }; ra.oninput=function(){ M.aporte=+ra.value; calc(); };
-  li.onclick=function(){ META=M; guarda1("meta",M); cierraMeta(); bx=null; barco.style.transition="none"; barco.style.transform="translate3d("+xBarco(0)+"px,0,0)"; void barco.offsetWidth; barco.style.transition=""; bx=-1; setTimeout(function(){ navega(A.totals().all); salpica(cen[2],1.4); },380); };
-  qu.onclick=function(){ META=null; guarda1("meta",null); cierraMeta(); navega(A.totals().all); }; x.onclick=cierraMeta; tirar(tc,p,cierraMeta,false); D.body.appendChild(p); PM={n:p,foco:D.activeElement}; calc(); void p.offsetWidth; p.classList.add("on"); enfoca(p);
+  li.onclick=function(){ META=M; subeMeta(M); cierraMeta(); bx=null; barco.style.transition="none"; barco.style.transform="translate3d("+xBarco(0)+"px,0,0)"; void barco.offsetWidth; barco.style.transition=""; bx=-1; setTimeout(function(){ navega(A.totals().all); salpica(cen[2],1.4); },380); };
+  qu.onclick=function(){ META=null; subeMeta(null); cierraMeta(); navega(A.totals().all); }; x.onclick=cierraMeta; tirar(tc,p,cierraMeta,false); D.body.appendChild(p); PM={n:p,foco:D.activeElement}; calc(); void p.offsetWidth; p.classList.add("on"); enfoca(p);
 }
 function cierraMeta(){ var t=PM; if(!t) return; PM=null; if(D.activeElement&&D.activeElement.blur) D.activeElement.blur(); t.n.style.transform=""; t.n.classList.remove("on"); H.classList.remove("simula"); MODO=""; toca(1500); setTimeout(function(){ t.n.remove(); },520); }
 
@@ -718,7 +726,7 @@ function cierraMareas(){ var m=MA; if(!m) return; MA=null; MODO=""; tapado=false
 var BU=null, BOL=null, BOLP=null;
 function plano(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
 /* directorio de la bolsa de EE. UU. (scripts/bolsa.py): solo nombres, ordenado por tamaño. Se baja al abrir el buscador */
-function bolsa(){ return BOLP||(BOLP=fetch("prueba/bolsa.json").then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
+function bolsa(){ return BOLP||(BOLP=fetch("vivo/bolsa.json").then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
   var o=[]; [["acciones",""],["etf","ETF"]].forEach(function(k){ j[k[0]].split("\n").forEach(function(l,n){ var a=l.split("|"); o.push({tk:a[0],n:a[1],t:k[1],i:k[1]&&n<45?n*8:o.length,z:plano(a[0]+" "+a[1]+" "+(a[2]||"")),zn:plano(a[1])}); }); }); return BOL=o; }).catch(function(){ BOLP=null; return null; })); }
 function abreBusca(){
   if(MODO||FI||BU) return; A.open(); MODO="busca"; var inp=el("input",{type:"search","aria-label":"Buscar",autocomplete:"off",autocapitalize:"off",spellcheck:"false",enterkeyhint:"search"}), out=el("div",{class:"bres"}), x=el("button",{class:"bx",type:"button",text:"Cerrar"}), solo=false, tope=12, falla=false;

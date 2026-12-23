@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arma prueba/bolsa.json: el directorio de acciones y ETF de EE. UU. que usa el buscador.
+"""Arma vivo/bolsa.json: el directorio de acciones y ETF de EE. UU. que usa el buscador.
 
 Solo nombres y tickers. Los precios de estas listas llegan atrasados varios días, así que no se usan.
 Fuentes públicas: rreichel3/US-Stock-Symbols (lista del Nasdaq) y JerBouma/FinanceDatabase (ETF, licencia MIT).
@@ -43,6 +43,6 @@ for r in csv.DictReader(io.StringIO(bz2.decompress(etf).decode())):
 ets.sort()
 assert len(acc) > 4000 and len(ets) > 3000, (len(acc), len(ets))
 def lin(x): return "\n".join("|".join([t, n] + ([ALIAS[t]] if t in ALIAS else [])) for _, t, n in x)
-p = pathlib.Path(__file__).resolve().parent.parent / "prueba/bolsa.json"
+p = pathlib.Path(__file__).resolve().parent.parent / "vivo/bolsa.json"
 p.write_text(json.dumps({"fecha": date.today().isoformat(), "acciones": lin(acc), "etf": lin(ets)}, ensure_ascii=False, separators=(",", ":")))
 print(len(acc), "acciones,", len(ets), "ETF,", p.stat().st_size // 1024, "KB")

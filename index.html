@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dashboard</title>
-<script>document.documentElement.classList.add("pager");
+<script>document.documentElement.classList.add("pager","lab");
 try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -256,6 +256,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   .na>.neon .nt{stroke:color-mix(in srgb,var(--nc) 45%,transparent)}
   .nz{border-color:transparent!important;--nc:var(--sec,var(--accent))}
 </style>
+<link rel="stylesheet" href="vivo/vivo.css">
 </head>
 <body>
 
@@ -2585,6 +2586,12 @@ function renderWatch(){
 }
 
 var RAF=0;
+/* lo que la capa viva (vivo/vivo.js: cielo, barra de agua, fichas, meta, mareas, buscador) usa de la app */
+window.LAB={S:S,totals:totals,holdValue:holdValue,fxRate:fxRate,closesOf:closesOf,annualVol:annualVol,dailyVol:dailyVol,chat:function(t){ chatOpen(t); },num:num,
+  clp:clp,usd:usd,pct:pct,coin:coin,el:el,clear:clear,dstr:dstr,acctClp:acctClp,clpToday:clpToday,isUf:isUf,dailyEarn:dailyEarn,
+  logoColor:logoColor,vivid:vivid,latestGuide:latestGuide,G_ROLE:function(k){ return G_ROLE[k]; },show:function(v){ show(v); },
+  sel:function(tk){ SEL.tk=tk; renderAll(); },pick:function(){ sfxPick(); },tick:function(){ sfxTick(); },open:function(){ sfxOpen(); },
+  closed:function(){ return LOAD.closed; }};
 function scheduleRender(){ if(RAF) return; RAF=requestAnimationFrame(function(){ RAF=0; renderAll(); }); }
 /* ───────── render: sectores ───────── */
 var SECT_ES={"Technology":"Tecnología","Information Technology":"Tecnología","Communication Services":"Comunicaciones",
@@ -3129,7 +3136,7 @@ function gastosContext(){
     cuenta_vista:bank?{nombre:bank.name||null, saldo_estimado_clp:isFinite(bb.bal)?Math.round(bb.bal):null, saldo_banco_clp:num(bank.balance), saldo_banco_fecha:bank.asof||null}:null};
 }
 
-function renderAll(){ if(RAF){ cancelAnimationFrame(RAF); RAF=0; } renderHead(); renderDistro(); renderPositions(); renderSectors(); renderAccounts(); renderGastos(); renderWatch(); renderRisk(); renderPick(); renderBrief(); renderCongress(); renderLists(); renderGuide(); renderHoy(); renderPheads(); invFill(); }
+function renderAll(){ if(RAF){ cancelAnimationFrame(RAF); RAF=0; } renderHead(); renderDistro(); renderPositions(); renderSectors(); renderAccounts(); renderGastos(); renderWatch(); renderRisk(); renderPick(); renderBrief(); renderCongress(); renderLists(); renderGuide(); renderHoy(); renderPheads(); invFill(); if(window.LABR) LABR(); }
 
 /* ───────── guía del portafolio ─────────
    La escribe la tarea programada (col "guides", id = fecha) a partir de pick/guide.py.
@@ -4188,6 +4195,7 @@ function loadClose(){
     var bars=document.getElementById("bars"); if(bars) MOTION.segPlay(bars);
   }
   if(SND.on){ fanfare(); startMusic(12000); }
+  if(window.LABO) LABO();
 }
 (function(){
   function wire(id){
@@ -4422,12 +4430,13 @@ function docData(d){
 
 })();
 </script>
+<script src="vivo/vivo.js" onerror="document.documentElement.classList.remove('lab')"></script>
 <script>
 /* app instalable: guarda la pagina para abrir sin conexion.
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v65";
+var APPV = "v66";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

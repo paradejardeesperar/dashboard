@@ -103,38 +103,47 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   .modalbody p{font-size:14.5px;line-height:1.65;color:var(--dim);margin-bottom:12px}
   .modalbody p:last-child{margin-bottom:0}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-  /* pantalla de carga */
-  .loadwrap{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
-    padding:var(--sat) var(--sar) var(--sab) var(--sal);background:transparent;
+  /* pantalla de carga: el mar de la portada antes de que amanezca. La D se dibuja sobre el horizonte y el horizonte
+     es el progreso: una línea de luz que se abre desde el centro. --ldhz es la altura del mar en la portada (la pone
+     vivo.js), para que al entrar una pantalla calce con la otra */
+  .loadwrap{--hz:var(--ldhz,56vh);--dt:min(200px,46vw,calc(var(--hz)*.7));--ca:#0a0f26;--cb:#1a1847;--cc:#4b2f6d;--ma:#1b1638;--mb:#070a1a;--lz:#fff;--ltx:#f3f5ff;--lsb:#a9b0d4;
+    position:fixed;inset:0;z-index:200;overflow:hidden;
     transition:opacity .9s cubic-bezier(.33,0,.2,1) .25s,backdrop-filter 1.25s cubic-bezier(.22,.6,.2,1),-webkit-backdrop-filter 1.25s cubic-bezier(.22,.6,.2,1)}
-  /* capa opaca: tapa la app mientras se arma detrás; el desenfoque se enciende recién al entrar, bajo esta capa */
-  .ldcover{position:absolute;inset:0;transition:opacity .8s cubic-bezier(.33,0,.2,1);
-    background:radial-gradient(60% 46% at 50% 40%,rgba(196,96,214,.16),transparent 70%),
-      radial-gradient(70% 50% at 70% 100%,rgba(255,128,150,.08),transparent 70%),var(--bg)}
+  @media(min-width:900px){ .loadwrap{--hz:var(--ldhz,66vh);--dt:min(230px,calc(var(--hz)*.6))} }
+  @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) .loadwrap{--ca:#cfdaf0;--cb:#e4e2f3;--cc:#fbe3dc;--ma:#d6dcee;--mb:#e9edf6;--lz:#d9488f;--ltx:#161c33;--lsb:#535c7a} }
+  html[data-theme="light"] .loadwrap{--ca:#cfdaf0;--cb:#e4e2f3;--cc:#fbe3dc;--ma:#d6dcee;--mb:#e9edf6;--lz:#d9488f;--ltx:#161c33;--lsb:#535c7a}
   .loadwrap.blur{backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15)}
   .loadwrap.gone{opacity:0;pointer-events:none;backdrop-filter:blur(0) saturate(1);-webkit-backdrop-filter:blur(0) saturate(1)}
+  /* capa opaca: tapa la app mientras se arma detrás; el desenfoque se enciende recién al entrar, bajo esta capa */
+  .ldcover{position:absolute;inset:0;background:var(--mb);transition:opacity .85s cubic-bezier(.33,0,.2,1)}
+  .ldcielo,.ldmar,.ldalba,.ldlin,#ldCv,#ldEs{position:absolute;transition:top .6s cubic-bezier(.3,0,.1,1),height .6s cubic-bezier(.3,0,.1,1)}
+  .ldcielo{left:0;right:0;top:0;height:var(--hz);background:linear-gradient(var(--ca),var(--cb) 62%,var(--cc))}
+  .ldmar{left:0;right:0;top:var(--hz);bottom:0;background:linear-gradient(var(--ma),var(--mb) 78%)}
+  /* la claridad crece con la carga */
+  .ldalba{left:50%;top:calc(var(--hz) - 190px);width:max(760px,92vw);height:380px;margin-left:calc(max(760px,92vw)/-2);opacity:0;
+    background:radial-gradient(50% 50% at 50% 50%,rgba(255,150,150,.5),rgba(226,91,176,.24) 42%,transparent);
+    -webkit-mask:linear-gradient(#000 50%,rgba(0,0,0,.38) 50.2%);mask:linear-gradient(#000 50%,rgba(0,0,0,.38) 50.2%)}
+  .ldlin{left:0;right:0;top:var(--hz);height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--lz) 16%,transparent) 25% 75%,transparent)}
+  .ldlin i{position:absolute;left:50%;top:-1px;width:min(620px,84vw);height:2px;margin-left:calc(min(620px,84vw)/-2);transform:scaleX(0);
+    background:linear-gradient(90deg,transparent,#a06be0 14%,#f0669f 32%,var(--lz) 50%,#f0669f 68%,#a06be0 86%,transparent)}
+  .ldlin i+i{height:14px;top:-7px;opacity:.55;filter:blur(7px)}
+  #ldCv,#ldEs{left:50%;width:var(--dt);margin-left:calc(var(--dt)/-2)}
+  #ldCv{height:var(--dt);top:calc(var(--hz) - var(--dt)*.876 - 9px)}
+  #ldEs{height:calc(var(--dt)*.6);top:calc(var(--hz) + 6px);opacity:.5;-webkit-mask:linear-gradient(#000,transparent 92%);mask:linear-gradient(#000,transparent 92%)}
+  .ldtx{position:absolute;left:0;right:0;bottom:calc(var(--sab) + max(30px,8.5vh));text-align:center;animation:ldIn .9s ease .25s both}
+  .ldtx b{display:block;font-size:19px;font-weight:680;letter-spacing:-.01em;color:var(--ltx)}
+  .ldtx span{display:block;margin-top:5px;font-size:14.5px;color:var(--lsb);transition:opacity .3s ease}
+  @media(max-height:500px){ .ldtx{bottom:calc(var(--sab) + 20px)} .ldtx b{font-size:16px} .ldtx span{margin-top:2px;font-size:13px} }
+  @keyframes ldIn{from{opacity:0;transform:translateY(8px)}}
+  /* al entrar: la línea se abre de lado a lado y queda de horizonte mientras la app aparece detrás */
   .loadwrap.gone .ldcover{opacity:0}
-  .loadcard{position:relative;transition:transform .75s cubic-bezier(.4,0,.2,1),opacity .55s ease;animation:ldIn .6s ease both}
-  @keyframes ldIn{from{opacity:0;transform:scale(.97)}}
-  .loadwrap.gone .loadcard{transform:scale(1.06);opacity:0}
-  .loadcard{width:min(420px,88vw);text-align:center}
-  .ldD{display:block;width:200px;height:200px;margin:0 auto}
-  .ldlogo{margin-top:14px;font-size:22px;font-weight:800;letter-spacing:.42em;padding-left:.42em;line-height:1;
-    background:linear-gradient(90deg,#9aa6ff,#d77be8 50%,#ff8f9d);-webkit-background-clip:text;background-clip:text;color:transparent;
-    opacity:0;transform:translateY(8px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
-  .ldlogo.on{opacity:1;transform:none}
-  .ldbarw{margin-top:26px;height:14px;border-radius:999px;background:var(--panel2);
-    border:1px solid var(--line);overflow:hidden}
-  .ldbar{display:block;height:100%;width:0;border-radius:999px;
-    background:linear-gradient(90deg,var(--accent),var(--moneyc))}
-  .ldfoot{display:flex;justify-content:flex-end;margin-top:9px;font-size:12.5px;color:var(--faint);
-    font-variant-numeric:tabular-nums}
-  .ldgo{margin-top:24px;width:100%;padding:15px 18px;border:0;border-radius:13px;font-size:17px;
-    font-weight:800;letter-spacing:.09em;background:var(--moneyc);color:#06220a;
-    box-shadow:0 5px 0 color-mix(in srgb,var(--moneyc) 55%,#000);cursor:pointer}
-  .ldgo:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--moneyc) 55%,#000)}
-  .ldsnd{margin-top:16px;background:none;border:1px solid var(--line);border-radius:999px;
-    padding:6px 15px;font-size:12.5px;color:var(--dim);cursor:pointer}
+  .loadwrap #ldCv,.loadwrap #ldEs{transition:top .6s cubic-bezier(.3,0,.1,1),opacity .5s ease,transform .7s cubic-bezier(.4,0,.2,1)}
+  .loadwrap.gone #ldCv{opacity:0;transform:translateY(-14px)} .loadwrap.gone #ldEs{opacity:0;transform:translateY(10px)}
+  .loadwrap.gone .ldtx{opacity:0;animation:none;transition:opacity .28s ease}
+  .loadwrap.gone .ldlin i{transform:scaleX(2.6)!important;transition:transform .8s cubic-bezier(.3,0,.1,1)}
+  /* botones de Ajustes */
+  .ldsnd{margin-top:16px;min-height:40px;background:none;border:1px solid var(--line);border-radius:999px;
+    padding:8px 17px;font-size:12.5px;color:var(--dim);cursor:pointer}
   .ldsnd:hover{color:var(--tx);border-color:var(--accent)}
   /* login: tapa todo hasta que hay sesion */
   .authwrap{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;
@@ -448,14 +457,11 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
 </div>
 
 <div class="loadwrap" id="loader">
-  <div class="ldcover"></div>
-  <div class="loadcard">
-    <canvas class="ldD" id="ldCv" aria-hidden="true"></canvas>
-    <div class="ldlogo">DASHBOARD</div>
-    <div class="ldbarw"><i class="ldbar" id="ldBar"></i></div>
-    <div class="ldfoot"><span id="ldPct">0%</span></div>
-    <button class="ldsnd" id="ldSnd" type="button" aria-pressed="false">Sonido: apagado</button>
-  </div>
+  <div class="ldcover"><div class="ldcielo"></div><div class="ldmar"></div><div class="ldalba" id="ldAlba"></div></div>
+  <canvas id="ldEs" aria-hidden="true"></canvas>
+  <canvas id="ldCv" aria-hidden="true"></canvas>
+  <div class="ldlin" aria-hidden="true"><i></i><i></i></div>
+  <div class="ldtx" role="status"><b id="ldHola">Dashboard</b><span id="ldMsg">Abriendo tu cartera</span></div>
 </div>
 
 <div class="modalwrap" id="modal" data-lenis-prevent hidden>
@@ -536,7 +542,6 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .rbtn,.hidebtn{min-height:38px;padding:7px 13px}
     .del{min-width:40px;min-height:40px;margin:-8px -8px -8px 0}
     .leadlbl{padding:5px 9px}
-    .ldsnd{min-height:40px;padding:8px 17px}
   }
   /* en el telefono el hover queda pegado despues de tocar: solo en mouse */
   @media(hover:none){
@@ -3732,7 +3737,7 @@ function setSnd(on){
   SND.on=!!on;
   try{ localStorage.setItem("mesa_snd", SND.on?"1":"0"); }catch(e){}
   var lbl="Sonido: "+(SND.on?"encendido":"apagado");
-  ["ldSnd","stSnd"].forEach(function(id){
+  ["stSnd"].forEach(function(id){
     var b=document.getElementById(id);
     if(b){ b.textContent=lbl; b.setAttribute("aria-pressed",SND.on?"true":"false"); }
   });
@@ -4034,8 +4039,8 @@ window.addEventListener("hashchange",function(){ show(location.hash.slice(1)); }
 var LD={done:false};
 (function(){
   var cv=document.getElementById("ldCv"); if(!cv||!cv.getContext){ LD.done=true; return; }
-  var CSS=Math.round(Math.min(200,window.innerWidth*0.46)), dpr=Math.min(3,window.devicePixelRatio||1), N=Math.round(CSS*dpr), k=N/1125;
-  cv.style.width=cv.style.height=CSS+"px"; cv.width=cv.height=N;
+  var CSS=Math.round(cv.offsetWidth||200), dpr=Math.min(3,window.devicePixelRatio||1), N=Math.round(CSS*dpr), k=N/1125;
+  cv.width=cv.height=N;
   var ctx=cv.getContext("2d"), mk=document.createElement("canvas"); mk.width=mk.height=N; var mx=mk.getContext("2d");
   /* trazos sobre la imagen de 1125 px: tallo, base y curva, barra de arriba, diagonal */
   var SEGS=[["M300 150 L300 985",215],
@@ -4054,7 +4059,13 @@ var LD={done:false};
   /* cuánto del tiempo se lleva cada trazo: la barra de arriba es corta y, a velocidad pareja, salía de golpe */
   var TW=[.24,.34,.16,.26];
   svg.parentNode.removeChild(svg);
-  var img=new Image(), word=document.querySelector(".ldlogo"), DRAW=2100, GLOW=650, t0=0, started=false;
+  var img=new Image(), DRAW=1800, GLOW=520, t0=0;
+  /* el reflejo: la misma D dada vuelta, en tiras que se mecen más mientras más lejos de la orilla */
+  var es=document.getElementById("ldEs"), ec=es.getContext("2d"), EW=Math.round(CSS*Math.min(2,dpr)), EH=Math.round(EW*.6), TIR=46; es.width=EW; es.height=EH;
+  function espejo(T){
+    ec.clearRect(0,0,EW,EH); var base=N*.884, alto=base-N*.1, h=EH/TIR;
+    for(var i=0;i<TIR;i++){ var f=i/TIR, w=EW/200*(.4+f*5.2), x=(Math.sin(f*17-T*2.3)+.5*Math.sin(f*41+T*1.6))*w;
+      ec.drawImage(cv,0,base-alto*(f+1/TIR),N,alto/TIR,x,i*h,EW,h+.6); } }
   function ease(x){ return -(Math.cos(Math.PI*x)-1)/2; }
   function frame(p,glow){
     var acc=0, si=0; while(si<SEGS.length-1&&p>acc+TW[si]){ acc+=TW[si]; si++; }
@@ -4084,20 +4095,20 @@ var LD={done:false};
   function loop(ts){
     if(!t0) t0=ts;
     var e=ts-t0, p=Math.min(1,e/DRAW), gl=Math.max(0,Math.min(1,(e-DRAW+150)/GLOW));
-    frame(ease(p),gl<1?Math.sin(gl*Math.PI/2):1);
-    if(e>DRAW*.72&&word) word.classList.add("on");
-    if(e<DRAW+GLOW){ requestAnimationFrame(loop); return; }
-    LD.done=true; if(typeof loadKick==="function") loadKick();
+    if(!LD.done) frame(ease(p),gl<1?Math.sin(gl*Math.PI/2):1); /* ya dibujada, solo se mueve el agua */
+    if(!LD.done&&e>=DRAW+GLOW){ LD.done=true; if(typeof loadKick==="function") loadKick(); }
+    espejo(e/1000);
+    if(LOAD&&LOAD.closed){ if(!LD.fin) LD.fin=ts; if(ts-LD.fin>700) return; }
+    requestAnimationFrame(loop);
   }
   function visible(){ var a=document.querySelector(".authwrap"); return !(a&&!a.hidden&&a.offsetParent!==null&&getComputedStyle(a).display!=="none"); }
-  function wait(){ if(LOAD&&LOAD.closed){ LD.done=true; return; } if(visible()){ started=true; requestAnimationFrame(loop); } else setTimeout(wait,120); }
+  function wait(){ if(LOAD&&LOAD.closed){ LD.done=true; return; } if(visible()) requestAnimationFrame(loop); else setTimeout(wait,120); }
   function go(){
-    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){ frame(1,1); if(word) word.classList.add("on"); LD.done=true; return; }
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){ frame(1,1); espejo(0); LD.done=true; return; }
     wait();
   }
-  img.onload=go; img.onerror=function(){ LD.done=true; if(word) word.classList.add("on"); };
+  img.onload=go; img.onerror=function(){ LD.done=true; };
   img.src="icons/logo-d.webp";
-  window.__ldRestart=function(){ t0=0; LD.done=false; if(word) word.classList.remove("on"); requestAnimationFrame(loop); };
   setTimeout(function(){ LD.done=true; },9000); /* nunca retiene la app más de la cuenta */
 })();
 
@@ -4105,16 +4116,23 @@ var LD={done:false};
 var LOAD={done:0, total:15, ready:false, closed:false, seen:{}, shown:0, raf:0, last:0};
 /* la barra no salta: avanza a un ritmo máximo (la carrera completa dura al menos LOAD_MIN ms), sigue a los datos
    que van llegando hasta el 92% y el último tramo lo recorre cuando todo está listo. Al tocar 100% se entra, sin espera. */
-var LOAD_MIN=2100;
+var LOAD_MIN=1900;
+/* el alto del mar de la última vez, si la pantalla es la misma: así la línea nace en su lugar */
+try{ (function(){ var h=JSON.parse(localStorage.getItem("mesa_hz")||"null"); if(h&&h[0]===innerWidth&&h[1]===innerHeight) document.documentElement.style.setProperty("--ldhz",h[2]+"px"); })(); }catch(e){}
+var LDL=document.querySelectorAll(".ldlin i"), LDA=document.getElementById("ldAlba");
 function loadPaint(){
-  var bar=document.getElementById("ldBar"), pe=document.getElementById("ldPct"), p=LOAD.shown;
-  if(bar) bar.style.width=p.toFixed(2)+"%";
-  if(pe) pe.textContent=Math.floor(p)+"%";
+  var p=LOAD.shown/100, x="scaleX("+p.toFixed(4)+")";
+  LDL[0].style.transform=LDL[1].style.transform=x; LDA.style.opacity=(.12+.88*p*p).toFixed(3);
 }
+(function(){
+  var h=new Date().getHours(), m=document.getElementById("ldMsg");
+  document.getElementById("ldHola").textContent=h>=6&&h<12?"Buenos días":h>=12&&h<20?"Buenas tardes":"Buenas noches";
+  setTimeout(function(){ if(!LOAD.ready) { m.style.opacity=0; setTimeout(function(){ m.textContent="Está tardando más de lo normal"; m.style.opacity=""; },300); } },3500);
+})();
 function loadLoop(ts){
   LOAD.raf=0; if(LOAD.closed) return;
   var dt=LOAD.last?Math.min(64,ts-LOAD.last):16; LOAD.last=ts;
-  var target=LOAD.ready?100:Math.min(92,LOAD.done/LOAD.total*92);
+  var target=LOAD.ready?100:Math.min(92,14+LOAD.done/LOAD.total*78);
   var gap=target-LOAD.shown;
   if(gap>0){ var step=Math.max(dt*100/LOAD_MIN*Math.min(1,0.35+gap/30), 0.02); LOAD.shown=Math.min(target,LOAD.shown+step); }
   loadPaint();
@@ -4202,7 +4220,7 @@ function loadClose(){
     var b=document.getElementById(id);
     if(b) b.onclick=function(){ setSnd(!SND.on); if(SND.on) sfxPick(); };
   }
-  wire("ldSnd"); wire("stSnd");
+  wire("stSnd");
   setSnd(SND.on);
   loadKick();
   setTimeout(loadReady, 7000);
@@ -4436,7 +4454,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v66";
+var APPV = "v67";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

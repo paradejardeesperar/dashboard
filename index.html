@@ -996,8 +996,11 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
       border-radius:999px;font-size:13px;font-weight:650}
     .rname{margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
     .rnh{font-size:14px;color:var(--dim);font-weight:650;margin-bottom:9px}
-    .rnrow{font-size:14.5px;padding:6px 0;color:var(--tx);line-height:1.55}
-    .rnrow i{font-style:normal;color:var(--dim);font-size:12px}
+    .rnrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;padding:10px 0;font-size:15.5px;line-height:1.45} .rnrow p{color:var(--dim);font-size:15px} .rnrow .sg{width:10px;height:10px;margin-top:7px;border-radius:50%;background:var(--faint)} .rnrow .sg.b{background:var(--up)} .rnrow .sg.s{background:var(--dn)}
+    .cbal h3{font-size:19px;font-weight:700;line-height:1.25;letter-spacing:-.01em} .cbar{display:flex;gap:3px;height:12px;margin:14px 0 10px} .cbar i{border-radius:5px;background:var(--up)} .cbar .s{background:var(--dn)} .cleg{display:flex;justify-content:space-between;font-size:15px;color:var(--dim)} .cleg b{font-family:var(--money);font-weight:400;font-size:22px} .cleg .up{color:var(--up)} .cleg .dn{color:var(--dn)}
+    .trow.cr{width:100%;grid-template-columns:auto minmax(0,1fr) 74px minmax(96px,auto);border-width:0 0 1px;background:none;color:var(--tx);text-align:left;min-height:62px} .cr small{display:block;font-size:14px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .crn{min-width:0} .crn b{font-size:16px} .crt{text-align:right;font-variant-numeric:tabular-nums} .crt b{font-size:15px;font-weight:600}
+    .crx{position:relative;height:10px;background:linear-gradient(var(--line),var(--line)) 50%/1px 100% no-repeat} .crx i{position:absolute;top:0;bottom:0;border-radius:4px} .crx .s{right:calc(50% + 2px);background:var(--dn)} .crx .b{left:calc(50% + 2px);background:var(--up)}
+    @media(max-width:480px){ .trow.cr{grid-template-columns:auto minmax(0,1fr) auto} .crx{display:none} }
     .rnrow a{color:var(--accent);text-decoration:none;font-size:12px}
     .disc{padding:14px 17px;font-size:12.5px;color:var(--faint);line-height:1.6;border-top:1px solid var(--line)}
   </style>
@@ -1033,6 +1036,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .glr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:center;padding:6px 0;font-size:16px;font-weight:600} .glr .coin{box-shadow:0 0 0 2.5px var(--c)} .glr small{margin-left:8px;color:var(--faint);font-size:14.5px;font-weight:500} .glr b{font-weight:650;font-variant-numeric:tabular-nums}
     .gmon p{font-size:15px;color:var(--dim);margin-top:8px;line-height:1.55}
     .gpos{display:flex;flex-direction:column}
+    .ggr{display:flex;align-items:center;gap:10px;margin:20px 0 4px;font-size:15.5px;font-weight:650;color:var(--dim)} .ggr i{width:10px;height:10px;border-radius:50%;background:var(--faint)} .ggr.acumular i{background:var(--up)} .ggr.salir i{background:var(--dn)} .ggr.recortar i{background:var(--warn)} .ggr.mantener i{background:var(--k4)} .ggr:first-child{margin-top:8px}
     .gp{border-bottom:1px solid var(--line)}
     .gp:last-child{border-bottom:0}
     .gp summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 2px}
@@ -1083,6 +1087,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .pk-sc div span{display:block;font-size:13px;color:var(--dim);font-weight:700}
     .pk-sc div em{display:block;height:6px;border-radius:3px;background:var(--panel2);margin-top:6px;overflow:hidden}
     .pk-sc div em i{display:block;height:100%;border-radius:3px;background:var(--bar)}
+    .pk-alt .pkr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:56px;padding:6px 0;text-align:left;text-decoration:none;font-weight:500} .pkr b{display:block;font-size:16px} .pkr small{display:block;font-size:14.5px;line-height:1.35;color:var(--dim)}
     .pk-p{font-size:15.5px;line-height:1.62;margin:0 0 11px}
     .pk-h{font-size:17px;font-weight:680;margin:24px 0 8px}
     .pk-li{font-size:15.5px;line-height:1.55;padding:5px 0 5px 17px;position:relative}
@@ -1091,8 +1096,6 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .pk-inv{margin-top:16px;padding:13px 15px;border-radius:14px;font-size:15px;line-height:1.5;
       background:color-mix(in srgb,var(--dn) 12%,transparent);color:var(--tx)}
     .pk-alt{display:flex;flex-wrap:wrap;gap:7px}
-    .pk-alt span{font-size:12.5px;padding:5px 10px;border-radius:999px;background:var(--panel2);color:var(--dim);line-height:1.35}
-    .pk-alt b{color:var(--tx);margin-right:4px}
     .pk-hist .trow b.up{color:var(--up)} .pk-hist .trow b.dn{color:var(--dn)}
     .pk-so{padding:11px 13px;border-radius:11px;background:color-mix(in srgb,var(--panel2) 70%,transparent)}
     .pk-so-t{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -2113,7 +2116,8 @@ function renderPick(){
   });
   box.appendChild(sw);
 
-  (Array.isArray(p.thesis)?p.thesis:[]).forEach(function(t){ box.appendChild(el("p",{class:"pk-p",text:String(t)})); });
+  var th=(Array.isArray(p.thesis)?p.thesis:[]).filter(Boolean); if(th[0]) box.appendChild(tkText(el("p",{class:"pk-p"}),th[0]));
+  if(th.length>1){ var td=el("details",{class:"mas",style:"margin-top:0"},[el("summary",{text:"Leer el análisis"})]); th.slice(1).forEach(function(t){ td.appendChild(tkText(el("p",{class:"pk-p"}),t)); }); box.appendChild(td); }
   function list(title, arr, cls){
     if(!Array.isArray(arr)||!arr.length) return;
     box.appendChild(el("div",{class:"pk-h",text:title}));
@@ -2147,12 +2151,14 @@ function renderPick(){
   if(ru.length){
     box.appendChild(el("div",{class:"pk-h",text:"También en el radar"}));
     var alt=el("div",{class:"pk-alt"});
-    ru.forEach(function(r){ var s=el("span",{}); s.appendChild(el("b",{text:String(r.ticker||"")})); s.appendChild(document.createTextNode(String(r.reason||""))); alt.appendChild(s); });
+    ru.forEach(function(r){ var k=String(r.ticker||"").toUpperCase(); alt.appendChild(el("button",{type:"button",class:"tkl pkr nz","data-tk":k},[coin(k,null,32),el("span",{},[el("b",{text:k}),el("small",{text:String(r.reason||"")})])])); });
     box.appendChild(alt);
   }
   var hist=all.slice(1,11);
   if(hist.length){
     box.appendChild(el("div",{class:"pk-h",text:"Cómo les fue a los anteriores"}));
+    var med=hist.map(pickRet).filter(function(r){ return r&&isFinite(r.r)&&isFinite(r.b); }), gan=med.filter(function(r){ return r.r>r.b; }).length;
+    if(med.length>2) box.appendChild(el("p",{class:"pk-p",text:(gan?gan:"Ninguno")+" de "+med.length+(gan===1?" le ganó":gan?" le ganaron":" le ganó")+" al S&P 500 hasta ahora. Son pocas semanas para sacar conclusiones."}));
     var hw=el("div",{class:"pk-hist"});
     hist.forEach(function(h){
       var r=pickRet(h);
@@ -2175,7 +2181,8 @@ function renderPick(){
 }
 
 /* ───────── render: congreso ───────── */
-function isBuy(side){ var s=String(side||"").toLowerCase(); return s.indexOf("buy")>=0 || s.indexOf("purchase")>=0; }
+/* la Cámara marca P (purchase) compra, S o "S (partial)" venta y E canje */
+function sideOf(x){ var t=String(x||"").trim().toLowerCase(); return /^p\b|buy|purchase|compra/.test(t)?"b":/^e\b|exchange|canje/.test(t)?"x":"s"; }
 function isNotable(name){
   var n=String(name||"").toLowerCase();
   for(var i=0;i<NOTABLE.length;i++){ if(n.indexOf(NOTABLE[i])>=0) return true; }
@@ -2207,46 +2214,37 @@ function renderCongress(){
     box.appendChild(el("div",{class:"empty",text:"Sin declaraciones cargadas todavía. El refresco programado lee el índice del House Clerk."}));
   } else {
     var rpt=el("div",{class:"rpt"});
-    var byTk={}, noTk=0, buys=0, sells=0, docs={}, dMin=null, dMax=null;
+    var byTk={}, noTk=0, buys=0, sells=0, docs={}, dMin=null, dMax=null, mxo=1;
 
     S.congress.forEach(function(c){
-      var buy=isBuy(c.side);
-      if(buy) buys++; else sells++;
+      var sd=sideOf(c.side), buy=sd==="b";
+      if(buy) buys++; else if(sd==="s") sells++;
       if(c.docId) docs[String(c.docId)]=true;
       var td=String(c.tradeDate||"");
       if(td){ if(!dMin||td<dMin) dMin=td; if(!dMax||td>dMax) dMax=td; }
       var tk=c.ticker?String(c.ticker).toUpperCase():"";
       if(!tk){ noTk++; return; }
       var e=byTk[tk] || (byTk[tk]={tk:tk, company:String(c.company||""), b:0, s:0, lo:0, hi:0, open:false});
-      if(buy) e.b++; else e.s++;
+      if(sd==="x") return; if(buy) e.b++; else e.s++; mxo=Math.max(mxo,e.b,e.s);
       var bd=parseBand(c.amountRange);
       if(isFinite(bd.lo)) e.lo+=bd.lo;
       if(isFinite(bd.hi)) e.hi+=bd.hi; else if(isFinite(bd.lo)) e.open=true;
     });
 
-    rpt.appendChild(el("div",{class:"rsum"},[
-      el("div",{class:"rsc"},[el("span",{text:"Operaciones"}),el("b",{text:String(S.congress.length)})]),
-      el("div",{class:"rsc"},[el("span",{text:"Compras"}),el("b",{class:"up",text:String(buys)})]),
-      el("div",{class:"rsc"},[el("span",{text:"Ventas"}),el("b",{class:"dn",text:String(sells)})])
-    ]));
-
-    var list=[]; for(var k in byTk) list.push(byTk[k]);
+    var dif=buys-sells, tt=buys+sells||1;
+    rpt.appendChild(el("div",{class:"cbal"},[el("h3",{text:Math.abs(dif)<=tt*.06?"Compraron casi lo mismo que vendieron":dif>0?"Compraron más de lo que vendieron":"Vendieron más de lo que compraron"}),
+      el("div",{class:"cbar",role:"img","aria-label":buys+" compras y "+sells+" ventas"},[el("i",{class:"b",style:"flex:"+buys}),el("i",{class:"s",style:"flex:"+sells})]),
+      el("div",{class:"cleg"},[el("span",{},[el("b",{class:"up",text:String(buys)}),document.createTextNode(buys===1?" compra":" compras")]),el("span",{},[el("b",{class:"dn",text:String(sells)}),document.createTextNode(sells===1?" venta":" ventas")])])]));
+    var list=[]; for(var k in byTk) if(byTk[k].b+byTk[k].s) list.push(byTk[k]);
     list.sort(function(a,b){ return (b.b+b.s)-(a.b+a.s) || b.lo-a.lo; });
+    function fila(e){ var nm=(S.quotes[e.tk]&&S.quotes[e.tk].name)||coName(e.company), p=[]; if(e.b) p.push(e.b+(e.b===1?" compra":" compras")); if(e.s) p.push(e.s+(e.s===1?" venta":" ventas"));
+      return el("button",{type:"button",class:"trow cr nz","data-tk":e.tk,"data-nm":nm,"aria-label":e.tk+": "+p.join(" y ")},[coin(e.tk,null,36),el("span",{class:"crn"},[el("b",{text:e.tk}),el("small",{text:nm})]),
+        el("span",{class:"crx","aria-hidden":"true"},[el("i",{class:"s",style:"width:"+e.s/mxo*50+"%"}),el("i",{class:"b",style:"width:"+e.b/mxo*50+"%"})]),el("span",{class:"crt"},[el("b",{text:p.join(", ")}),el("small",{text:bandText(e.lo,e.hi,e.open)})])]); }
+    var tuyo=list.filter(function(e){ return held[e.tk]; }), otro=list.filter(function(e){ return !held[e.tk]; });
+    if(tuyo.length){ rpt.appendChild(el("div",{class:"gh3",text:"En lo que tú tienes"})); tuyo.forEach(function(e){ rpt.appendChild(fila(e)); }); rpt.appendChild(el("div",{class:"gh3",text:"Lo más movido del resto"})); }
+    list=otro; list.slice(0,SEL.congAll?40:6).forEach(function(e){ rpt.appendChild(fila(e)); });
 
-    list.slice(0,SEL.congAll?40:8).forEach(function(e){
-      var left=el("div",{},[ el("div",{class:"tkb",text:e.tk}) ]);
-      if(e.company) left.appendChild(el("div",{class:"tco",text:coName(e.company)}));
-      var pills=el("div",{class:"bs"});
-      if(e.b) pills.appendChild(el("i",{class:"b",text:e.b+(e.b===1?" compra":" compras")}));
-      if(e.s) pills.appendChild(el("i",{class:"s",text:e.s+(e.s===1?" venta":" ventas")}));
-      if(held[e.tk]) pills.appendChild(el("span",{class:"held",text:"La tienes"}));
-      left.appendChild(pills);
-      rpt.appendChild(el("div",{class:"trow"},[
-        left, el("div",{class:"tamt",text:bandText(e.lo,e.hi,e.open)})
-      ])); rpt.lastChild.setAttribute("data-tk",e.tk); rpt.lastChild.setAttribute("data-nm",coName(e.company));
-    });
-
-    if(list.length>8){ var vt=el("button",{class:"hmore nz",type:"button",text:SEL.congAll?"Ver menos":"Ver más empresas"}); vt.onclick=function(){ SEL.congAll=!SEL.congAll; sfxTick(); renderCongress(); }; rpt.appendChild(vt); }
+    if(list.length>6){ var vt=el("button",{class:"hmore nz",type:"button",text:SEL.congAll?"Ver menos":"Ver más empresas"}); vt.onclick=function(){ SEL.congAll=!SEL.congAll; sfxTick(); renderCongress(); }; rpt.appendChild(vt); }
     if(noTk&&SEL.congAll){
       rpt.appendChild(el("div",{class:"trow"},[
         el("div",{},[ el("div",{class:"tkb",text:"Sin ticker"}),
@@ -2257,14 +2255,11 @@ function renderCongress(){
 
     var fam = S.congress.filter(function(c){ return isNotable(c.member); });
     if(fam.length){
-      var nb=el("div",{class:"rname"},[ el("div",{class:"rnh",text:"Nombres conocidos"}) ]);
-      fam.slice(0,8).forEach(function(c){
-        var r=el("div",{class:"rnrow"});
-        r.appendChild(document.createTextNode(String(c.member||"")+" "));
-        r.appendChild(el("i",{text:(isBuy(c.side)?"compró ":"vendió ")+(c.ticker?String(c.ticker):String(c.company||""))+
-          " · "+String(c.amountRange||"")+" · "+dstr(c.tradeDate)}));
-        nb.appendChild(r);
-      });
+      var nb=el("div",{},[ el("div",{class:"gh3",text:"Nombres conocidos"}) ]);
+      fam.slice(0,SEL.congAll?20:5).forEach(function(c){ var sd=sideOf(c.side), bd=parseBand(c.amountRange), q=c.ticker?String(c.ticker).toUpperCase():/street|avenue|road|condo|real estate|propert/i.test(c.company)?"una propiedad de inversión":coName(c.company), t=el("p");
+        t.appendChild(document.createTextNode((sd==="b"?"Compró ":sd==="x"?"Canjeó ":"Vendió "))); if(c.ticker) tkText(t,q); else t.appendChild(document.createTextNode(q));
+        t.appendChild(document.createTextNode((isFinite(bd.lo)?", entre "+bandText(bd.lo,bd.hi).replace(" – "," y "):"")+(c.tradeDate?", el "+dstr(c.tradeDate):"")+"."));
+        nb.appendChild(el("div",{class:"rnrow"},[el("i",{class:"sg "+sd,"aria-hidden":"true"}),el("div",{},[el("b",{text:String(c.member||"")}),t])])); });
       rpt.appendChild(nb);
     }
 
@@ -2963,10 +2958,12 @@ function renderGuide(){
     /* la barra de peso usa la misma escala en todas las filas, para que se puedan comparar */
     var gmax=20; pos.forEach(function(p){ gmax=Math.max(gmax, num(p.weight)||0, num(p.targetWeight)||0); });
     gmax=Math.ceil(gmax/10)*10;
-    pos.forEach(function(p){
+    var GRP=[["salir","Salir"],["recortar","Recortar"],["acumular","Comprar más con los aportes"],["mantener","Dejar como están"],["esperar","En espera, sin plata nueva"]], gk=GRP.map(function(g){ return g[0]; }), gde=function(p){ var i=gk.indexOf(gNorm(p.action)); return i<0?9:i; }, gult=null;
+    pos.slice().sort(function(a,b){ return gde(a)-gde(b)||(num(b.weight)||0)-(num(a.weight)||0); }).forEach(function(p){
+      var gi=gde(p); if(gi!==gult){ gult=gi; pl.appendChild(el("h4",{class:"ggr "+(gk[gi]||"")},[el("i"),document.createTextNode(GRP[gi]?GRP[gi][1]:"Otras")])); }
       var tk=String(p.ticker||"").toUpperCase(), q=S.quotes[tk], px=q?num(q.price):num(p.price);
       var d=el("details",{class:"gp"}), su=el("summary");
-      var t=el("div",{class:"tk"},[coin(tk,null,26), document.createTextNode(tk), gChip(G_ACT,p.action)]);
+      var t=el("div",{class:"tk"},[coin(tk,null,30), document.createTextNode(tk)]);
       var w=el("div",{class:"wt"});
       w.appendChild(el("b",{text:isFinite(num(p.weight))?Math.round(num(p.weight))+"%":"—"}));
       if(isFinite(num(p.targetWeight))) w.appendChild(document.createTextNode(" → "+Math.round(num(p.targetWeight))+"%"));
@@ -2988,7 +2985,7 @@ function renderGuide(){
       var body=el("div",{class:"body"}), kv=el("div",{class:"gkv"});
       [["Rol",rm&&rm[0]],["Plazo",p.horizon],["Precio hoy",isFinite(px)?usd(px):null],["Salir si baja de",isFinite(ex)?usd(ex):null],["Recortar sobre",isFinite(tr)&&(!isFinite(px)||tr<=px*1.5)?usd(tr):null]].forEach(function(x){ if(x[1]) kv.appendChild(el("div",{},[el("span",{text:x[0]}),el("b",{text:String(x[1])})])); });
       body.appendChild(kv);
-      if(p.why) body.appendChild(el("p",{text:String(p.why)}));
+      if(p.why) body.appendChild(tkText(el("p"),p.why));
       if(p.watch) body.appendChild(el("p",{},[el("b",{text:"Qué vigilar: "}),document.createTextNode(String(p.watch))]));
       if(isFinite(num(p.conviction))) body.appendChild(el("p",{text:"Convicción: "+["","baja","media","alta"][Math.max(1,Math.min(3,Math.round(num(p.conviction))))]}));
       d.appendChild(body);
@@ -4224,7 +4221,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v74";
+var APPV = "v75";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

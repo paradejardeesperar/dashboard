@@ -5,10 +5,9 @@ html.lab{background:var(--bg)} html.lab body{background:none}
 #cielo{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none;background:linear-gradient(#141a47,#3b2a6b)}
 #cielo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #cielo .palma{position:absolute;opacity:var(--pop);will-change:transform}
-#cielo .palma img{display:block;width:100%;animation:mece 7s ease-in-out infinite alternate}
+#cielo .palma img{display:block;width:100%;will-change:transform}
 #cielo .pd{right:0;top:0;width:min(46vw,330px)} #cielo .pd img{transform-origin:100% 20%}
-#cielo .pi{left:0;top:0;width:min(34vw,250px)} #cielo .pi img{transform-origin:0 90%;animation-duration:8.5s}
-@keyframes mece{from{transform:rotate(-1.1deg) skewY(-.5deg)}to{transform:rotate(1.4deg) skewY(.8deg)}}
+#cielo .pi{left:0;top:0;width:min(34vw,250px)} #cielo .pi img{transform-origin:0 90%}
 #cielo::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,10,40,.5),rgba(8,10,40,.3) 26%,transparent 46%)}
 #cielo .velo{position:absolute;inset:0;background:var(--bg);opacity:0}
 
@@ -30,7 +29,7 @@ html.viaje .lwhen{display:block} html.viaje .dayline{display:none} html.viaje .s
   padding:.09em 0;margin:-.09em 0}
 .odo i{font-style:normal;display:block;height:1.02em;line-height:1.02em}
 .odo .r{width:.494em;overflow:visible;text-align:center;position:relative}
-.odo .r b{position:absolute;left:0;right:0;top:0;font-weight:inherit;will-change:transform;display:block}
+.odo .r b{position:absolute;left:0;right:0;top:0;font-weight:inherit;display:block} .odo.anda .r b{will-change:transform}
 .odo .r u{display:block;height:1.18em;line-height:1.02em;text-decoration:none}
 .odo{overflow:hidden}
 
@@ -64,7 +63,7 @@ html.viaje .lpista{opacity:0}
 /* las tarjetas emergen del agua al subir (solo donde el navegador lo hace sin costo) */
 @supports (animation-timeline:view()){
   @media(prefers-reduced-motion:no-preference){
-    html.lab.motion .view>section>.card{animation:emerge linear both;animation-timeline:view(block);animation-range:entry 0% entry 38%}
+    html.lab.motion .view>section>.card{animation:emerge linear backwards;animation-timeline:view(block);animation-range:entry 0% entry 38%}
   }
 }
 @keyframes emerge{from{opacity:.25;transform:perspective(900px) translateY(54px) rotateX(-11deg) scale(.95)}to{opacity:1;transform:none}}
@@ -162,7 +161,6 @@ html.cuento main,html.cuento nav,html.cuento .chatfab,html.cuento .setfab,html.c
 html.simula nav,html.simula .chatfab{opacity:0!important;pointer-events:none!important}
 html.simula #v-inicio{overflow:hidden!important}
 
-html.labquieto #cielo .palma img{animation:none}
 @media(max-height:500px) and (orientation:landscape){
   html.lab header.hero{padding-top:calc(var(--sat) + 12px)} .ltot{font-size:clamp(46px,16.5vh,76px)}
   html.lab .subrow{grid-auto-flow:column;justify-content:center;gap:22px;margin-top:4px}
@@ -186,12 +184,12 @@ html.lab[data-theme="light"]:not(.cuento){--htx:#10192e;--hsub:#26324c;--hsh:0 1
 
 /* foco de sol y borde encendido (reemplaza al foco propio de la app) */
 html.lab.motion .card::after{display:none}
-.lfoco{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s ease;z-index:2;
-  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,190,110,.13),transparent 70%)}
-.lfoco::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;
-  background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),#ffd08a,rgba(255,140,90,.55) 38%,transparent 72%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-html.fino .view>section{perspective:1100px} html.fino .view>section>.card{transition:rotate .28s ease-out}
+/* recortes rectos y sin máscara ni opacidad en el contenedor: así la gráfica no recompone la tarjeta entera por cada movimiento */
+.lfoco{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;font-style:normal}
+.lfoco b{position:absolute;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;opacity:0;transition:opacity .35s ease;background:radial-gradient(closest-side,rgba(255,190,110,.13),transparent 70%);will-change:transform,opacity}
+.lfoco u{position:absolute;overflow:hidden;left:18px;right:18px;top:0;height:2px} .lfoco u:nth-child(3){top:auto;bottom:0} .lfoco u:nth-child(n+4){top:18px;bottom:18px;height:auto;right:auto;left:0;width:2px} .lfoco u:nth-child(5){left:auto;right:0}
+.lfoco u b{width:480px;height:480px;margin:-240px 0 0 -240px;background:radial-gradient(closest-side,#ffd08a,rgba(255,140,90,.55) 38%,transparent 72%)}
+html.fino .view>section>.card{transition:rotate .28s ease-out}
 /* imán */
 .suelta{transition:translate .6s cubic-bezier(.2,1.9,.4,1)!important}
 /* cursor: el puntero de siempre, con un halo de sol que lo persigue y crece sobre lo que se puede tocar */
@@ -248,12 +246,11 @@ html.lab .setfab,html.lab .chatfab{transition:opacity .3s ease} html.abierto .se
 
 /* ── la meta: barco e isla en el horizonte ── */
 .lbarco{position:absolute;left:0;bottom:76px;width:48px;height:48px;border:0;background:none;padding:0;color:var(--htx);z-index:2;transition:transform 1.6s cubic-bezier(.3,.6,.2,1)}
-.lbarco svg{width:32px;height:32px;display:block;margin:0 auto;transform-origin:50% 88%;animation:bote 4.2s ease-in-out infinite alternate;filter:drop-shadow(0 3px 5px rgba(8,10,40,.4))}
+.lbarco svg{width:32px;height:32px;display:block;margin:0 auto;transform-origin:50% 88%;will-change:transform}
 .lbarco.atras svg{scale:-1 1}
-@keyframes bote{from{transform:rotate(-5deg) translateY(1px)}to{transform:rotate(5deg) translateY(-1.5px)}}
 .lbarco span{position:absolute;left:44px;top:13px;white-space:nowrap;font-size:13px;font-weight:660;text-shadow:var(--hsh)} .lbarco.der span{left:auto;right:44px}
 .lisla{position:absolute;right:-6px;bottom:85px;width:66px;pointer-events:none} .lisla svg{display:block;width:100%}
-html.labquieto .lbarco svg{animation:none} html.labquieto .lbarco{transition:none}
+html.labquieto .lbarco{transition:none}
 .torm{max-height:92svh;overflow-y:auto;overscroll-behavior:contain}
 .meta .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px} .meta .dos span,.meta .tit{display:block;font-size:14px;font-weight:600;color:#cfd8ee;margin-bottom:6px} .meta .tit{margin:10px 0 0}
 .meta input[type=text]{width:100%;height:48px;border-radius:14px;border:1px solid var(--vlin);background:rgba(255,255,255,.08);color:#fff;font-size:17px;padding:0 13px;font-variant-numeric:tabular-nums} .meta input::placeholder{color:#9aa6c4}
@@ -300,3 +297,4 @@ html:not([data-view="inicio"]) .tipo,html.cuento .tipo,html.simula .tipo{display
 .bfil button[aria-pressed="true"]{background:var(--tx);border-color:var(--tx);color:var(--bg)} .bfil i{font-style:normal;margin-left:7px;opacity:.6;font-variant-numeric:tabular-nums} .bmas{display:block;margin:12px auto 4px}
 .bn b em{font-style:normal;font-size:12px;font-weight:680;margin-left:8px;padding:2px 8px;border-radius:9px;background:color-mix(in srgb,var(--tx) 13%,transparent);vertical-align:1.5px}
 .bres>.bsum:first-child{margin-top:22px}
+html.fino .view.dorm{content-visibility:hidden}

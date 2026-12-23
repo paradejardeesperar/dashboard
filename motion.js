@@ -131,6 +131,7 @@
   if(mq("(hover: hover) and (pointer: fine)")){
     var last = null, raf = 0, ev = null;
     document.addEventListener("pointermove", function(e){
+      if(window.LAB && LAB.vivo) return; /* la capa viva tiene su propia luz */
       ev = e;
       if(raf) return;
       raf = requestAnimationFrame(function(){

@@ -499,7 +499,9 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
      Cada fila mide lo que su tarjeta mas alta. */
   @media(min-width:900px){
     /* cada pestaña arma su propia grilla; las secciones van por id */
-    .view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:26px;align-items:start}
+    /* grid-auto-rows:max-content: en pantallas bajas (teléfono acostado) la fila del total quedaba más baja que
+       su contenido y las tarjetas se le montaban encima */
+    .view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:max-content;column-gap:26px;align-items:start}
     .view>.phead,.view>section,.view>header{grid-column:1/-1}
     #s-distro{grid-column:1/2;grid-row:2} #s-acc{grid-column:1/2;grid-row:3} #s-hoy{grid-column:2/3;grid-row:2/span 2}
     #v-inicio{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
@@ -4419,7 +4421,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v62";
+var APPV = "v63";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

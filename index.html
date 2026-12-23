@@ -503,6 +503,17 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   }
   section{margin-bottom:28px}
   .shead{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;gap:10px}
+  /* teléfono acostado: hay poco alto, así que título y resumen van en una sola línea y los botones son bajos */
+  @media(max-height:500px) and (orientation:landscape){
+    .phead{display:flex;align-items:baseline;gap:18px;padding-top:calc(14px + var(--sat));padding-bottom:0;margin-bottom:12px}
+    .phead h1{flex:none;font-size:34px;line-height:1.1}
+    .phsub{margin-top:0;font-size:14px;gap:2px 14px;min-width:0} .phsub b{font-size:19px}
+    #v-ajustes .phead{padding-right:180px}
+    .subtabs{gap:8px;margin:0 0 14px}
+    .subtabs button{flex-direction:row;gap:9px;height:44px;border-radius:14px;font-size:14px}
+    .subtabs button svg:not(.neon){width:20px;height:20px}
+    section{margin-bottom:20px} .shead{margin-bottom:8px} .shead .asof{flex:none;white-space:nowrap}
+  }
   .empty{padding:28px 18px;text-align:center;color:var(--dim);font-size:16px;line-height:1.6}
   /* En pantalla ancha: distribucion y sectores lado a lado arriba, cuentas a lo ancho y acciones abajo.
      Cada fila mide lo que su tarjeta mas alta. */
@@ -4456,7 +4467,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v68";
+var APPV = "v69";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

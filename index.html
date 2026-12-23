@@ -16,8 +16,8 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#060d16" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#eaeef4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c20" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eeeef8" media="(prefers-color-scheme: light)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
@@ -30,9 +30,11 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
      Va incluida en la app porque el iPhone no la trae instalada. */
   @font-face{font-family:"Anton Mesa";src:url("fonts/anton-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:block}
   :root{--money:"Anton Mesa","Anton","Haettenschweiler","Arial Narrow",Impact,system-ui,sans-serif;
-    --bg:#060d16;--panel:#101c2a;--panel2:#1a2938;--line:#32465a;--tx:#f3f8fc;--dim:#b2c4d3;--faint:#8c9fb0;
-    --up:#2fe3a0;--dn:#ff7b89;--accent:#4fb3ff;--accent2:#a78bfa;--accent3:#ffb54d;--teal:#2dd4bf;--warn:#ffc94d;
-    --moneyc:#8fe34f;--r:14px;
+    /* paleta «atardecer»: noche índigo en las superficies; sol (--accent) para lo que se toca; verde y rojo solo para
+       ganancia y pérdida. Las categorías usan --k1…--k8, en ese orden (probados para daltonismo en claro y oscuro) */
+    --bg:#0b0c20;--panel:#15162f;--panel2:#212349;--line:#3a3b68;--tx:#f7f3ff;--dim:#c0bbdf;--faint:#9a95c2;
+    --up:#3ddba3;--dn:#ff8296;--accent:#ffc36b;--onacc:#2a1503;--accent2:#ab9dff;--accent3:#ff9d7a;--teal:#7fb8ff;--warn:#ffb74d;
+    --moneyc:#fff1da;--k1:#8f7dee;--k2:#cc8a12;--k3:#dc4d8a;--k4:#2b8fd8;--k5:#dd6428;--k6:#0a9f86;--k7:#a878dc;--k8:#87922c;--k0:#7a76a6;--r:18px;
     /* areas seguras del iPhone (Dynamic Island arriba, barra de inicio abajo, los lados en horizontal).
        Pasan por variables para poder simularlas en pruebas */
     --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
@@ -40,12 +42,12 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     --gut:14px;--navpad:max(13px,var(--sab));--navh:calc(6px + 56px + var(--navpad))}
   /* tema: sigue al sistema, salvo que en Ajustes se elija claro u oscuro (atributo data-theme en <html>).
      Cada regla de modo claro va dos veces: dentro del @media si no se forzó oscuro, y suelta si se forzó claro */
-  @media(prefers-color-scheme:light){html:not([data-theme="dark"]){--bg:#eaeef4;--panel:#fff;--panel2:#e4eaf1;--line:#bbc9d7;--tx:#06101a;
-    --dim:#364b5e;--faint:#516677;--up:#046549;--dn:#b21d31;--accent:#0f5fb8;--accent2:#6433cf;--accent3:#a85b06;
-    --teal:#0b7a6f;--moneyc:#2f7d1f}}
-  html[data-theme="light"]{--bg:#eaeef4;--panel:#fff;--panel2:#e4eaf1;--line:#bbc9d7;--tx:#06101a;
-    --dim:#364b5e;--faint:#516677;--up:#046549;--dn:#b21d31;--accent:#0f5fb8;--accent2:#6433cf;--accent3:#a85b06;
-    --teal:#0b7a6f;--moneyc:#2f7d1f}
+  @media(prefers-color-scheme:light){html:not([data-theme="dark"]){--bg:#eeeef8;--panel:#fff;--panel2:#e9e8f5;--line:#cac8e0;--tx:#17162f;
+    --dim:#47466a;--faint:#63628a;--up:#08704f;--dn:#b3213c;--accent:#a3470a;--onacc:#fff;--accent2:#5b44c9;--accent3:#b5432f;
+    --teal:#1f62b5;--warn:#8a5a00;--moneyc:#1c1942}}
+  html[data-theme="light"]{--bg:#eeeef8;--panel:#fff;--panel2:#e9e8f5;--line:#cac8e0;--tx:#17162f;
+    --dim:#47466a;--faint:#63628a;--up:#08704f;--dn:#b3213c;--accent:#a3470a;--onacc:#fff;--accent2:#5b44c9;--accent3:#b5432f;
+    --teal:#1f62b5;--warn:#8a5a00;--moneyc:#1c1942}
   :root{color-scheme:light dark}
   html[data-theme="dark"]{color-scheme:dark} html[data-theme="light"]{color-scheme:light}
   [hidden]{display:none!important}
@@ -63,25 +65,12 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   /* franja bajo la hora y la Dynamic Island: el contenido pasa por debajo difuminado, sin chocar con el reloj */
   .notchbar{position:fixed;top:0;left:0;right:0;height:var(--sat);z-index:60;pointer-events:none;
     background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-  h2{font-size:14px;font-weight:700;letter-spacing:.085em;text-transform:uppercase;color:var(--tx);
-    display:flex;align-items:center;gap:9px}
-  h2::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--sec,var(--accent));flex:none}
+  h2{font-size:20px;font-weight:700;letter-spacing:-.012em;line-height:1.25;color:var(--tx);display:flex;align-items:center;gap:9px}
   button{font:inherit;color:inherit;cursor:pointer}
-  .card{background:color-mix(in srgb,var(--panel) 89%,transparent);
-    border:1px solid var(--line);border-radius:var(--r)}
-  /* tarjeta principal de cada seccion: lavado del color de la seccion arriba a la derecha (como el destacado).
-     El color sale de --sec, el mismo de la barrita del titulo, para que cada bloque se reconozca por su color */
-  .card.tint{background-image:
-      radial-gradient(140% 460px at 100% 0%,color-mix(in srgb,var(--sec,var(--accent)) 30%,transparent),transparent 72%),
-      linear-gradient(180deg,color-mix(in srgb,var(--sec,var(--accent)) 9%,transparent),transparent 260px);
-    border-color:color-mix(in srgb,var(--sec,var(--accent)) 45%,var(--line));
-    box-shadow:inset 0 2px 0 color-mix(in srgb,var(--sec,var(--accent)) 70%,transparent)}
-  @media(prefers-color-scheme:light){ html:not([data-theme="dark"]) .card.tint{background-image:
-      radial-gradient(140% 460px at 100% 0%,color-mix(in srgb,var(--sec,var(--accent)) 22%,transparent),transparent 72%),
-      linear-gradient(180deg,color-mix(in srgb,var(--sec,var(--accent)) 7%,transparent),transparent 260px)} }
-  html[data-theme="light"] .card.tint{background-image:
-      radial-gradient(140% 460px at 100% 0%,color-mix(in srgb,var(--sec,var(--accent)) 22%,transparent),transparent 72%),
-      linear-gradient(180deg,color-mix(in srgb,var(--sec,var(--accent)) 7%,transparent),transparent 260px)}
+  /* todas las tarjetas son del mismo vidrio de noche: el color queda para los datos */
+  .card{background:color-mix(in srgb,var(--panel) 86%,transparent);border:1px solid color-mix(in srgb,var(--line) 72%,transparent);border-radius:var(--r)}
+  .card.tint,.card.pick{background-image:linear-gradient(168deg,color-mix(in srgb,var(--accent2) 13%,transparent),transparent 190px);
+    box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 11%,transparent)}
   .up{color:var(--up)}.dn{color:var(--dn)}
   .ibtn{width:23px;height:23px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--panel2);
     color:var(--dim);font-size:13px;font-weight:700;font-style:italic;line-height:1;display:inline-flex;
@@ -623,7 +612,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .readout i{font-style:normal;color:var(--faint);margin-left:9px;font-size:12.5px}
     .chart{touch-action:none;cursor:crosshair}
     .rbtn:hover{color:var(--tx);border-color:var(--accent)}
-    .rbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+    .rbtn.on{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
     .mcbox{margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
     .mch{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
     .mch b{font-size:14px;font-weight:650;color:var(--dim)}
@@ -662,7 +651,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .riskin{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
     .riskh{font-size:14px;color:var(--dim);font-weight:650;margin-bottom:7px}
   </style>
-  <section id="s-distro" style="--sec:var(--accent2)">
+  <section id="s-distro">
     <div class="shead"><h2>Distribución</h2></div>
     <div class="card distro tint">
       <div class="annotTop" id="annotTop"></div>
@@ -720,12 +709,12 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .hlink span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.4;font-weight:550}
     .hlink i{font-style:normal;font-size:18px;color:var(--faint)}
   </style>
-  <section id="s-hoy" style="--sec:var(--accent)">
+  <section id="s-hoy">
     <div class="shead"><h2>Hoy en tu cartera</h2><span class="asof" id="hoyAsof"></span></div>
     <div class="card tint hoy" id="hoy"></div>
   </section>
 
-  <section id="s-acc" style="--sec:var(--up)">
+  <section id="s-acc">
     <div class="shead"><h2>Cuentas remuneradas</h2><button class="mini" data-go="ajustes">Editar</button></div>
     <div class="card tint" id="accounts"></div>
   </section>
@@ -776,7 +765,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .spw{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
     .spark{display:block;flex:none;overflow:visible}
   </style>
-  <section id="s-pos" style="--sec:var(--accent)">
+  <section id="s-pos">
     <div class="shead"><h2>Posiciones</h2><span class="asof" id="syncAsof" style="margin-left:auto"></span><button class="mini" data-go="ajustes">Editar</button></div>
     <div class="card posw tint">
       <div class="detail" id="detail" hidden>
@@ -882,8 +871,8 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .srow{display:grid;grid-template-columns:10px 1fr auto;align-items:center;column-gap:10px;padding:9px 4px;
       border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);cursor:pointer;border-radius:8px}
     .srow:last-child{border-bottom:0}
-    .srow:hover{background:color-mix(in srgb,var(--sec) 7%,transparent)}
-    .srow.on{background:color-mix(in srgb,var(--sec) 13%,transparent)}
+    .srow:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+    .srow.on{background:color-mix(in srgb,var(--accent) 13%,transparent)}
     .srow i{width:10px;height:10px;border-radius:3px}
     .srow .snm{font-size:14px;font-weight:600;min-width:0}
     .srow .stk{display:block;font-size:11.5px;color:var(--faint);font-weight:400;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -893,12 +882,12 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .srow .strk u{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--tx);opacity:.55}
     .smore{display:block;width:100%;margin-top:4px;padding:9px;border:1px dashed var(--line);border-radius:9px;background:none;
       color:var(--dim);font-size:13px;font-weight:650}
-    .smore:hover{color:var(--tx);border-color:var(--sec)}
+    .smore:hover{color:var(--tx);border-color:var(--accent)}
     .snote{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--faint);padding:8px 4px 2px}
     .snote span{display:inline-flex;align-items:center;gap:6px}
     .snote u{display:inline-block;width:2px;height:10px;background:var(--tx);opacity:.55;border-radius:1px}
   </style>
-  <section id="s-sect" style="--sec:#c9a86a">
+  <section id="s-sect">
     <div class="shead"><h2>Sectores</h2>
       <div class="sectmode" id="sectMode">
         <button class="rbtn" type="button" data-m="in">Dentro de los ETF</button>
@@ -937,7 +926,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .vr .tr s{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--faint);opacity:.45}
     .vr em{font-style:normal;text-align:right;color:var(--dim)}
   </style>
-  <section id="s-risk" style="--sec:var(--accent2)">
+  <section id="s-risk">
     <div class="shead"><h2>Riesgo y concentración</h2></div>
     <div class="card tint riskc" id="risk"></div>
   </section>
@@ -961,7 +950,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .bsrc{margin-top:13px;padding-top:11px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint);line-height:1.7}
     .bsrc a{color:var(--dim);text-decoration:underline;text-underline-offset:2px}
   </style>
-  <section id="s-brief" style="--sec:var(--accent)">
+  <section id="s-brief">
     <div class="shead"><h2>Reporte del día</h2><span class="asof" id="briefAsof"></span></div>
     <div class="card brf tint" id="brief"></div>
   </section>
@@ -992,7 +981,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .rnrow a{color:var(--accent);text-decoration:none;font-size:12px}
     .disc{padding:14px 17px;font-size:12.5px;color:var(--faint);line-height:1.6;border-top:1px solid var(--line)}
   </style>
-  <section id="s-cong" style="--sec:var(--accent2)">
+  <section id="s-cong">
     <div class="shead"><h2>Congreso EE.UU. · qué se transó</h2><span class="asof" id="congAsof"></span></div>
     <div class="card tint" id="congress"></div>
   </section>
@@ -1034,7 +1023,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .gp .wt b{color:var(--tx);font-size:15px}
     .gw{grid-column:1/-1;position:relative;height:6px;border-radius:3px;background:var(--panel2);margin:2px 0 3px}
     .gwf{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--dim)}
-    .gwf.over{background:var(--warn)} .gwf.under{background:var(--accent)} .gwf.ok{background:var(--up)}
+    .gwf.over{background:var(--k5)} .gwf.under{background:var(--k1)} .gwf.ok{background:var(--k6)}
     .gwt{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--tx)}
     .grole{color:var(--tx);font-weight:600}
     .grole::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
@@ -1049,17 +1038,15 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .gfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
     .gfoot .pk-note{margin:0;flex:1 1 260px}
   </style>
-  <section id="s-guide" class="gsec" style="--sec:var(--teal)">
+  <section id="s-guide" class="gsec">
     <div class="shead"><h2>Guía del portafolio</h2><span class="asof" id="guideAsof"></span></div>
     <div class="card gd tint" id="guide"></div>
   </section>
 
   <style>
     .pick{padding:17px;position:relative;overflow:hidden}
-    .pick::before{content:"";position:absolute;inset:0;pointer-events:none;
-      background:radial-gradient(120% 70% at 100% 0%,color-mix(in srgb,var(--accent3) 16%,transparent),transparent 60%)}
     .pk-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;position:relative}
-    .pk-tk{font-family:var(--money);font-size:52px;line-height:.9;letter-spacing:.01em;color:var(--accent3)}
+    .pk-tk{font-family:var(--money);font-size:52px;line-height:.9;letter-spacing:.01em;color:var(--tx)}
     .pk-nm{font-size:14px;color:var(--dim);margin-top:7px;line-height:1.35}
     .pk-px{text-align:right;font-variant-numeric:tabular-nums}
     .pk-px b{display:block;font-size:22px;font-weight:650}
@@ -1073,7 +1060,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .pk-sc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px}
     .pk-sc div span{display:block;font-size:13px;color:var(--dim);font-weight:700}
     .pk-sc div em{display:block;height:6px;border-radius:3px;background:var(--panel2);margin-top:6px;overflow:hidden}
-    .pk-sc div em i{display:block;height:100%;border-radius:3px;background:var(--accent3)}
+    .pk-sc div em i{display:block;height:100%;border-radius:3px;background:var(--accent)}
     .pk-p{font-size:15.5px;line-height:1.62;margin:0 0 11px}
     .pk-h{font-size:14px;color:var(--dim);font-weight:650;margin:15px 0 7px;
       padding-top:13px;border-top:1px solid var(--line)}
@@ -1086,16 +1073,16 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .pk-alt span{font-size:12.5px;padding:5px 10px;border-radius:999px;background:var(--panel2);color:var(--dim);line-height:1.35}
     .pk-alt b{color:var(--tx);margin-right:4px}
     .pk-hist .trow b.up{color:var(--up)} .pk-hist .trow b.dn{color:var(--dn)}
-    .pk-so{padding:11px 13px;border-radius:11px;background:color-mix(in srgb,var(--accent3) 11%,var(--panel2))}
+    .pk-so{padding:11px 13px;border-radius:11px;background:color-mix(in srgb,var(--panel2) 70%,transparent)}
     .pk-so-t{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-    .pk-so-t b{font-family:var(--money);font-size:24px;letter-spacing:.02em;color:var(--accent3);font-weight:400}
+    .pk-so-t b{font-family:var(--money);font-size:24px;letter-spacing:.02em;color:var(--tx);font-weight:400}
     .pk-so-t span{font-size:12.5px;color:var(--dim)}
     .pk-so-r{font-size:14px;line-height:1.5;margin-top:5px}
     .pk-note{font-size:12px;color:var(--faint);line-height:1.6;margin-top:13px}
     .pk-note a{color:var(--dim);text-decoration:underline;text-underline-offset:2px}
   </style>
   <section id="s-pick">
-    <div class="shead" style="--sec:var(--accent3)"><h2>Ticker destacado</h2><span class="asof" id="pickAsof"></span></div>
+    <div class="shead"><h2>Ticker destacado</h2><span class="asof" id="pickAsof"></span></div>
     <div class="card pick" id="pick"></div>
   </section>
 
@@ -1112,7 +1099,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .wval b{display:block;font-size:17px;font-weight:650}
     .wval span{font-size:13.5px}
   </style>
-  <section id="s-watch" style="--sec:var(--accent3)">
+  <section id="s-watch">
     <div class="shead"><h2>Watchlist</h2><span class="asof" id="wlAsof"></span></div>
     <div class="card tint" id="watch"></div>
   </section>
@@ -1163,16 +1150,16 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .gxbank .mini{align-self:start}
     .gxbank form{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
     .gxbank input{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:9px;padding:9px 11px;font-size:16px}
-    .gxbank form button{border:0;border-radius:9px;background:var(--sec);color:#1a0d00;font-weight:700;padding:0 14px}
+    .gxbank form button{border:0;border-radius:9px;background:var(--accent);color:var(--onacc);font-weight:700;padding:0 14px}
     .gxbank{padding-bottom:0;margin-bottom:0;border-bottom:0}
     .gxlist{margin-top:0;border-top:0}
     .gxday{margin:18px 0 4px}
     .gxday h4,.gxch h4{font-size:12.5px;font-weight:650;color:var(--dim);margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
     .gxday h4 span,.gxch h4 span{color:var(--faint);font-weight:500}
     .gxday svg{display:block;width:100%;height:auto;overflow:visible}
-    .gxday .db{fill:color-mix(in srgb,var(--sec) 80%,transparent);transition:fill .15s}
-    .gxday .db:hover{fill:var(--sec)}
-    .gxday .db.max{fill:var(--sec)}
+    .gxday .db{fill:color-mix(in srgb,var(--accent) 80%,transparent);transition:fill .15s}
+    .gxday .db:hover{fill:var(--accent)}
+    .gxday .db.max{fill:var(--accent)}
     .gxday .ax{font-size:10px;fill:var(--faint)}
     .gxday .de{fill:color-mix(in srgb,var(--line) 80%,transparent)}
     .gxday .avg{stroke:var(--dim);stroke-dasharray:3 4;stroke-width:1}
@@ -1193,17 +1180,17 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     }
     .gxmore{display:block;width:100%;margin-top:6px;padding:9px;border:1px dashed var(--line);border-radius:9px;background:none;color:var(--dim);font-size:13px;font-weight:650}
   </style>
-  <section id="s-gxbank" style="--sec:#fb923c">
+  <section id="s-gxbank">
     <div class="shead"><h2>Cuenta vista</h2></div>
     <div class="card gx tint" id="gxBank"></div>
   </section>
-  <section id="s-gx" style="--sec:#fb923c">
+  <section id="s-gx">
     <div class="shead"><h2>Resumen del mes</h2>
       <div class="gxnav"><button type="button" id="gxPrev" aria-label="Mes anterior">‹</button><span id="gxMonth"></span><button type="button" id="gxNext" aria-label="Mes siguiente">›</button></div>
     </div>
     <div class="card gx tint" id="gastos"></div>
   </section>
-  <section id="s-gxlist" style="--sec:#fb923c">
+  <section id="s-gxlist">
     <div class="shead"><h2>Movimientos</h2><span class="asof" id="gxCount"></span></div>
     <div class="card gx tint" id="gxList"></div>
   </section>
@@ -1224,7 +1211,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
       color:var(--tx);font:inherit;font-variant-numeric:tabular-nums;width:100%}
     .f input:focus,.f select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
     .frow{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-    .go{background:var(--accent);color:#04121d;border:0;border-radius:9px;padding:11px 18px;font-weight:700;
+    .go{background:var(--accent);color:var(--onacc);border:0;border-radius:9px;padding:11px 18px;font-weight:700;
       font-size:14px;width:100%;margin-top:3px}
     .go:disabled{opacity:.5;cursor:default}
     .lst{margin-top:15px;display:flex;flex-direction:column;gap:7px}
@@ -1436,8 +1423,9 @@ var USDC = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",notati
 // nombres que si se muestran con nombre y apellido en el reporte del Congreso.
 // El resto va agregado por ticker, sin persona. Lista corta y editable a mano.
 var NOTABLE = ["pelosi","greene","crenshaw","khanna","gottheimer","mccaul","tuberville"];
-var PAL=["#4db8ff","#2ddf9c","#ffc14d","#c58bff","#ff8f6b","#6be7d8"];
-var PAL2=["#4db8ff","#2ddf9c","#ffc14d","#c58bff","#ff8f6b","#6be7d8","#7aa2ff","#ffd166","#f58fb4","#8ee06a","#9bb4c9","#ff9f45"];
+var K8=["#8f7dee","#cc8a12","#dc4d8a","#2b8fd8","#dd6428","#0a9f86","#a878dc","#87922c"]; /* --k1…--k8 */
+var PAL=[K8[0],K8[1],K8[3],K8[2],K8[5],K8[4]];
+var PAL2=K8.concat(["#7a76a6","#5f8fc4","#b0699a","#9a7f4a"]);
 var RANGES=[["1M",21],["3M",63],["6M",126],["1A",252]];
 var SEL={idx:null, tk:null, range:"6M", open:false};
 /* el grafico parte colapsado porque ocupa harto, y el navegador recuerda como lo dejaste */
@@ -1478,9 +1466,9 @@ function dailyVol(closes){
 function annualVol(tk){ var s=dailyVol(closesOf(tk)); return isFinite(s)?s*Math.sqrt(252):NaN; }
 function volCat(av){
   if(!isFinite(av)) return null;
-  if(av<0.15) return {k:"Defensiva",    c:"var(--up)"};
-  if(av<0.30) return {k:"Moderada",     c:"var(--teal)"};
-  if(av<0.60) return {k:"Agresiva",     c:"var(--accent3)"};
+  if(av<0.15) return {k:"Defensiva",    c:"var(--k6)"};
+  if(av<0.30) return {k:"Moderada",     c:"var(--k4)"};
+  if(av<0.60) return {k:"Agresiva",     c:"var(--k2)"};
   return             {k:"Muy agresiva", c:"var(--dn)"};
 }
 /* Monte Carlo SIN deriva: la mediana queda plana a proposito. Dispersa segun la
@@ -2156,12 +2144,12 @@ function renderRisk(){
   }
   var eqp=t.eq/t.all*100, cp=t.cash/t.all*100;
   var g=el("div",{class:"rtiles"});
-  g.appendChild(tile("Renta variable",pct(eqp),"",[[eqp,"var(--accent)"],[cp,"var(--up)"]],"en dólares · "+pct(cp)+" en caja remunerada"));
+  g.appendChild(tile("Renta variable",pct(eqp),"",[[eqp,"var(--k1)"],[cp,"var(--k2)"]],"en dólares · "+pct(cp)+" en caja remunerada"));
   if(tks.length){
     var s1=byTk[tks[0]]/t.all*100;
-    g.appendChild(tile("Mayor posición · "+tks[0],pct(s1),s1>35?"dn":s1>20?"warn":"",[[s1,s1>35?"var(--dn)":s1>20?"var(--warn)":"var(--accent2)"]],"del total, contando la caja"));
+    g.appendChild(tile("Mayor posición · "+tks[0],pct(s1),s1>35?"dn":s1>20?"warn":"",[[s1,s1>35?"var(--dn)":s1>20?"var(--warn)":"var(--k1)"]],"del total, contando la caja"));
     var s3=0; tks.slice(0,3).forEach(function(k){ s3+=byTk[k]; }); s3=s3/t.all*100;
-    g.appendChild(tile("Tres mayores",pct(s3),s3>60?"warn":"",[[s3,"var(--accent3)"]],tks.slice(0,3).join(" · ")));
+    g.appendChild(tile("Tres mayores",pct(s3),s3>60?"warn":"",[[s3,"var(--k1)"]],tks.slice(0,3).join(" · ")));
   }
   g.appendChild(tile("Posiciones",String(tks.length),"",null,S.holdings.length!==tks.length?S.holdings.length+" registros en tus cuentas":"tickers distintos"));
   box.appendChild(g);
@@ -2225,10 +2213,10 @@ function renderHoy(){
   var ln=el("div",{class:"hlinks"});
   function link(go,kick,txt,c){ if(!txt) return; ln.appendChild(el("button",{class:"hlink",type:"button","data-go":go,style:"--c:"+c},[
     el("div",{},[el("small",{text:kick}), el("span",{text:txt})]), el("i",{text:"›"})])); }
-  if(S.brief&&S.brief.headline) link("mercado","Reporte del día",S.brief.headline,"var(--accent)");
-  var gd=latestGuide(); if(gd&&gd.profiles[0]&&gd.profiles[0].headline) link("plan","Guía · "+dstr(gd.date),gd.profiles[0].headline,"var(--teal)");
+  if(S.brief&&S.brief.headline) link("mercado","Reporte del día",S.brief.headline,"var(--dim)");
+  var gd=latestGuide(); if(gd&&gd.profiles[0]&&gd.profiles[0].headline) link("plan","Guía · "+dstr(gd.date),gd.profiles[0].headline,"var(--dim)");
   var pk=S.picks.filter(function(p){ return p&&p.ticker&&p.date; }).sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); })[0];
-  if(pk) link("plan","Destacado · "+pk.ticker,pk.headline||pk.name||pk.ticker,"var(--accent3)");
+  if(pk) link("plan","Destacado · "+pk.ticker,pk.headline||pk.name||pk.ticker,"var(--dim)");
   if(ln.firstChild) box.appendChild(ln);
 }
 
@@ -2310,13 +2298,13 @@ function pickChart(box, p){
   var svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none",role:"img",
     "aria-label":"Precio de "+p.ticker+" en los últimos 6 meses"});
   var g=svgEl("linearGradient",{id:"pkg",x1:"0",y1:"0",x2:"0",y2:"1"});
-  g.appendChild(svgEl("stop",{offset:"0","stop-color":"var(--accent3)","stop-opacity":".32"}));
-  g.appendChild(svgEl("stop",{offset:"1","stop-color":"var(--accent3)","stop-opacity":"0"}));
+  g.appendChild(svgEl("stop",{offset:"0","stop-color":"var(--accent)","stop-opacity":".32"}));
+  g.appendChild(svgEl("stop",{offset:"1","stop-color":"var(--accent)","stop-opacity":"0"}));
   var defs=svgEl("defs"); defs.appendChild(g); svg.appendChild(defs);
   svg.appendChild(svgEl("path",{d:d+" L"+W+" "+H+" L0 "+H+" Z",fill:"url(#pkg)"}));
   if(isFinite(inv)) svg.appendChild(svgEl("line",{x1:0,x2:W,y1:y(inv),y2:y(inv),stroke:"var(--dn)",
     "stroke-width":"1.5","stroke-dasharray":"5 4","vector-effect":"non-scaling-stroke"}));
-  var pkl=svgEl("path",{d:d,fill:"none",stroke:"var(--accent3)","stroke-width":"2.2",
+  var pkl=svgEl("path",{d:d,fill:"none",stroke:"var(--accent)","stroke-width":"2.2",
     "stroke-linejoin":"round","vector-effect":"non-scaling-stroke"});
   svg.appendChild(pkl);
   if(window.MOTION&&MOTION.on) MOTION.draw("pick",String(p.ticker)+"|"+String(p.date),pkl);
@@ -2622,9 +2610,9 @@ var SECT_SHORT={"Consumo discrecional":"Consumo disc.","Servicios básicos":"Ser
   "Comercio electrónico":"E-commerce","Electrónica de consumo":"Electrónica","Seguros y atención de salud":"Seguros salud",
   "Medios de pago y crédito":"Pagos","Maquinaria e industria":"Maquinaria","Aeroespacial y defensa":"Aeroespacial",
   "Electricidad y agua":"Electricidad","Generación eléctrica":"Generación","Vestuario y calzado":"Vestuario","Hardware y redes":"Hardware"};
-var SECT_C={"Tecnología":"#5b9dff","Comunicaciones":"#a78bfa","Consumo discrecional":"#f5a524","Servicios básicos":"#2dd4bf",
-  "Salud":"#f472b6","Financiero":"#d9b46c","Industrial":"#8ea3bf","Consumo básico":"#8bc34a","Energía":"#fb7185",
-  "Inmobiliario":"#d97757","Materiales":"#b08968","ETF":"#6f8fb3","Otros":"#64748b","Sin dato":"#4b5563"};
+var SECT_C={"Tecnología":K8[0],"Consumo discrecional":K8[1],"Comunicaciones":K8[2],"Servicios básicos":K8[5],"Salud":K8[6],
+  "Industrial":K8[3],"Financiero":K8[4],"Consumo básico":K8[7],"Energía":"#b8655e","Inmobiliario":"#7f7bb0","Materiales":"#94846e",
+  "ETF":"#6d7fb8","Otros":"#6f6b9a","Sin dato":"#565381"};
 var SECTANIM=false;
 function pct1(n){ return isFinite(n) ? (Math.round(n*10)/10).toLocaleString("es-CL",{minimumFractionDigits:1,maximumFractionDigits:1})+"%" : "—"; }
 try{ SEL.sectMode = ({as:"as",ind:"ind"})[localStorage.getItem("mesa_sect_mode")] || "in"; }catch(e){ SEL.sectMode="in"; }
@@ -2677,8 +2665,8 @@ function sectorMix(mode){
   out.sort(function(a,b){ return (low(a)-low(b))||b.v-a.v; });
   /* color: el de su sector; si un sector tiene varias industrias, cada una en otro tono */
   var seen={}, K=[0,0.32,-0.28,0.55,-0.45,0.18];
-  out.forEach(function(o){ var base=SECT_C[o.se]||SECT_C[o.name]||"#7c8aa0";
-    if(o.name==="Resto de los ETF"){ o.c="#56657a"; return; }
+  out.forEach(function(o){ var base=SECT_C[o.se]||SECT_C[o.name]||"#7a76a6";
+    if(o.name==="Resto de los ETF"){ o.c="#5c5988"; return; }
     var i=seen[o.se]=(seen[o.se]==null?0:seen[o.se]+1); o.c=shade(base,K[i%K.length]); });
   return {rows:out, tot:tot};
 }
@@ -2687,7 +2675,7 @@ function sectorMix(mode){
 var LOGO_URL="https://raw.githubusercontent.com/nvstly/icons/main/ticker_icons/";
 var LOGO_MISS=(function(){ try{ var o=JSON.parse(localStorage.getItem("mesa_logo_miss")||"{}"); if(Date.now()-(o.t||0)>6048e5) return {t:Date.now(),m:{}}; return o; }catch(e){ return {t:Date.now(),m:{}}; } })();
 function coin(tk,c,size){
-  var w=el("span",{class:"coin",style:"--cc:"+(c||"#7c8aa0")+(size?";--cz:"+size+"px":""),title:tk});
+  var w=el("span",{class:"coin",style:"--cc:"+(c||"#7a76a6")+(size?";--cz:"+size+"px":""),title:tk});
   var mono=el("b",{text:tk.replace(/[^A-Z0-9]/g,"").slice(0,tk.length>3?2:3)});
   w.appendChild(mono);
   if(!LOGO_MISS.m[tk]){
@@ -2940,7 +2928,7 @@ function renderSectors(){
     tw=requestAnimationFrame(st);
   }
   function fillCenter(o){
-    c2.textContent=sShort(o); countTo(o.pct,o.c||"#7c8aa0");
+    c2.textContent=sShort(o); countTo(o.pct,o.c||"#7a76a6");
     c3.textContent=usd(o.v);
   }
   function fillDeck(o){
@@ -3015,9 +3003,9 @@ function renderSectors(){
 /* ───────── render: gastos ───────── */
 var GX_CATS=["Supermercado","Restaurantes","Delivery","Transporte","Combustible","Salud","Servicios y cuentas","Suscripciones",
   "Compras","Entretenimiento","Educación","Transferencias","Inversión","Otros","Ingresos"];
-var GX_C={"Supermercado":"#34d399","Restaurantes":"#f97316","Delivery":"#fb7185","Transporte":"#60a5fa","Combustible":"#facc15",
-  "Salud":"#f472b6","Servicios y cuentas":"#2dd4bf","Suscripciones":"#a78bfa","Compras":"#a3e635","Entretenimiento":"#c084fc",
-  "Educación":"#38bdf8","Transferencias":"#94a3b8","Inversión":"#5b9dff","Otros":"#64748b","Ingresos":"#2fe3a0"};
+var GX_C={"Supermercado":K8[5],"Restaurantes":K8[4],"Delivery":K8[2],"Transporte":K8[3],"Combustible":K8[7],"Salud":K8[6],
+  "Servicios y cuentas":K8[0],"Compras":K8[1],"Suscripciones":"#b05cc4","Entretenimiento":"#d977a8","Educación":"#4a9fb8",
+  "Transferencias":"#8a86b8","Inversión":"#6f8fe8","Otros":"#7a76a6","Ingresos":"#3ddba3"};
 SEL.gxOff=0; SEL.gxAll=false;
 function gxMonth(off){ var d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+off); return {y:d.getFullYear(), m:d.getMonth()}; }
 function gxIn(g,mo,cut){ var d=new Date(g.date); return !isNaN(d)&&d.getFullYear()===mo.y&&d.getMonth()===mo.m&&(!cut||d.getDate()<=cut); }
@@ -3078,7 +3066,7 @@ function renderGastos(){
   if(spent>0){
     var cw=el("div",{class:"gxch"},[el("h4",{},[document.createTextNode("Por categoría"), el("span",{text:ck.length+(ck.length>1?" categorías":" categoría")})])]);
     var cmx=cats[ck[0]];
-    ck.forEach(function(c,k){ var col=GX_C[c]||"#64748b";
+    ck.forEach(function(c,k){ var col=GX_C[c]||"#7a76a6";
       cw.appendChild(el("div",{class:"gxcr"},[
         el("span",{},[el("i",{style:"background:"+col}), document.createTextNode(c)]),
         el("div",{class:"tr"},[el("b",{style:"width:"+Math.max(1.5,cats[c]/cmx*100)+"%;background:"+col+";--d:"+(k*60)+"ms"})]),
@@ -3159,11 +3147,11 @@ function renderAll(){ if(RAF){ cancelAnimationFrame(RAF); RAF=0; } renderHead();
 /* ───────── guía del portafolio ─────────
    La escribe la tarea programada (col "guides", id = fecha) a partir de pick/guide.py.
    Aquí solo se muestra; los niveles de precio se comparan contra el precio de hoy. */
-var G_ROLE={nucleo:["Núcleo","var(--accent)"], crecimiento:["Crecimiento","var(--accent2)"], tactica:["Táctica","var(--accent3)"],
-  ingresos:["Ingresos","var(--teal)"], revisar:["Revisar","var(--warn)"], salir:["Salir","var(--dn)"]};
+var G_ROLE={nucleo:["Núcleo","var(--k1)"], crecimiento:["Crecimiento","var(--k3)"], tactica:["Táctica","var(--k2)"],
+  ingresos:["Ingresos","var(--k6)"], revisar:["Revisar","var(--warn)"], salir:["Salir","var(--dn)"]};
 var G_ACT={acumular:["Acumular","var(--up)"], mantener:["Mantener","var(--dim)"], esperar:["Esperar","var(--faint)"],
   recortar:["Recortar","var(--warn)"], salir:["Salir","var(--dn)"]};
-var G_COL=["var(--accent)","var(--accent2)","var(--teal)","var(--accent3)","var(--up)","var(--warn)","var(--dn)","var(--dim)"];
+var G_COL=["var(--k1)","var(--k2)","var(--k3)","var(--k4)","var(--k5)","var(--k6)","var(--k7)","var(--k8)"];
 function gNorm(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z]/g,""); }
 function gChip(map,k){ var m=map[gNorm(k)]; if(!m) return null; var c=el("span",{class:"chip",text:m[0]}); c.style.setProperty("--c",m[1]); return c; }
 function latestGuide(){
@@ -4262,8 +4250,8 @@ function loadClose(){
   function metas(t){
     [].forEach.call(document.querySelectorAll('meta[name="theme-color"]'),function(m){
       if(!m.getAttribute("data-media")) m.setAttribute("data-media",m.getAttribute("media")||"");
-      if(t){ m.removeAttribute("media"); m.content = t==="dark" ? "#060d16" : "#eaeef4"; }
-      else { m.setAttribute("media",m.getAttribute("data-media")); m.content = /dark/.test(m.getAttribute("data-media")) ? "#060d16" : "#eaeef4"; }
+      if(t){ m.removeAttribute("media"); m.content = t==="dark" ? "#0b0c20" : "#eeeef8"; }
+      else { m.setAttribute("media",m.getAttribute("data-media")); m.content = /dark/.test(m.getAttribute("data-media")) ? "#0b0c20" : "#eeeef8"; }
     });
   }
   function apply(t){
@@ -4461,13 +4449,14 @@ function docData(d){
 
 })();
 </script>
+<script src="vivo/mar.js"></script>
 <script src="vivo/vivo.js" onerror="document.documentElement.classList.remove('lab')"></script>
 <script>
 /* app instalable: guarda la pagina para abrir sin conexion.
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v70";
+var APPV = "v71";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

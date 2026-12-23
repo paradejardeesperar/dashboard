@@ -34,6 +34,11 @@ function pintaViene(){ var c=$("hoy"); if(!c) return; var v=c.querySelector(".pr
   if(viene().length>3){ var b=el("button",{type:"button",class:"hmore nz",text:S._vt?"Ver menos":"Ver todo"}); b.onclick=function(){ S._vt=!S._vt; A.tick(); pintaViene(); }; n.appendChild(b); }
   var ln=c.querySelector(".hlinks"); c.insertBefore(n,ln||null); }
 
+/* ───────── lo que va ganando la cuenta remunerada, segundo a segundo ───────── */
+var N2=new Intl.NumberFormat("es-CL",{minimumFractionDigits:2,maximumFractionDigits:2});
+function late(){ if(D.hidden) return; var h=new Date(), f=(h.getHours()*3600+h.getMinutes()*60+h.getSeconds())/86400; [].forEach.call(D.querySelectorAll("[data-dia]"),function(n){ var t="+$"+N2.format(+n.getAttribute("data-dia")*f); if(n.textContent!==t) n.textContent=t; }); }
+setInterval(function(){ if(V.vista()===$("v-inicio")) late(); },1000);
+
 /* ───────── desde tu última visita ───────── */
 var visto=false;
 function visita(){ if(visto) return; visto=true; var t=A.totals().all, a=V.lee("vis"), ya=Date.now(); if(!(t>0)) { visto=false; return; }
@@ -43,7 +48,7 @@ function visita(){ if(visto) return; visto=true; var t=A.totals().all, a=V.lee("
 D.addEventListener("visibilitychange",function(){ if(D.hidden&&A.closed()){ var t=A.totals().all; if(t>0) V.guarda("vis",{t:Date.now(),v:t}); } });
 
 /* ───────── cada vez que la app se pinta ───────── */
-var antes=window.LABR; window.LABR=function(){ antes(); pintaViene(); if(A.closed()) visita(); };
+var antes=window.LABR; window.LABR=function(){ antes(); pintaViene(); late(); if(A.closed()) visita(); };
 var abre=window.LABO; window.LABO=function(){ abre(); pintaViene(); setTimeout(visita,900); };
 if(A.closed()){ pintaViene(); visita(); }
 

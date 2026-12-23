@@ -34,7 +34,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
        ganancia y pérdida. Las categorías usan --k1…--k8, en ese orden (probados para daltonismo en claro y oscuro) */
     --bg:#0b0c20;--panel:#15162f;--panel2:#212349;--line:#3a3b68;--tx:#f7f3ff;--dim:#c0bbdf;--faint:#9a95c2;
     --up:#3ddba3;--dn:#ff8296;--accent:#ffc36b;--onacc:#2a1503;--accent2:#ab9dff;--accent3:#ff9d7a;--teal:#7fb8ff;--warn:#ffb74d;
-    --moneyc:#fff1da;--bar:#ffc36b;--k1:#8f7dee;--k2:#cc8a12;--k3:#dc4d8a;--k4:#2b8fd8;--k5:#dd6428;--k6:#0a9f86;--k7:#a878dc;--k8:#87922c;--k0:#7a76a6;--r:18px;
+    --moneyc:#fff1da;--bar:#ffc36b;--sp:#8f7dee;--k1:#8f7dee;--k2:#cc8a12;--k3:#dc4d8a;--k4:#2b8fd8;--k5:#dd6428;--k6:#0a9f86;--k7:#a878dc;--k8:#87922c;--k0:#7a76a6;--r:18px;
     /* areas seguras del iPhone (Dynamic Island arriba, barra de inicio abajo, los lados en horizontal).
        Pasan por variables para poder simularlas en pruebas */
     --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
@@ -44,10 +44,10 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
      Cada regla de modo claro va dos veces: dentro del @media si no se forzó oscuro, y suelta si se forzó claro */
   @media(prefers-color-scheme:light){html:not([data-theme="dark"]){--bg:#eeeef8;--panel:#fff;--panel2:#e9e8f5;--line:#cac8e0;--tx:#17162f;
     --dim:#47466a;--faint:#63628a;--up:#08704f;--dn:#b3213c;--accent:#a3470a;--onacc:#fff;--accent2:#5b44c9;--accent3:#b5432f;
-    --teal:#1f62b5;--warn:#8a5a00;--moneyc:#1c1942;--bar:#7a63e0}}
+    --teal:#1f62b5;--warn:#8a5a00;--moneyc:#1c1942;--bar:#7a63e0;--sp:#b57400}}
   html[data-theme="light"]{--bg:#eeeef8;--panel:#fff;--panel2:#e9e8f5;--line:#cac8e0;--tx:#17162f;
     --dim:#47466a;--faint:#63628a;--up:#08704f;--dn:#b3213c;--accent:#a3470a;--onacc:#fff;--accent2:#5b44c9;--accent3:#b5432f;
-    --teal:#1f62b5;--warn:#8a5a00;--moneyc:#1c1942;--bar:#7a63e0}
+    --teal:#1f62b5;--warn:#8a5a00;--moneyc:#1c1942;--bar:#7a63e0;--sp:#b57400}
   :root{color-scheme:light dark}
   html[data-theme="dark"]{color-scheme:dark} html[data-theme="light"]{color-scheme:light}
   [hidden]{display:none!important}
@@ -460,16 +460,17 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
 
 <div class="chat" id="chat" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="chatTitle" hidden>
   <div class="chathd">
-    <b id="chatTitle">Analista<small>Gemini con tu cartera, datos de mercado y la web</small></b>
-    <button class="mini" id="chatNew" type="button">Nueva</button>
-    <button class="chatx" id="chatClose" type="button" aria-label="Cerrar">×</button>
+    <i class="chava" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.5l5-5.5 4 3.5L20 7"/><path d="M15.5 7H20v4.5"/></svg></i>
+    <b id="chatTitle">Analista<small>Conoce tu cartera. Usa Gemini</small></b>
+    <button class="mini nz" id="chatNew" type="button">Nuevo chat</button>
+    <button class="chatx nz" id="chatClose" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="chatlog" id="chatLog" aria-live="polite"></div>
   <form class="chatin" id="chatForm">
     <textarea id="chatIn" rows="1" placeholder="Pregunta por un ticker o tu cartera" aria-label="Tu pregunta" enterkeyhint="send"></textarea>
     <button class="chatsend" id="chatSend" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
   </form>
-  <div class="chatfoot">Análisis, no órdenes: la app no compra ni vende.</div>
+  <div class="chatfoot">Puede equivocarse. Analiza, no compra ni vende.</div>
 </div>
 
 <div class="loadwrap" id="loader">
@@ -695,9 +696,8 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .atop b{font-size:18px;font-weight:650}
     .atop .ab{font-variant-numeric:tabular-nums;font-weight:400;font-family:var(--money);font-size:21.5px;
       letter-spacing:.01em;color:var(--tx)}
-    .tiers{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
-    .tier{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--panel2);color:var(--dim);
-      font-variant-numeric:tabular-nums}
+    .acs{margin-top:2px;font-size:15px;color:var(--faint)} .aviv{display:flex;align-items:baseline;gap:9px;margin-top:14px;font-size:15px;color:var(--dim)} .aviv b{font-family:var(--money);font-weight:400;font-size:28px;line-height:1.1;color:var(--up);font-variant-numeric:tabular-nums}
+    .acp{margin-top:9px;font-size:15px;line-height:1.5;color:var(--dim)} .acp b{color:var(--tx);font-weight:650} .apl{height:7px;margin-top:13px;border-radius:9px;background:color-mix(in srgb,var(--tx) 12%,transparent);overflow:hidden} .apl i{display:block;height:100%;border-radius:9px;background:var(--k4)}
     .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-radius:10px;overflow:hidden}
     .g3c{background:var(--panel2);padding:10px 11px}
     .g3c span{display:block;font-size:13px;color:var(--faint)}
@@ -756,7 +756,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
 <!-- ───────────── CARTERA ───────────── -->
 <div class="view" id="v-cartera" hidden>
   <div class="phead"><h1>Cartera</h1><div class="phsub" id="phCartera"></div></div>
-  <div class="subtabs" role="tablist"><button type="button" role="tab" data-sub="s-pos" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10"/><circle cx="19" cy="17.5" r="1.3" fill="currentColor"/></svg><span>Posiciones</span></button><button type="button" role="tab" data-sub="s-sect" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v8.5h8.5"/><path d="M20.3 15.2A8.5 8.5 0 1 1 8.8 3.9"/><path d="M15 3.8a8.5 8.5 0 0 1 5.2 5.2"/></svg><span>Sectores</span></button><button type="button" role="tab" data-sub="s-risk" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M12 8v4.5"/><circle cx="12" cy="15.8" r=".9" fill="currentColor"/></svg><span>Riesgo</span></button></div>
+  <div class="subtabs" role="tablist"><button type="button" role="tab" data-sub="s-pos" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10"/><circle cx="19" cy="17.5" r="1.3" fill="currentColor"/></svg><span>Posiciones</span></button><button type="button" role="tab" data-sub="s-sect" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v8.5h8.5"/><path d="M20.3 15.2A8.5 8.5 0 1 1 8.8 3.9"/><path d="M15 3.8a8.5 8.5 0 0 1 5.2 5.2"/></svg><span>Sectores</span></button><button type="button" role="tab" data-sub="s-risk" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M12 8v4.5"/><circle cx="12" cy="15.8" r=".9" fill="currentColor"/></svg><span>Análisis</span></button></div>
   <style>
     .pos{display:flex;flex-direction:column}
     .pctl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
@@ -801,20 +801,6 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     <div class="shead"><h2>Posiciones</h2><span class="asof" id="syncAsof" style="margin-left:auto"></span><button class="mini" data-go="ajustes">Editar</button></div>
     <div class="pctl" id="posCtl"></div>
     <div class="card posw tint">
-      <div class="detail" id="detail" hidden>
-        <div class="dethead">
-          <div class="chhead" id="chhead"></div>
-          <div style="display:flex;align-items:center">
-            <div class="ranges" id="ranges"></div>
-            <button class="hidebtn" id="hideBtn" type="button">Ocultar</button>
-          </div>
-        </div>
-        <div id="detBody">
-          <div class="readout" id="readout"></div>
-          <div id="tkchart"></div>
-          <div class="mcbox" id="tkmc"></div>
-        </div>
-      </div>
       <div class="pos" id="positions"></div>
     </div>
   </section>
@@ -961,7 +947,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .vr em{font-style:normal;text-align:right;color:var(--dim)}
   </style>
   <section id="s-risk">
-    <div class="shead"><h2>Riesgo y concentración</h2></div>
+    <div class="shead"><h2>Análisis</h2></div>
     <div class="card tint riskc" id="risk"></div>
   </section>
 </div>
@@ -1235,52 +1221,47 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .hint{font-size:14.5px;color:var(--faint);margin-bottom:14px;line-height:1.5}
     .f{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
     .f label{font-size:14.5px;color:var(--dim);font-weight:600}
-    .f input,.f select{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;
+    .f input,.f select{background:var(--panel2);border:1px solid var(--line);border-radius:14px;min-height:48px;padding:10px 14px;
       color:var(--tx);font:inherit;font-variant-numeric:tabular-nums;width:100%}
     .f input:focus,.f select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
     .frow{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-    .go{background:var(--accent);color:var(--onacc);border:0;border-radius:9px;padding:11px 18px;font-weight:700;
-      font-size:14px;width:100%;margin-top:3px}
+    .go{min-height:50px;background:var(--accent);color:var(--onacc);border:0;border-radius:16px;padding:11px 18px;font-weight:700;
+      font-size:16px;width:100%;margin-top:3px}
     .go:disabled{opacity:.5;cursor:default}
-    .lst{margin-top:15px;display:flex;flex-direction:column;gap:7px}
-    .li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2);
-      border-radius:9px;padding:9px 12px;font-size:13.5px}
-    .li b{font-weight:650}
-    .li .m{color:var(--faint);font-size:12px;font-variant-numeric:tabular-nums}
-    .del{background:none;border:0;color:var(--faint);font-size:17px;line-height:1;padding:2px 5px}
-    .del:hover{color:var(--dn)}
-    .msg{font-size:12.5px;margin-top:10px;min-height:17px}
-    .about{padding:16px;font-size:14.5px;color:var(--dim);line-height:1.65}
-    .about b{color:var(--tx)}
+    .ajt{font-size:17px;font-weight:680;margin:26px 2px 10px} .phead+style+.ajt{margin-top:4px}
+    .ajg{padding:4px 18px} .ajr{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:60px;padding:8px 0;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);background:none;color:var(--tx);font-size:16.5px;font-weight:600;text-align:left} .ajg>:last-child{border-bottom:0}
+    .ajr small{font-size:14.5px;font-weight:500;color:var(--faint)} .ajr span small{display:block;margin-top:2px;overflow-wrap:anywhere} .ajn{font-size:14.5px;line-height:1.5;color:var(--faint);padding:0 0 14px}
+    .ajout{min-height:44px;padding:0 4px;border:0;background:none;color:var(--dn);font-size:15.5px;font-weight:650;white-space:nowrap}
+    .sw{position:relative;width:56px;height:34px;flex:none;border:0;border-radius:99px;background:color-mix(in srgb,var(--tx) 18%,transparent);transition:background .25s ease} .sw::after{content:"";position:absolute;inset:-6px} .sw i{position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .32s cubic-bezier(.3,1.5,.5,1),width .2s ease} .sw:active i{width:33px} .sw[aria-checked="true"]{background:var(--up)} .sw[aria-checked="true"] i{transform:translateX(22px)} .sw[aria-checked="true"]:active i{transform:translateX(17px)}
+    .ajd{margin-bottom:12px} .ajd>summary{display:flex;align-items:center;gap:12px;min-height:64px;padding:0 18px;list-style:none;cursor:pointer;font-size:16.5px;font-weight:600} .ajd>summary::-webkit-details-marker{display:none} .ajd>summary span{flex:1} .ajd>summary small{font-size:14.5px;font-weight:500;color:var(--faint)}
+    .ajd>summary::after{content:"";width:8px;height:8px;margin-left:2px;border:solid var(--faint);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .25s cubic-bezier(.3,1.6,.5,1)} .ajd[open]>summary::after{transform:translateY(2px) rotate(225deg)} .ajd>:not(summary){margin-left:18px;margin-right:18px} .ajd[open]{padding-bottom:18px} .ajr:has(+.ajn[hidden]:last-child){border-bottom:0}
+    @media(max-width:420px){ .ajr .seg3 button{padding:0 11px} .ajr{gap:8px} }
+    .ajd form{padding-top:16px;margin-top:8px;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)} .ajd>.hint+form,.ajd>summary+form{border-top:0;padding-top:0;margin-top:0} .ajd form h3{margin-bottom:12px} .ajb{display:grid;grid-template-columns:1fr 1fr;gap:10px} .go.sec{background:color-mix(in srgb,var(--tx) 11%,transparent);color:var(--tx)}
+    .ajmas{display:block;min-height:48px;padding:0;border:0;background:none;color:var(--accent);font-size:15.5px;font-weight:650} .ajmas::before{content:"+";margin-right:9px;font-size:20px;font-weight:500}
+    .ajd .msg:empty{display:none}
+    .lst{margin-top:2px}
+    .li{display:flex;align-items:center;border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent)}
+    .li .ed{flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;min-height:58px;padding:7px 0;border:0;background:none;color:var(--tx);text-align:left} .li b{display:block;font-size:16px;font-weight:650} .li .m{display:block;margin-top:1px;color:var(--faint);font-size:14.5px;font-variant-numeric:tabular-nums}
+    .li .ed:not(:has(.coin)){grid-template-columns:1fr} .del{width:44px;height:44px;margin-right:-12px;border:0;border-radius:50%;background:none;color:var(--faint);display:grid;place-items:center} .del svg{width:18px;height:18px} .del:hover{color:var(--dn);background:color-mix(in srgb,var(--dn) 14%,transparent)}
+    .msg{font-size:15px;margin-top:10px}
+    #about{font-size:15px;color:var(--dim);line-height:1.6}
+    #about b{color:var(--tx)}
     .about code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:11.5px}
   </style>
 
-  <div class="card" style="padding:16px;margin-bottom:16px">
-    <h3 class="ah">Sesión</h3>
-    <p class="hint">Entraste como <b id="sessEmail" style="color:var(--tx)"></b>. Al cerrar sesión se borra la copia de tus datos guardada en este equipo.</p>
-    <button class="ldsnd" id="sessOut" type="button" style="margin-top:0">Cerrar sesión</button>
+  <h3 class="ajt">Cómo se ve y suena</h3>
+  <div class="card ajg">
+    <div class="ajr"><span>Tema</span><div class="seg3" id="stTheme" role="group" aria-label="Tema"><button type="button" class="nz" data-v="">Auto</button><button type="button" class="nz" data-v="light">Claro</button><button type="button" class="nz" data-v="dark">Oscuro</button></div></div>
+    <div class="ajr"><span>Animaciones</span><div class="seg3" id="stMot" role="group" aria-label="Animaciones"><button type="button" class="nz" data-v="">Auto</button><button type="button" class="nz" data-v="1">Siempre</button><button type="button" class="nz" data-v="0">Nunca</button></div></div>
+    <p class="ajn" id="motHint" hidden></p>
+    <div class="ajr"><span id="sndL">Sonido</span><button class="sw nz" id="stSnd" type="button" role="switch" aria-checked="false" aria-labelledby="sndL"><i></i></button></div>
+    <p class="ajn" id="sndN" hidden>En el iPhone suena aunque esté en silencio y pausa la música de otras apps.</p>
   </div>
 
-  <div class="card" style="padding:16px;margin-bottom:16px">
-    <h3 class="ah">Sonido</h3>
-    <p class="hint">Los efectos y el bucle de entrada se sintetizan en el navegador, sin archivos. En el iPhone suenan aunque esté en silencio, y por eso pausan la música de otras apps mientras el sonido esté encendido. Apagado, la app no toca tu música.</p>
-    <button class="ldsnd" id="stSnd" type="button" aria-pressed="false" style="margin-top:0">Sonido: apagado</button>
-  </div>
-  <div class="card" style="padding:16px;margin-bottom:16px">
-    <h3 class="ah">Animaciones</h3>
-    <p class="hint" id="motHint">El total que cuenta al abrir, la barra que se reacomoda, los gráficos que se dibujan y la entrada de las pestañas.</p>
-    <button class="ldsnd" id="stMot" type="button" style="margin-top:0">Animaciones</button>
-  </div>
-  <div class="card" style="padding:16px;margin-bottom:16px">
-    <h3 class="ah">Tema</h3>
-    <p class="hint">Claro u oscuro. «Según el sistema» sigue al modo del teléfono o del computador.</p>
-    <button class="ldsnd" id="stTheme" type="button" style="margin-top:0">Tema</button>
-  </div>
-  <p class="hint" style="text-align:center;margin:-4px 0 16px"><span id="appVer"></span><br><span id="fxInfo"></span></p>
-
-  <form class="card" id="fInv">
-    <h3>Perfil de inversionista</h3>
-    <p class="hint">La guía del portafolio lo usa para decidir cuánto riesgo es razonable, cuántos tickers tener y cuánto aportar. Vale para toda la cartera.</p>
+  <h3 class="ajt">Tu cartera</h3>
+  <details class="card ajd"><summary><span>Perfil de inversionista</span><small id="invR"></small></summary>
+  <form id="fInv">
+    <p class="hint">Con esto la guía decide cuánto riesgo es razonable, cuántas posiciones tener y cuánto aportar.</p>
     <div class="frow">
       <div class="f"><label for="iRisk">Tolerancia al riesgo</label><select id="iRisk">
         <option value="conservador">Conservador</option><option value="moderado" selected>Moderado</option><option value="agresivo">Agresivo</option>
@@ -1297,29 +1278,34 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     <div class="f"><label for="iNote">Algo más que deba saber (opcional)</label><input id="iNote" maxlength="200" placeholder="Ej: no quiero vender en pérdida; me interesa energía"></div>
     <button class="go" type="submit">Guardar perfil</button>
     <div class="msg" id="mInv"></div>
-  </form>
+  </form></details>
 
-  <form class="card" id="fHold">
-    <h3>Agregar posición</h3>
-    <p class="hint">Acciones o ETFs de EE.UU. El precio lo trae el refresco programado; tú solo pones cantidad y costo.</p>
+  <details class="card ajd" id="dHold"><summary><span>Posiciones</span><small id="nHold"></small></summary>
+  <p class="hint">Se leen de Racional. Toca una para corregirla a mano.</p>
+  <div class="lst" id="lHold"></div>
+  <button class="ajmas nz" type="button" id="hNew">Agregar una posición</button>
+  <form id="fHold" hidden>
+    <h3 id="hTit">Nueva posición</h3>
     <div class="f"><label for="hTk">Ticker</label><input id="hTk" placeholder="CAT" required maxlength="12" autocapitalize="characters"></div>
     <div class="frow">
       <div class="f"><label for="hQty">Cantidad</label><input id="hQty" type="number" step="any" min="0" placeholder="3" required></div>
       <div class="f"><label for="hAvg">Costo promedio USD</label><input id="hAvg" type="number" step="any" min="0" placeholder="540.00"></div>
     </div>
-    <button class="go" type="submit">Guardar posición</button>
-    <div class="msg" id="mHold"></div>
-    <div class="lst" id="lHold"></div>
+    <div class="ajb"><button class="go sec nz" type="button" id="hCan">Cancelar</button><button class="go" type="submit">Guardar</button></div>
   </form>
+  <div class="msg" id="mHold"></div></details>
 
-  <form class="card" id="fAcc">
-    <h3>Agregar cuenta remunerada</h3>
-    <p class="hint">En pesos (Copec Pay, Tenpo, MACH) con tasa nominal y tramos, o en UF con tasa real. En las dos la app calcula sola, sin ninguna API.</p>
-    <div class="f"><label for="aName">Nombre</label><input id="aName" placeholder="Copec Pay · Mis Ganancias" required maxlength="60"></div>
+  <details class="card ajd" id="dAcc"><summary><span>Cuentas remuneradas</span><small id="nAcc"></small></summary>
+  <p class="hint">Toca una para actualizar su saldo. El interés lo calcula la app.</p>
+  <div class="lst" id="lAcc"></div>
+  <button class="ajmas nz" type="button" id="aNew">Agregar una cuenta</button>
+  <form id="fAcc" hidden>
+    <h3 id="aTit">Nueva cuenta</h3>
+    <div class="f"><label for="aName">Nombre</label><input id="aName" placeholder="Copec Pay" required maxlength="60"></div>
     <div class="frow">
       <div class="f"><label for="aUnit">Tipo</label><select id="aUnit">
-        <option value="clp">Pesos · tasa nominal</option>
-        <option value="uf">UF · tasa real</option>
+        <option value="clp">En pesos</option>
+        <option value="uf">En UF</option>
       </select></div>
       <div class="f"><label for="aBal">Monto CLP</label><input id="aBal" type="number" step="1" min="0" placeholder="1500000" required></div>
     </div>
@@ -1337,17 +1323,17 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
       </div>
       <div class="f"><label for="aR2">Tasa excedente (%)</label><input id="aR2" type="number" step="any" min="0" placeholder="4"></div>
     </div>
-    <button class="go" type="submit">Guardar cuenta</button>
-    <div class="msg" id="mAcc"></div>
-    <div class="lst" id="lAcc"></div>
+    <div class="ajb"><button class="go sec nz" type="button" id="aCan">Cancelar</button><button class="go" type="submit">Guardar</button></div>
   </form>
+  <div class="msg" id="mAcc"></div></details>
 
-  <div class="card" style="padding:16px;margin-bottom:16px">
-    <h3 class="ah">Tus datos</h3>
-    <p class="hint">Descarga una planilla con tus posiciones o tus movimientos. Se arma en este equipo y no se envía a ninguna parte.</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="ldsnd" id="csvPos" type="button" style="margin-top:0">Posiciones</button><button class="ldsnd" id="csvGx" type="button" style="margin-top:0">Movimientos</button></div>
+  <h3 class="ajt">Tus datos</h3>
+  <div class="card ajg">
+    <button class="ajr nz" id="csvPos" type="button"><span>Descargar posiciones</span><small>Planilla</small></button>
+    <button class="ajr nz" id="csvGx" type="button"><span>Descargar movimientos</span><small>Planilla</small></button>
+    <div class="ajr"><span>Tu cuenta<small id="sessEmail"></small></span><button class="ajout nz" id="sessOut" type="button">Cerrar sesión</button></div>
   </div>
-  <div class="card about" id="about"></div>
+  <details class="card ajd"><summary><span>Sobre la app</span><small id="appVer"></small></summary><div id="about"></div><p class="ajn" id="fxInfo"></p></details>
 </div>
 </main>
 
@@ -1462,7 +1448,6 @@ var PAL2=K8.concat(["#7a76a6","#5f8fc4","#b0699a","#9a7f4a"]);
 var RANGES=[["1M",21],["3M",63],["6M",126],["1A",252]];
 var SEL={idx:null, tk:null, range:"6M", open:false};
 /* el grafico parte colapsado porque ocupa harto, y el navegador recuerda como lo dejaste */
-try{ SEL.open = (localStorage.getItem("mesa_chart_open")==="1"); }catch(e){}
 var MCCACHE={};
 var EXPW=72;   /* % de ancho que se lleva el segmento abierto */
 
@@ -1751,223 +1736,6 @@ function renderDistro(){
 
 }
 
-/* historial del tramo elegido + abanico simulado hacia adelante, con la linea del costo */
-function drawDetail(x){
-  var head=document.getElementById("chhead"), rg=document.getElementById("ranges");
-  var cbox=document.getElementById("tkchart"), mbox=document.getElementById("tkmc");
-  if(!head||!rg||!cbox||!mbox) return;
-  clear(head); clear(rg); clear(cbox); clear(mbox);
-  if(!x) return;
-
-  head.appendChild(el("b",{text:x.tk}));
-  if(x.name) head.appendChild(el("em",{text:x.name}));
-  head.appendChild(infoBtn("Cómo leer el gráfico de "+x.tk, [
-    "La línea es el cierre diario del tramo que elijas arriba. Se pinta verde si el último precio está sobre tu costo promedio y roja si está debajo.",
-    "La cortada gris horizontal es el precio que pagaste. El punto del extremo derecho es el último cierre que tengo guardado.",
-    "Lo que sigue después de la línea vertical no es historia sino simulación: el abanico muestra la dispersión posible y la punteada su mediana, que queda plana a propósito.",
-    "Pasa el cursor o el dedo por el gráfico para ver el precio de cada día y cuánto se aparta de tu costo."
-  ]));
-
-  var body=document.getElementById("detBody"), hb=document.getElementById("hideBtn");
-  if(body) body.hidden = !SEL.open;
-  if(hb){
-    hb.textContent = "Cerrar";
-    hb.setAttribute("aria-expanded", SEL.open?"true":"false");
-    hb.setAttribute("aria-controls","detBody");
-    hb.onclick=function(){
-      SEL.open=!SEL.open;
-      try{ localStorage.setItem("mesa_chart_open", SEL.open?"1":"0"); }catch(e){}
-      sfxOpen();
-      renderPositions(); if(window.LABR) LABR();
-    };
-  }
-  if(!SEL.open) return;
-
-  RANGES.forEach(function(r){
-    var b=el("button",{class:"rbtn"+(SEL.range===r[0]?" on":""),type:"button",text:r[0],
-      "aria-pressed":SEL.range===r[0]?"true":"false"});
-    b.onclick=function(){ SEL.range=r[0]; sfxTick(); drawDetail(x); };
-    rg.appendChild(b);
-  });
-
-  var closes=closesOf(x.tk);
-  if(closes.length<25){
-    cbox.appendChild(el("div",{class:"chhint",
-      text:"Sin historial suficiente para "+x.tk+". El refresco programado lo trae."}));
-    return;
-  }
-  var K=Math.min(rangeLen(SEL.range),closes.length);
-  var hist=closes.slice(closes.length-K);
-  var H=K, mc=mcRun(x.tk,H);
-  var cost=num(x.cost), last=hist[hist.length-1];
-
-  var lo=Infinity, hi=-Infinity;
-  hist.forEach(function(v){ if(v<lo)lo=v; if(v>hi)hi=v; });
-  if(mc) mc.band.forEach(function(b){ if(b[0]<lo)lo=b[0]; if(b[2]>hi)hi=b[2]; });
-  if(isFinite(cost)){ lo=Math.min(lo,cost); hi=Math.max(hi,cost); }
-  var pad=(hi-lo)*0.08||Math.abs(hi)*0.05||1;
-  lo-=pad; hi+=pad;
-
-  var W=460,Hh=152,L=4,R=4,T=10,B=10;
-  var nTot=K+(mc?H:0);
-  function X(i){ return L+i*(W-L-R)/Math.max(1,nTot-1); }
-  function Y(v){ return T+(hi-v)*(Hh-T-B)/(hi-lo); }
-
-  var good = !isFinite(cost) || last>=cost;
-  var col = good ? "var(--up)" : "var(--dn)";
-  var svg=svgEl("svg",{viewBox:"0 0 "+W+" "+Hh,class:"chart",role:"img",
-    "aria-label":"Precio de "+x.tk+" y abanico simulado"});
-
-  if(mc){
-    var up="M"+X(K-1).toFixed(2)+" "+Y(mc.S0).toFixed(2)+" ";
-    mc.band.forEach(function(b,i){ up+="L"+X(K+i).toFixed(2)+" "+Y(b[2]).toFixed(2)+" "; });
-    for(var i2=mc.band.length-1;i2>=0;i2--) up+="L"+X(K+i2).toFixed(2)+" "+Y(mc.band[i2][0]).toFixed(2)+" ";
-    up+="Z";
-    var fan=svgEl("path",{d:up}); fan.style.fill="var(--accent)"; fan.style.opacity=".16";
-    svg.appendChild(fan);
-
-    var med="M"+X(K-1).toFixed(2)+" "+Y(mc.S0).toFixed(2)+" ";
-    mc.band.forEach(function(b,i){ med+="L"+X(K+i).toFixed(2)+" "+Y(b[1]).toFixed(2)+" "; });
-    var ml=svgEl("path",{d:med,fill:"none","stroke-width":"1.5","stroke-dasharray":"4 4"});
-    ml.style.stroke="var(--accent)";
-    svg.appendChild(ml);
-
-    var div=svgEl("line",{x1:X(K-1).toFixed(2),x2:X(K-1).toFixed(2),y1:T,y2:Hh-B,"stroke-width":"1"});
-    div.style.stroke="var(--line)";
-    svg.appendChild(div);
-  }
-
-  if(isFinite(cost)&&cost>=lo&&cost<=hi){
-    var cl=svgEl("line",{x1:L,x2:W-R,y1:Y(cost).toFixed(2),y2:Y(cost).toFixed(2),
-      "stroke-dasharray":"5 4","stroke-width":"1.4"});
-    cl.style.stroke="var(--faint)";
-    svg.appendChild(cl);
-  }
-
-  var dL="";
-  hist.forEach(function(v,i){ dL+=(i?"L":"M")+X(i).toFixed(2)+" "+Y(v).toFixed(2)+" "; });
-  var ln=svgEl("path",{d:dL,fill:"none","stroke-width":"2.1",
-    "stroke-linejoin":"round","stroke-linecap":"round"});
-  ln.style.stroke=col;
-  svg.appendChild(ln);
-
-  var pt=svgEl("circle",{cx:X(K-1).toFixed(2),cy:Y(last).toFixed(2),r:"3.4"});
-  pt.style.fill=col;
-  svg.appendChild(pt);
-  if(window.MOTION&&MOTION.on) MOTION.draw("tk",x.tk+"|"+SEL.range,ln,[pt,fan,ml]);
-
-  /* cruceta y lectura al pasar el cursor */
-  var cross=svgEl("line",{y1:T,y2:Hh-B,"stroke-width":"1",opacity:"0"});
-  cross.style.stroke="var(--dim)";
-  svg.appendChild(cross);
-  var mark=svgEl("circle",{r:"4",opacity:"0"});
-  mark.style.fill="var(--tx)";
-  svg.appendChild(mark);
-
-  var ro=document.getElementById("readout");
-  function base(){
-    if(!ro) return;
-    clear(ro);
-    ro.appendChild(el("b",{text:usd(last)}));
-    ro.appendChild(el("i",{text:"pasa el cursor por el gráfico"}));
-  }
-  function at(ev){
-    if(!ro) return;
-    var r=svg.getBoundingClientRect();
-    if(!r.width) return;
-    var px=(ev.clientX!=null)?ev.clientX:((ev.touches&&ev.touches[0])?ev.touches[0].clientX:0);
-    var vx=(px-r.left)/r.width*W;
-    var step=(W-L-R)/Math.max(1,nTot-1);
-    var idx=Math.round((vx-L)/step);
-    if(idx<0) idx=0;
-    if(idx>nTot-1) idx=nTot-1;
-    cross.setAttribute("x1",X(idx).toFixed(2));
-    cross.setAttribute("x2",X(idx).toFixed(2));
-    cross.setAttribute("opacity","1");
-    clear(ro);
-    if(idx<K){
-      var v=hist[idx], back=K-1-idx;
-      mark.setAttribute("cx",X(idx).toFixed(2));
-      mark.setAttribute("cy",Y(v).toFixed(2));
-      mark.setAttribute("opacity","1");
-      ro.appendChild(el("b",{text:usd(v)}));
-      ro.appendChild(el("i",{text:back===0?"último cierre":"hace "+back+(back===1?" día":" días")+" de mercado"}));
-      if(isFinite(cost)){
-        var dd=(v/cost-1)*100;
-        ro.appendChild(el("i",{class:dd>=0?"up":"dn",
-          text:(dd>=0?"+":"−")+pct(Math.abs(dd))+" vs tu costo"}));
-      }
-    } else if(mc){
-      var s=idx-K, b=mc.band[s]||mc.band[mc.band.length-1];
-      mark.setAttribute("cx",X(idx).toFixed(2));
-      mark.setAttribute("cy",Y(b[1]).toFixed(2));
-      mark.setAttribute("opacity","1");
-      ro.appendChild(el("b",{text:usd(b[0])+"  –  "+usd(b[2])}));
-      ro.appendChild(el("i",{text:"simulado a "+(s+1)+(s===0?" día":" días")+" · mediana "+usd(b[1])}));
-    }
-  }
-  function offc(){
-    cross.setAttribute("opacity","0");
-    mark.setAttribute("opacity","0");
-    base();
-  }
-  svg.addEventListener("mousemove",at);
-  svg.addEventListener("mouseleave",offc);
-  svg.addEventListener("touchstart",at);
-  svg.addEventListener("touchmove",at);
-  base();
-
-  cbox.appendChild(svg);
-
-  /* los mismos recuadros de las cuentas remuneradas, en vez de la letra chica del pie */
-  var cells=[
-    el("div",{class:"g3c"},[el("span",{text:"Ahora"}), el("b",{text:usd(last)})]),
-    el("div",{class:"g3c"},[el("span",{text:"Pagaste"}), el("b",{text:isFinite(cost)?usd(cost):"—"})])
-  ];
-  if(isFinite(x.pl)){
-    var sg=x.pl>=0?"+":"−";
-    cells.push(el("div",{class:"g3c"},[el("span",{text:"Resultado"}),
-      el("b",{class:x.pl>=0?"up":"dn",
-        text:sg+usd(Math.abs(x.pl))+(isFinite(x.plPct)?"  "+sg+pct(Math.abs(x.plPct)):"")})]));
-  } else {
-    cells.push(el("div",{class:"g3c"},[el("span",{text:"Resultado"}), el("b",{text:"—"})]));
-  }
-  cbox.appendChild(el("div",{class:"grid3",style:"margin-top:13px"},cells));
-
-  if(!mc){
-    mbox.appendChild(el("div",{class:"mcnote",text:"No alcanzan los datos para simular este ticker."}));
-    return;
-  }
-  var cat=volCat(mc.annual);
-  var hd=el("div",{class:"mch"},[ el("b",{text:"Simulación a "+SEL.range}),
-    infoBtn("Simulación a "+SEL.range+" de "+x.tk, [
-      mc.paths+" trayectorias simuladas con la volatilidad de los "+mc.obs+" cierres que tengo guardados.",
-      "No asume que el precio suba ni baje: la mediana queda plana a propósito y el abanico solo muestra dispersión.",
-      "Supone volatilidad constante y retornos normales en logaritmo, así que subestima los saltos grandes, que es justo lo que más mueve a una posición volátil.",
-      "No es un pronóstico."
-    ]) ]);
-  if(cat){
-    var chip=el("span",{class:"chip",text:cat.k});
-    chip.style.color=cat.c;
-    chip.style.background="color-mix(in srgb,"+cat.c+" 17%,transparent)";
-    hd.appendChild(chip);
-  }
-  hd.appendChild(el("span",{class:"av",text:pct(mc.annual*100)+" anual"}));
-  mbox.appendChild(hd);
-
-  function mrow(a,b,cls){
-    mbox.appendChild(el("div",{class:"mcrow"},[ el("span",{text:a}), el("b",{class:cls||"",text:b}) ]));
-  }
-  mrow("Escenario malo (p10)", usd(mc.p10), "dn");
-  mrow("Mediana (plana por construcción)", usd(mc.p50));
-  mrow("Escenario bueno (p90)", usd(mc.p90), "up");
-  var fx=fxRate();
-  if(isFinite(x.qty)&&isFinite(fx)){
-    mrow("Tu posición quedaría entre",
-      clp(mc.p10*x.qty*fx)+"  y  "+clp(mc.p90*x.qty*fx));
-  }
-}
-
 /* ───────── render: posiciones ───────── */
 /* minigrafico del ultimo mes (21 cierres + el precio de hoy); verde si sube en el mes, rojo si baja */
 function spark(tk, now){
@@ -1995,9 +1763,7 @@ function renderPositions(){
   if(sa){ sa.textContent=old?"Racional "+ago(S.sync.at):""; sa.className="asof stale"; }
   secInfo("s-pos","Tus posiciones",[S.sync&&S.sync.at?"Leídas de Racional "+ago(S.sync.at)+". Se actualizan cuando corre la sincronización con tu computador.":null,
     "Toca una fila para abrir su ficha: cantidad, costo, gráfico y rol en tu guía. Toca el porcentaje para cambiar qué mide.","Para corregir algo a mano, usa Editar."].filter(Boolean));
-  var det=document.getElementById("detail");
   if(!S.holdings.length){
-    if(det) det.hidden=true;
     box.appendChild(el("div",{class:"empty",text:"Ninguna posición todavía. En Ajustes agregas ticker, cantidad y costo promedio."}));
     return;
   }
@@ -2028,16 +1794,6 @@ function renderPositions(){
     box.appendChild(prow);
   });
 
-  if(det){
-    det.hidden=!SEL.open; if(!SEL.open) return;
-    var cur=null;
-    S.holdings.forEach(function(h){
-      if(String(h.ticker||"").toUpperCase()!==SEL.tk) return;
-      var v=holdValue(h);
-      cur={tk:SEL.tk, name:(v.q&&v.q.name)?String(v.q.name):"", cost:num(h.avgCostUsd), qty:v.qty, px:v.px, pl:v.pl, plPct:v.plPct};
-    });
-    drawDetail(cur);
-  }
 }
 
 /* ───────── render: cuentas ───────── */
@@ -2102,29 +1858,11 @@ function clpCard(a){
   parts.push("Los montos de hoy, 30 días y 12 meses son una estimación con capitalización diaria sobre el saldo de hoy, "+
              "usando la tasa y los tramos que registraste. No reemplaza la cartola de la cuenta.");
   parts.push("Si el saldo baja del mínimo exigido, el cálculo deja de devengar ese día, igual que la cuenta real.");
-  var wrap=el("div",{class:"acc"});
-  wrap.appendChild(el("div",{class:"atop"},[
-    el("div",{class:"aname"},[ el("b",{text:nm}), infoBtn(nm,parts) ]),
-    el("span",{class:"ab",text:clp(bal)})
-  ]));
-  var tl=el("div",{class:"tiers"});
-  tiers.forEach(function(t,i){
-    var rate=num(t.rate);
-    if(!isFinite(rate)) return;
-    var lbl = (t.upTo==null)
-      ? "excedente · "+pct(rate*100)
-      : "hasta "+clp(num(t.upTo))+" · "+pct(rate*100);
-    tl.appendChild(el("span",{class:"tier",text:lbl}));
-  });
-  if(isFinite(num(a.minBalanceClp)) && num(a.minBalanceClp)>0)
-    tl.appendChild(el("span",{class:"tier",text:"mínimo "+clp(num(a.minBalanceClp))}));
-  wrap.appendChild(tl);
-  wrap.appendChild(el("div",{class:"grid3"},[
-    el("div",{class:"g3c"},[el("span",{text:"Hoy"}),el("b",{class:d>0?"up":"",text:clp(d)})]),
-    el("div",{class:"g3c"},[el("span",{text:"30 días"}),el("b",{text:clp(m)})]),
-    el("div",{class:"g3c"},[el("span",{text:"12 meses"}),el("b",{text:clp(y)})])
-  ]));
-  return wrap;
+  var tt=tiers.filter(function(t){ return isFinite(num(t.rate)); }).map(function(t,i){ return (t.upTo==null?(i?"y ":"")+PCT.format(num(t.rate)*100)+"%"+(i?" sobre eso":" anual"):PCT.format(num(t.rate)*100)+"% hasta "+clp(num(t.upTo))); }).join(", ");
+  if(num(a.minBalanceClp)>0) parts.push("El saldo mínimo para ganar interés es "+clp(num(a.minBalanceClp))+".");
+  return el("div",{class:"acc"},[el("div",{class:"atop"},[el("div",{class:"aname"},[el("b",{text:nm}),infoBtn(nm,parts)]),el("span",{class:"ab",text:clp(bal)})]),el("p",{class:"acs",text:tt}),
+    d>0?el("div",{class:"aviv"},[el("b",{"data-dia":String(d),text:clp(d)}),el("span",{text:"ganados hoy"})]):null,
+    el("p",{class:"acp"},d>0?[document.createTextNode("Suma unos "),el("b",{text:clp(m)}),document.createTextNode(" en 30 días y "),el("b",{text:clp(y)}),document.createTextNode(" en un año.")]:[document.createTextNode("Hoy no está ganando interés.")])]);
 }
 
 function ufCard(a){
@@ -2139,31 +1877,12 @@ function ufCard(a){
   }
   parts.push("El reajuste definitivo depende de la inflación efectiva y se conoce recién al vencimiento. "+
              "Lo que muestra la tarjeta es lo acumulado a la UF de hoy, no una proyección.");
-  var wrap=el("div",{class:"acc"});
-  wrap.appendChild(el("div",{class:"atop"},[
-    el("div",{class:"aname"},[ el("b",{text:nm}), infoBtn(nm,parts) ]),
-    el("span",{class:"ab",text:clp(acctClp(a))})
-  ]));
-  var tl=el("div",{class:"tiers"});
-  tl.appendChild(el("span",{class:"tier",text:"UF + "+pct(isFinite(r)?r*100:NaN)+" real"}));
-  if(a.payDate) tl.appendChild(el("span",{class:"tier",text:"paga "+dstr(a.payDate)}));
-  if(isFinite(ufNow)) tl.appendChild(el("span",{class:"tier",text:"UF "+PCT.format(ufNow)}));
-  wrap.appendChild(tl);
-
-  var reaj = (isFinite(balUf)&&isFinite(ufNow)&&isFinite(ufIni)) ? balUf*(ufNow-ufIni) : NaN;
-  var dTot = daysBetween(a.balanceSince, a.payDate);
-  var intUf = (isFinite(balUf)&&isFinite(r)&&dTot>0) ? balUf*r*dTot/365 : NaN;
-  var intClp = (isFinite(intUf)&&isFinite(ufNow)) ? intUf*ufNow : NaN;
-
-  wrap.appendChild(el("div",{class:"grid3"},[
-    el("div",{class:"g3c"},[el("span",{text:"Saldo UF"}),
-      el("b",{text:isFinite(balUf)?UF4.format(balUf)+" UF":"—"})]),
-    el("div",{class:"g3c"},[el("span",{text:"Reajuste acum."}),
-      el("b",{class:(isFinite(reaj)&&reaj>0)?"up":"",text:clp(reaj)})]),
-    el("div",{class:"g3c"},[el("span",{text:"Interés al pago"}),el("b",{text:clp(intClp)})])
-  ]));
-
-  return wrap;
+  var reaj=(isFinite(balUf)&&isFinite(ufNow)&&isFinite(ufIni))?balUf*(ufNow-ufIni):NaN, dT=dTot0, intClp=(isFinite(balUf)&&isFinite(r)&&dT>0&&isFinite(ufNow))?balUf*r*dT/365*ufNow:NaN, va=dT>0?Math.max(0,Math.min(100,daysSince(a.balanceSince)/dT*100)):NaN;
+  if(isFinite(balUf)) parts.unshift("Tienes "+UF4.format(balUf)+" UF"+(isFinite(ufNow)?", y hoy la UF vale $"+PCT.format(ufNow):"")+".");
+  return el("div",{class:"acc"},[el("div",{class:"atop"},[el("div",{class:"aname"},[el("b",{text:nm}),infoBtn(nm,parts)]),el("span",{class:"ab",text:clp(acctClp(a))})]),el("p",{class:"acs",text:"UF más "+PCT.format(isFinite(r)?r*100:0)+"% anual"}),
+    isFinite(reaj)?el("div",{class:"aviv"},[el("b",{text:(reaj>=0?"+":"−")+clp(Math.abs(reaj))}),el("span",{text:"por la inflación"})]):null,
+    isFinite(va)?el("div",{class:"apl",role:"img","aria-label":"Va en el "+Math.round(va)+"% del plazo"},[el("i",{style:"width:"+va.toFixed(1)+"%"})]):null,
+    a.payDate?el("p",{class:"acp"},[document.createTextNode("Paga el "+dstr(a.payDate)+(isFinite(intClp)?", con unos ":".")),isFinite(intClp)?el("b",{text:clp(intClp)}):null,isFinite(intClp)?document.createTextNode(" más de interés."):null].filter(Boolean)):null]);
 }
 
 function renderAccounts(){
@@ -2188,7 +1907,7 @@ function renderRisk(){
     var m=el("div",{class:"m"}); (meter||[]).forEach(function(x){ m.appendChild(el("b",{style:"width:"+Math.max(0,Math.min(100,x[0]))+"%;background:"+x[1]})); });
     return el("div",{class:"rtile"},[el("div",{class:"k",text:k}), el("div",{class:"v "+(cls||""),text:v}), m, note?el("div",{class:"n",text:note}):null]);
   }
-  secInfo("s-risk","Cómo leer el riesgo",["La volatilidad anual dice cuánto se mueve el precio en un año normal. Con 50%, un año malo puede dejarte a mitad de precio, y uno bueno subir otro tanto.",
+  secInfo("s-risk","Cómo leer el análisis",["La comparación con el S&P 500 supone que tuviste la mezcla de hoy durante todo el período, igual que tu guía. No es tu rentabilidad real: esa depende de cuándo compraste y está en Posiciones.","«Se mueven como» mide cuánto coinciden sus subidas y bajadas diarias del último año. Si todas fueran por su lado, sería igual a la cantidad que tienes.","Los ETF se abren por sus 25 mayores posiciones, así que lo de adentro puede ser algo más.","La volatilidad anual dice cuánto se mueve el precio en un año normal. Con 50%, un año malo puede dejarte a mitad de precio, y uno bueno subir otro tanto.",
     "Defensiva: menos de 15%. Moderada: 15 a 30%, como la bolsa completa. Agresiva: 30 a 60%. Muy agresiva: más de 60%.","Los porcentajes de arriba son sobre todo lo que tienes, contando las cuentas."]);
   var eqp=t.eq/t.all*100, cp=t.cash/t.all*100;
   var g=el("div",{class:"rtiles"});
@@ -2213,13 +1932,14 @@ function renderRisk(){
       lg.appendChild(el("span",{},[el("i",{style:"background:"+volCat(x[0]).c}), document.createTextNode(x[1])])); });
     w.appendChild(lg);
     var rows=el("div",{class:"vrows"});
-    cs.forEach(function(o,k){
+    cs.slice(0,SEL.volAll?99:6).forEach(function(o,k){
       var c=volCat(o.av), tr=el("div",{class:"tr"});
       tr.appendChild(el("b",{style:"width:"+(o.av/mx*100)+"%;background:"+c.c+";--d:"+(k*35)+"ms",title:c.k}));
       [0.15,0.30,0.60].forEach(function(x){ if(x<mx) tr.appendChild(el("s",{style:"left:"+(x/mx*100)+"%"})); });
       rows.appendChild(el("div",{class:"vr"},[el("b",{text:o.tk}), tr, el("em",{text:Math.round(o.av*100)+"%"})]));
     });
     w.appendChild(rows);
+    if(cs.length>6){ var vv=el("button",{class:"hmore nz",type:"button",text:SEL.volAll?"Ver menos":"Ver las "+cs.length}); vv.onclick=function(){ SEL.volAll=!SEL.volAll; sfxTick(); renderRisk(); if(window.LABR) LABR(); }; w.appendChild(vv); }
     box.appendChild(w);
   }
 }
@@ -2556,26 +2276,18 @@ function renderCongress(){
 }
 
 /* ───────── render: ajustes ───────── */
+function equis(t){ var b=el("button",{class:"del nz",type:"button","aria-label":t}), v=svgEl("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}); v.appendChild(svgEl("path",{d:"M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.3 11v5M13.7 11v5"})); b.appendChild(v); return b; }
+/* borrar deja unos segundos para arrepentirse: vuelve tal cual estaba */
+function borra(col,o,n){ if(!S.db) return; var c={}; for(var k in o) if(k!=="__id") c[k]=o[k]; S.db.collection(col).doc(o.__id).delete().then(function(){ toast(n+" se eliminó.","Deshacer",function(){ S.db.collection(col).doc(o.__id).set(c); }); }).catch(function(){ toast("No se pudo eliminar."); }); }
 function renderLists(){
-  var lh=document.getElementById("lHold"); clear(lh);
-  S.holdings.forEach(function(h){
-    var li=el("div",{class:"li"},[
-      el("div",{},[ el("b",{text:String(h.ticker||"").toUpperCase()}),
-        el("span",{class:"m",text:"  "+PCT.format(num(h.qty))+(isFinite(num(h.avgCostUsd))?" @ "+usd(num(h.avgCostUsd)):"")+(h.profile?"  ·  "+String(h.profile):"")}) ])
-    ]);
-    var b=el("button",{class:"del",type:"button",title:"Eliminar","aria-label":"Eliminar "+String(h.ticker||"")}); b.textContent="×";
-    b.onclick=function(){ if(S.db) S.db.collection("holdings").doc(h.__id).delete(); };
-    li.appendChild(b); lh.appendChild(li);
+  var lh=document.getElementById("lHold"); clear(lh); document.getElementById("nHold").textContent=String(S.holdings.length||""); document.getElementById("nAcc").textContent=String(S.accounts.length||"");
+  S.holdings.slice().sort(function(a,b){ return (holdValue(b).vClp||0)-(holdValue(a).vClp||0); }).forEach(function(h){
+    var tk=String(h.ticker||"").toUpperCase(), e=el("button",{class:"ed nz",type:"button","aria-label":"Editar "+tk},[coin(tk,null,34),el("span",{},[el("b",{text:tk}),el("span",{class:"m",text:PCT.format(num(h.qty))+(isFinite(num(h.avgCostUsd))?" a "+usd(num(h.avgCostUsd)):"")+(h.profile?", "+h.profile:"")})])]), b=equis("Eliminar "+tk);
+    e.onclick=function(){ editHold(h); }; b.onclick=function(){ borra("holdings",h,tk); }; lh.appendChild(el("div",{class:"li"},[e,b]));
   });
   var la=document.getElementById("lAcc"); clear(la);
-  S.accounts.forEach(function(a){
-    var li=el("div",{class:"li"},[
-      el("div",{},[ el("b",{text:String(a.name||"")}), el("span",{class:"m",
-        text:"  "+clp(acctClp(a))+(isUf(a)&&isFinite(num(a.balanceUf))?"  ·  "+UF4.format(num(a.balanceUf))+" UF":"")}) ])
-    ]);
-    var b=el("button",{class:"del",type:"button",title:"Eliminar","aria-label":"Eliminar "+String(a.name||"")}); b.textContent="×";
-    b.onclick=function(){ if(S.db) S.db.collection("accounts").doc(a.__id).delete(); };
-    li.appendChild(b); la.appendChild(li);
+  S.accounts.forEach(function(a){ var nm=String(a.name||"Cuenta"), e=el("button",{class:"ed nz",type:"button","aria-label":"Editar "+nm},[el("span",{},[el("b",{text:nm}),el("span",{class:"m",text:clp(acctClp(a))+(isUf(a)&&isFinite(num(a.balanceUf))?", son "+UF4.format(num(a.balanceUf))+" UF":"")})])]), b=equis("Eliminar "+nm);
+    e.onclick=function(){ editAcc(a); }; b.onclick=function(){ borra("accounts",a,nm); }; la.appendChild(el("div",{class:"li"},[e,b]));
   });
   var ab=document.getElementById("about"); clear(ab);
   [["Cómo se actualiza","Una tarea programada corre todos los días: busca precios, tipo de cambio, noticias y las declaraciones nuevas del Congreso, y las escribe en tu base de datos. La página solo lee esa base: no consulta otras fuentes por su cuenta."],
@@ -2623,7 +2335,7 @@ var RAF=0;
 window.LAB={S:S,totals:totals,uf:ufValue,gxName:gxName,holdValue:holdValue,fxRate:fxRate,closesOf:closesOf,annualVol:annualVol,dailyVol:dailyVol,chat:function(t){ chatOpen(t); },num:num,
   clp:clp,usd:usd,pct:pct,coin:coin,el:el,clear:clear,dstr:dstr,acctClp:acctClp,clpToday:clpToday,isUf:isUf,dailyEarn:dailyEarn,
   logoColor:logoColor,vivid:vivid,latestGuide:latestGuide,G_ROLE:function(k){ return G_ROLE[k]; },show:function(v){ show(v); },
-  sel:function(tk){ SEL.tk=tk; SEL.open=true; renderAll(); },pop:popMenu,popc:popClose,toast:toast,info:openModal,precios:function(){ return pricesTick(true); },tkText:tkText,ny:nyNow,posMet:function(){ return POS.met; },pick:function(){ sfxPick(); },tick:function(){ sfxTick(); },open:function(){ sfxOpen(); },
+  sel:function(tk){ SEL.tk=tk; renderAll(); },pop:popMenu,popc:popClose,toast:toast,info:openModal,precios:function(){ return pricesTick(true); },tkText:tkText,ny:nyNow,posMet:function(){ return POS.met; },pick:function(){ sfxPick(); },tick:function(){ sfxTick(); },open:function(){ sfxOpen(); },
   closed:function(){ return LOAD.closed; }};
 function scheduleRender(){ if(RAF) return; RAF=requestAnimationFrame(function(){ RAF=0; renderAll(); }); }
 /* ───────── render: sectores ───────── */
@@ -3308,7 +3020,7 @@ function invFill(){
   var d=S.settings.filter(function(x){ return x.__id==="investor"; })[0]||{};
   var key=d.updatedAt||"";
   if(INV_SEEN===key) return; INV_SEEN=key;
-  document.getElementById("iRisk").value=d.risk||"moderado";
+  document.getElementById("iRisk").value=d.risk||"moderado"; document.getElementById("invR").textContent={conservador:"Conservador",moderado:"Moderado",agresivo:"Agresivo"}[d.risk]||"";
   document.getElementById("iYears").value=isFinite(num(d.horizonYears))?num(d.horizonYears):"";
   document.getElementById("iMonthly").value=isFinite(num(d.monthlyClp))?num(d.monthlyClp):"";
   document.getElementById("iGoal").value=d.goal||"crecer";
@@ -3451,10 +3163,10 @@ function chatSuggestions(){
   return out.slice(0,4);
 }
 function chatRenderAll(){
-  var lg=document.getElementById("chatLog"); clear(lg);
+  var lg=document.getElementById("chatLog"); clear(lg); document.getElementById("chatNew").hidden=!CHAT.msgs.length;
   if(!CHAT.msgs.length){
     var e=el("div",{class:"chatempty"},[el("b",{text:"Pregúntale al analista"}),
-      document.createTextNode("Conoce tu cartera, puede leer los números de cualquier ticker de EE.UU. y buscar noticias. Opina con datos, sin copiar recomendaciones de terceros.")]);
+      document.createTextNode("Lee los números de cualquier empresa de EE.UU., busca noticias y opina con tus posiciones a la vista.")]);
     var sg=el("div",{class:"csug"});
     chatSuggestions().forEach(function(q){ var b=el("button",{type:"button",text:q}); b.onclick=function(){ chatSend(q); }; sg.appendChild(b); });
     e.appendChild(sg); lg.appendChild(e); return;
@@ -3462,7 +3174,7 @@ function chatRenderAll(){
   // agrupa: cada pregunta del usuario y todas las vueltas del asistente que la responden
   var group=null, gsrc=[];
   function close(){ if(!group) return; var b=chatBubble("a"); var txt=group.map(chatText).filter(Boolean).join("\n\n").trim();
-    mdRender(b, txt||"(sin texto)"); chatAddSources(b, chatSources(gsrc)); group=null; gsrc=[]; }
+    mdRender(b, txt||"(sin texto)"); chatTk(b); chatAddSources(b, chatSources(gsrc)); group=null; gsrc=[]; }
   CHAT.msgs.forEach(function(m,i){
     if(m.role==="user"){
       var t=chatUserText(m);
@@ -3470,8 +3182,11 @@ function chatRenderAll(){
     } else { (group=group||[]).push(m); if(CHAT.src[i]) gsrc=gsrc.concat(CHAT.src[i]); }
   });
   close();
+  var fs=el("div",{class:"cseg"}); ["Dímelo más simple","¿Qué riesgo no estoy viendo?","¿Qué harías este mes?"].forEach(function(q){ var b=el("button",{type:"button",class:"nz",text:q}); b.onclick=function(){ fs.remove(); chatSend(q); }; fs.appendChild(b); }); lg.appendChild(fs);
   chatScroll();
 }
+/* los tickers que nombra la respuesta abren su ficha */
+function chatTk(b){ var w=document.createTreeWalker(b,4), t, l=[]; while((t=w.nextNode())) if(!t.parentElement.closest("a,code,button")&&/\b[A-Z]{2,5}\b/.test(t.nodeValue)) l.push(t); l.forEach(function(n){ var f=document.createDocumentFragment(); tkText(f,n.nodeValue); n.parentNode.replaceChild(f,n); }); }
 /* abrir y cerrar paneles (Ajustes, el chat): un círculo que crece desde el botón que los abrió, con fundido y
    un leve zoom; el contenido entra escalonado. Con transiciones CSS (más confiables en Safari que animate()). */
 function reveal(node, from, open, done){
@@ -3524,6 +3239,7 @@ async function chatSend(q){
   if(!CHAT.msgs.length) clear(lg);
   var userMsg={role:"user", parts: CHAT.msgs.length ? [{text:q}] : [{text:chatContext()},{text:q}]};
   chatBubble("u").textContent=q;
+  var cs=lg.querySelector(".cseg"); if(cs) cs.remove();
   var st=el("div",{class:"cst",text:"Pensando…"}); lg.appendChild(st);
   var bub=null, txt="", pend=0;
   chatScroll(); chatBusy(true);
@@ -3769,10 +3485,9 @@ function stopMusic(){
 function setSnd(on){
   SND.on=!!on;
   try{ localStorage.setItem("mesa_snd", SND.on?"1":"0"); }catch(e){}
-  var lbl="Sonido: "+(SND.on?"encendido":"apagado");
   ["stSnd"].forEach(function(id){
     var b=document.getElementById(id);
-    if(b){ b.textContent=lbl; b.setAttribute("aria-pressed",SND.on?"true":"false"); }
+    if(b) b.setAttribute("aria-checked",SND.on?"true":"false"); var sn=document.getElementById("sndN"); if(sn) sn.hidden=!SND.on;
   });
   if(!SND.on){ stopMusic(); audioSession(false); }
 }
@@ -4265,11 +3980,10 @@ function loadClose(){
   var b=document.getElementById("stMot"), h=document.getElementById("motHint");
   if(!b) return;
   var M=window.MOTION||{}, pref=M.pref||"";
-  var lbl={"":"Animaciones: según el sistema","1":"Animaciones: siempre","0":"Animaciones: nunca"};
-  b.textContent=lbl[pref]||lbl[""];
-  if(M.sysReduce && pref!=="1") h.textContent+=" Ahora están apagadas porque el teléfono tiene activado Reducir movimiento; elige «siempre» para verlas igual.";
-  b.onclick=function(){
-    var next = pref==="" ? "1" : pref==="1" ? "0" : "";
+  [].forEach.call(b.children,function(x){ x.setAttribute("aria-pressed",x.getAttribute("data-v")===pref?"true":"false"); });
+  if(M.sysReduce && pref!=="1"){ h.hidden=false; h.textContent="Están apagadas porque este equipo tiene activado Reducir movimiento. Elige «Siempre» para verlas igual."; }
+  b.onclick=function(e){
+    var o=e.target.closest("button"), next=o?o.getAttribute("data-v"):pref; if(next===pref) return;
     try{ if(next) localStorage.setItem("mesa_motion",next); else localStorage.removeItem("mesa_motion"); }catch(e){}
     location.reload();
   };
@@ -4278,7 +3992,6 @@ function loadClose(){
 /* tema: según el sistema, claro u oscuro. Se aplica al tiro, sin recargar */
 (function(){
   var b=document.getElementById("stTheme"); if(!b) return;
-  var lbl={"":"Tema: según el sistema","light":"Tema: claro","dark":"Tema: oscuro"};
   function cur(){ var t=document.documentElement.getAttribute("data-theme"); return t==="dark"||t==="light"?t:""; }
   function metas(t){
     [].forEach.call(document.querySelectorAll('meta[name="theme-color"]'),function(m){
@@ -4290,10 +4003,11 @@ function loadClose(){
   function apply(t){
     if(t) document.documentElement.setAttribute("data-theme",t); else document.documentElement.removeAttribute("data-theme");
     try{ if(t) localStorage.setItem("mesa_theme",t); else localStorage.removeItem("mesa_theme"); }catch(e){}
-    metas(t); b.textContent=lbl[t];
+    metas(t); marca();
   }
-  metas(cur()); b.textContent=lbl[cur()];
-  b.onclick=function(){ var t=cur(), n=t===""?"dark":t==="dark"?"light":"", r=b.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2; try{ sfxTick(); }catch(e){}
+  metas(cur()); marca();
+  function marca(){ [].forEach.call(b.children,function(x){ x.setAttribute("aria-pressed",x.getAttribute("data-v")===cur()?"true":"false"); }); }
+  b.onclick=function(e){ var o=e.target.closest("button"); if(!o||o.getAttribute("data-v")===cur()) return; var n=o.getAttribute("data-v"), r=o.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2; try{ sfxTick(); }catch(e){}
     if(!document.startViewTransition||!(window.MOTION&&MOTION.on)){ apply(n); return; }
     document.documentElement.classList.add("vtema"); var v=document.startViewTransition(function(){ apply(n); });
     v.ready.then(function(){ document.documentElement.animate({clipPath:["circle(0px at "+x+"px "+y+"px)","circle("+Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+"px at "+x+"px "+y+"px)"]},{duration:620,easing:"cubic-bezier(.4,0,.1,1)",pseudoElement:"::view-transition-new(root)"}); }).catch(function(){});
@@ -4306,6 +4020,16 @@ function flash(id,txt,ok){
   m.style.color = ok ? "var(--up)" : "var(--warn)";
   setTimeout(function(){ if(m.textContent===txt) m.textContent=""; },4000);
 }
+var ED={h:null,a:null};
+function abreForm(f,si){ var n=document.getElementById(f); n.hidden=!si; if(si) setTimeout(function(){ n.scrollIntoView({block:"center",behavior:window.MOTION&&MOTION.on?"smooth":"auto"}); },30); }
+function editHold(h){ ED.h=h; document.getElementById("fHold").reset(); document.getElementById("hTit").textContent=h?"Corregir "+String(h.ticker||"").toUpperCase():"Nueva posición"; if(h){ document.getElementById("hTk").value=String(h.ticker||"").toUpperCase(); document.getElementById("hQty").value=num(h.qty); document.getElementById("hAvg").value=isFinite(num(h.avgCostUsd))?num(h.avgCostUsd):""; } abreForm("fHold",true); sfxTick(); }
+var A_IDS=["aName","aUnit","aBal","aR1","aSince","aPay","aMin","aT1","aR2"];
+function aVals(){ return A_IDS.map(function(i){ return document.getElementById(i).value; }); }
+function editAcc(a){ var g=function(i,v){ document.getElementById(i).value=v==null||v!==v?"":v; }; ED.a=null; document.getElementById("fAcc").reset(); g("aMin","0"); document.getElementById("aTit").textContent=a?"Actualizar "+(a.name||"cuenta"):"Nueva cuenta";
+  if(a){ var ts=Array.isArray(a.tiers)?a.tiers:[], p=function(x){ return isFinite(num(x))?Math.round(num(x)*1e6)/1e4:""; }; g("aName",a.name); g("aUnit",isUf(a)?"uf":"clp"); g("aBal",Math.round(acctClp(a))); g("aSince",a.balanceSince||""); if(isUf(a)){ g("aR1",p(a.rate)); g("aPay",a.payDate||""); } else { g("aMin",num(a.minBalanceClp)||0); if(ts[0]) g("aR1",p(ts[0].rate)); if(ts[0]&&ts[0].upTo!=null){ g("aT1",ts[0].upTo); if(ts[1]) g("aR2",p(ts[1].rate)); } } }
+  syncUnit(); if(a) ED.a={a:a,v:aVals()}; abreForm("fAcc",true); sfxTick(); }
+document.getElementById("hNew").onclick=function(){ editHold(null); }; document.getElementById("aNew").onclick=function(){ editAcc(null); };
+document.getElementById("hCan").onclick=function(){ abreForm("fHold",false); }; document.getElementById("aCan").onclick=function(){ abreForm("fAcc",false); };
 document.getElementById("fHold").addEventListener("submit",function(e){
   e.preventDefault();
   if(!S.db){ flash("mHold","Base de datos no disponible en esta vista.",false); return; }
@@ -4313,10 +4037,11 @@ document.getElementById("fHold").addEventListener("submit",function(e){
   var qty=parseFloat(document.getElementById("hQty").value);
   var avg=parseFloat(document.getElementById("hAvg").value);
   if(!tk||!isFinite(qty)||qty<=0){ flash("mHold","Revisa el ticker y la cantidad.",false); return; }
-  var id="h_"+tk+"_"+Date.now().toString(36);
-  S.db.collection("holdings").doc(id).set({ kind:"us_equity", ticker:tk, qty:qty,
-    avgCostUsd:isFinite(avg)?avg:null, addedAt:new Date().toISOString() })
-   .then(function(){ e.target.reset(); flash("mHold",tk+" guardado. El precio llega en el próximo refresco.",true); })
+  var id=ED.h?ED.h.__id:"h_"+tk+"_"+Date.now().toString(36), doc={kind:"us_equity",addedAt:new Date().toISOString()};
+  if(ED.h) for(var k in ED.h) if(k!=="__id") doc[k]=ED.h[k];
+  doc.ticker=tk; doc.qty=qty; doc.avgCostUsd=isFinite(avg)?avg:null;
+  S.db.collection("holdings").doc(id).set(doc)
+   .then(function(){ e.target.reset(); abreForm("fHold",false); toast(ED.h?tk+" quedó corregida.":tk+" se guardó. El precio llega en la próxima actualización."); ED.h=null; })
    .catch(function(){ flash("mHold","No se pudo guardar.",false); });
 });
 function syncUnit(){
@@ -4324,7 +4049,7 @@ function syncUnit(){
   document.getElementById("clpOnly").hidden = uf;
   document.getElementById("ufOnly").hidden = !uf;
   var lb = document.querySelector('label[for="aR1"]');
-  if(lb) lb.textContent = uf ? "Tasa real anual (%)" : "Tasa anual (%)";
+  if(lb) lb.textContent = uf ? "Tasa real (%)" : "Tasa anual (%)";
 }
 document.getElementById("aUnit").addEventListener("change", syncUnit);
 syncUnit();
@@ -4357,9 +4082,13 @@ document.getElementById("fAcc").addEventListener("submit",function(e){
     doc={ name:name, unit:"clp", balanceClp:bal, minBalanceClp:isFinite(minB)?minB:0,
           tiers:tiers, balanceSince:since, addedAt:new Date().toISOString() };
   }
+  if(ED.a){ /* editar: lo que no cambió queda como estaba; un saldo nuevo empieza a contar hoy */
+    var o=ED.a.a, v0=ED.a.v, v1=aVals(), ig=function(i){ return v0[i]===v1[i]; }; id=o.__id;
+    if(ig(1)){ for(var k in o) if(k!=="__id"&&!(k in doc)) doc[k]=o[k]; if(o.addedAt) doc.addedAt=o.addedAt;
+      if(ig(2)&&ig(4)) ["balanceUf","ufAtStart","balanceClp","balanceSince"].forEach(function(k){ if(k in o) doc[k]=o[k]; }); else if(ig(4)) doc.balanceSince=today;
+      if(unit==="uf"?ig(3):(ig(3)&&ig(7)&&ig(8))) ["rate","tiers"].forEach(function(k){ if(k in o) doc[k]=o[k]; }); } }
   S.db.collection("accounts").doc(id).set(doc)
-   .then(function(){ e.target.reset(); document.getElementById("aMin").value="0"; syncUnit();
-     flash("mAcc",name+" guardada.",true); })
+   .then(function(){ e.target.reset(); document.getElementById("aMin").value="0"; syncUnit(); abreForm("fAcc",false); toast(name+(ED.a?" quedó al día.":" se guardó.")); ED.a=null; })
    .catch(function(){ flash("mAcc","No se pudo guardar.",false); });
 });
 
@@ -4489,12 +4218,13 @@ function docData(d){
 <script src="vivo/mar.js"></script>
 <script src="vivo/vivo.js" onerror="document.documentElement.classList.remove('lab')"></script>
 <script src="vivo/util.js"></script>
+<script src="vivo/analisis.js"></script>
 <script>
 /* app instalable: guarda la pagina para abrir sin conexion.
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v73";
+var APPV = "v74";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){
@@ -4512,7 +4242,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     }).catch(function(e){ console.warn("sw", e); });
   });
 }
-(function(){ var n=document.getElementById("appVer"); if(n) n.textContent="Versión de la app: "+APPV; })();
+(function(){ var n=document.getElementById("appVer"); if(n) n.textContent=APPV; })();
 </script>
 <script>
 /* Neón en los botones: un trazo de luz recorre el perímetro de cada botón a la misma velocidad.

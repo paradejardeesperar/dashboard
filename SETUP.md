@@ -9,6 +9,7 @@ App estática (sin build) publicada en GitHub Pages, con los datos en Supabase.
 - `vivo/vivo.js` y `vivo/vivo.css` — la capa viva: cielo, barra de agua, fichas de empresa, Tu día, ¿Y si cae?, Tu meta, Mareas, buscador y ocultar montos. Lee los datos por `window.LAB` (definido en `index.html`) y lo único que escribe es la meta (`settings/meta`). Si no carga, la app funciona con su diseño base.
 - `vivo/mar.js` — palmeras, velero e isla: mallas dibujadas por la tarjeta gráfica con la luz del cielo.
 - `vivo/util.js` — estado de la bolsa, lo que viene, última visita, tirar para actualizar, atajos y planillas. Solo lee.
+- `vivo/analisis.js` — tú contra el S&P 500, diversificación real y rayos X de los ETF, con los precios que ya están en la base.
 - `vivo/bolsa.json` — nombres y tickers de EE. UU. para el buscador. Lo actualiza cada domingo `.github/workflows/bolsa.yml`; a mano, `python3 -I scripts/bolsa.py`.
 - `config.js` — URL y llave pública del proyecto de Supabase.
 - `sw.js`, `manifest.webmanifest`, `icons/` — lo que la hace instalable en el iPhone.

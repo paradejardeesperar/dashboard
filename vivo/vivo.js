@@ -2,7 +2,7 @@
    Piezas: cielo vivo · dial de números · viaje en el tiempo (el sol) · ficha de empresa · Tu día · ¿Y si cae? */
 (function(){
 "use strict";
-var A=window.LAB; if(!A) return;
+var A=window.LAB; if(!A) return; A.vivo=true; /* el total lo cuenta el dial: el contador base no corre escondido */
 var S=A.S, el=function(t,a,k){ var n=A.el(t,a,k); if(t==="button") n.classList.add("nz"); return n; }, /* sin el neón de la app */ D=document, H=D.documentElement, MOV=!!(window.MOTION&&MOTION.on), G=window.gsap;
 if(!MOV) H.classList.add("labquieto");
 function $(id){ return D.getElementById(id); }
@@ -34,7 +34,23 @@ function Dial(host,fmt){
   tareas.push(function(dt){ return yo.paso(dt); });
 }
 Dial.prototype={
-  a:function(v,ya){ if(!isFinite(v)) return; this.t=v; if(ya||!MOV) this.v=v; this.n.setAttribute("aria-label",this.f.txt(v)); this.pinta(); despierta(); },
+  a:function(v,ya){ if(!isFinite(v)) return; if(this.gira){ if(v===this.t) return; this.para(); } this.t=v; if(ya||!MOV) this.v=v; this.n.setAttribute("aria-label",this.f.txt(v)); this.pinta(); despierta(); },
+  para:function(){ (this.gira||[]).forEach(function(x){ x.cancel(); }); this.gira=null; },
+  /* de cero al valor, al entrar. El recorrido de cada rueda se calcula una vez y lo mueve la tarjeta gráfica: no se
+     traba aunque la app esté ocupada armando el resto. El número tiene todos sus dígitos desde el principio, así
+     nada se corre. Las cifras grandes se asientan primero; pesos y decenas giran más y frenan al final */
+  rueda:function(v,ms){
+    this.a(v,true); if(!MOV||!this.ruedas[0]||!this.ruedas[0].animate) return;
+    var yo=this, c=this.ruedas.length, x=Math.round(Math.abs(v)*Math.pow(10,this.f.dec||0)), g=[];
+    this.ruedas.forEach(function(b,i){
+      var h=c>1?i/(c-1):1, fin=Math.floor(x/Math.pow(10,i)+1e-9)%10+10*Math.round((1-h)*3), dur=ms*(1-.36*h), n=Math.ceil(dur/30), kf=[], ant=0, j;
+      function pon(p,u){ kf.push({transform:"translate3d(0,"+(-p*1.18).toFixed(4)+"em,0)",offset:u}); }
+      if(!fin) return;
+      for(j=0;j<=n;j++){ var u=j/n, p=fin*(1-Math.pow(1-u,3.4)), w=Math.floor(p/10+1e-9), a=Math.floor(ant/10+1e-9);
+        if(w>a){ var uc=1-Math.pow(1-w*10/fin,1/3.4); if(uc<=u){ pon(10,uc); pon(0,uc); } } /* da la vuelta: del 0 de abajo al de arriba, que son iguales */
+        pon(p-w*10,u); ant=p; }
+      g.push(b.animate(kf,{duration:dur,easing:"linear"})); });
+    this.gira=g; var ult=g[0]; g.forEach(function(q){ if(q.effect.getTiming().duration>ult.effect.getTiming().duration) ult=q; }); if(ult) ult.onfinish=function(){ if(yo.gira===g) yo.gira=null; }; },
   paso:function(dt){
     if(this.v===this.t) return false;
     var u=this.f.dec?0.005:0.5, d=this.t-this.v;
@@ -298,12 +314,12 @@ function datosPortada(anima){
   if(anima&&MOV&&base.animate&&RUTA.n){ var L=base.getTotalLength(); base.animate([{strokeDasharray:L+" "+L,strokeDashoffset:-L},{strokeDasharray:L+" "+L,strokeDashoffset:0}],{duration:900,easing:"cubic-bezier(.4,0,.2,1)"}); }
   if(!MODO&&abierto) total.a(t.all); if(abierto) navega(t.all);
 }
-window.LABR=function(){ leeMeta(); if(!abierto&&!listoHz&&A.totals().all>0){ listoHz=true; total.a(0,true); } /* con su alto real desde ya */ mideEsc(); if(!abierto) avisaHz(); datosPortada(false); toca(1200);
+window.LABR=function(){ leeMeta(); if(!abierto&&!listoHz&&A.totals().all>0){ listoHz=true; total.a(A.totals().all,true); } /* con su alto real desde ya */ mideEsc(); if(!abierto) avisaHz(); datosPortada(false); toca(1200);
   [].forEach.call(D.querySelectorAll("#hoy .hmv"),function(n){ n.setAttribute("role","button"); n.setAttribute("tabindex","0"); }); };
 /* al entrar: amanece. El sol sale del mar mientras el total sube desde cero */
 window.LABO=function(){
   if(abierto) return; abierto=true; leeMeta(); mideEsc(); avisaHz(); datosPortada(true); if(!MOV){ total.a(A.totals().all,true); toca(400); return; }
-  E.h=(ESC.hz)/HH; E.sx=(ESC.left+SOL.x)/HH; E.sy=E.h+.1; E.tor=0; E.nub=.1; SOL.salta=true; total.k=.0026; total.a(0,true); total.a(A.totals().all); toca(4200);
+  E.h=(ESC.hz)/HH; E.sx=(ESC.left+SOL.x)/HH; E.sy=E.h+.1; E.tor=0; E.nub=.1; SOL.salta=true; total.rueda(A.totals().all,2500); toca(3400);
   setTimeout(function(){ SOL.salta=false; total.k=.0075; avisa(); },3200);
 };
 var fuentes=D.fonts&&D.fonts.ready; if(fuentes) fuentes.then(function(){ mideEsc(); trazaRuta(); });

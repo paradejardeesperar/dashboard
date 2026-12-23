@@ -114,20 +114,22 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   html[data-theme="light"] .loadwrap{--ca:#cfdaf0;--cb:#e4e2f3;--cc:#fbe3dc;--ma:#d6dcee;--mb:#e9edf6;--lz:#d9488f;--ltx:#161c33;--lsb:#535c7a}
   .loadwrap.blur{backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15)}
   .loadwrap.gone{opacity:0;pointer-events:none;backdrop-filter:blur(0) saturate(1);-webkit-backdrop-filter:blur(0) saturate(1)}
+  /* pantalla grande: sin desenfoque de pantalla completa. Se recalculaba en cada cuadro justo mientras el total cuenta */
+  @media(min-width:900px){ .loadwrap.blur{backdrop-filter:none;-webkit-backdrop-filter:none} }
   /* capa opaca: tapa la app mientras se arma detrás; el desenfoque se enciende recién al entrar, bajo esta capa */
   .ldcover{position:absolute;inset:0;background:var(--mb);transition:opacity .85s cubic-bezier(.33,0,.2,1)}
   .ldcielo,.ldmar,.ldalba,.ldlin,#ldCv,#ldEs{position:absolute;transition:top .6s cubic-bezier(.3,0,.1,1),height .6s cubic-bezier(.3,0,.1,1)}
   .ldcielo{left:0;right:0;top:0;height:var(--hz);background:linear-gradient(var(--ca),var(--cb) 62%,var(--cc))}
   .ldmar{left:0;right:0;top:var(--hz);bottom:0;background:linear-gradient(var(--ma),var(--mb) 78%)}
   /* la claridad crece con la carga */
-  .ldalba{left:50%;top:calc(var(--hz) - 190px);width:max(760px,92vw);height:380px;margin-left:calc(max(760px,92vw)/-2);opacity:0;
+  .ldalba{left:50%;top:calc(var(--hz) - 190px);width:max(760px,92vw);height:380px;margin-left:calc(max(760px,92vw)/-2);opacity:0;will-change:opacity;
     background:radial-gradient(50% 50% at 50% 50%,rgba(255,150,150,.5),rgba(226,91,176,.24) 42%,transparent);
     -webkit-mask:linear-gradient(#000 50%,rgba(0,0,0,.38) 50.2%);mask:linear-gradient(#000 50%,rgba(0,0,0,.38) 50.2%)}
   .ldlin{left:0;right:0;top:var(--hz);height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--lz) 16%,transparent) 25% 75%,transparent)}
-  .ldlin i{position:absolute;left:50%;top:-1px;width:min(620px,84vw);height:2px;margin-left:calc(min(620px,84vw)/-2);transform:scaleX(0);
+  .ldlin i{position:absolute;left:50%;top:-1px;width:min(620px,84vw);height:2px;margin-left:calc(min(620px,84vw)/-2);transform:scaleX(0);will-change:transform;
     background:linear-gradient(90deg,transparent,#a06be0 14%,#f0669f 32%,var(--lz) 50%,#f0669f 68%,#a06be0 86%,transparent)}
   .ldlin i+i{height:14px;top:-7px;opacity:.55;filter:blur(7px)}
-  #ldCv,#ldEs{left:50%;width:var(--dt);margin-left:calc(var(--dt)/-2)}
+  #ldCv,#ldEs{will-change:transform;left:50%;width:var(--dt);margin-left:calc(var(--dt)/-2)}
   #ldCv{height:var(--dt);top:calc(var(--hz) - var(--dt)*.876 - 9px)}
   #ldEs{height:calc(var(--dt)*.6);top:calc(var(--hz) + 6px);opacity:.5;-webkit-mask:linear-gradient(#000,transparent 92%);mask:linear-gradient(#000,transparent 92%)}
   .ldtx{position:absolute;left:0;right:0;bottom:calc(var(--sab) + max(30px,8.5vh));text-align:center;animation:ldIn .9s ease .25s both}
@@ -1575,7 +1577,7 @@ function renderHead(){
   } else {
     tot.className="total num";
     var tn=totNode(tot); tn.nodeValue=clp(t.all);
-    if(window.MOTION&&MOTION.on&&LOAD.closed) MOTION.count("total",tn,t.all,clp);
+    if(window.MOTION&&MOTION.on&&LOAD.closed&&!LAB.vivo) MOTION.count("total",tn,t.all,clp);
     tot.appendChild(el("small",{text:"CLP"}));
   }
   renderDay(t);
@@ -4098,7 +4100,7 @@ var LD={done:false};
     if(!LD.done) frame(ease(p),gl<1?Math.sin(gl*Math.PI/2):1); /* ya dibujada, solo se mueve el agua */
     if(!LD.done&&e>=DRAW+GLOW){ LD.done=true; if(typeof loadKick==="function") loadKick(); }
     espejo(e/1000);
-    if(LOAD&&LOAD.closed){ if(!LD.fin) LD.fin=ts; if(ts-LD.fin>700) return; }
+    if(LOAD&&LOAD.closed) return; /* al entrar, el reflejo se queda quieto mientras se desvanece */
     requestAnimationFrame(loop);
   }
   function visible(){ var a=document.querySelector(".authwrap"); return !(a&&!a.hidden&&a.offsetParent!==null&&getComputedStyle(a).display!=="none"); }
@@ -4207,7 +4209,7 @@ function loadClose(){
   if(window.MOTION&&MOTION.on){
     /* al abrir: el total cuenta hacia arriba, la pestaña entra en cascada y la barra crece */
     var t=totals();
-    if(TOTN&&TOTN.span.isConnected&&isFinite(t.all)&&t.all>0)
+    if(!LAB.vivo&&TOTN&&TOTN.span.isConnected&&isFinite(t.all)&&t.all>0)
       MOTION.count("total",TOTN,t.all,clp,{from:0,duration:2.2,delay:0.1,ease:"power3.out",blur:7});
     MOTION.enter(document.getElementById("v-"+CURV),0);
     var bars=document.getElementById("bars"); if(bars) MOTION.segPlay(bars);
@@ -4454,7 +4456,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v67";
+var APPV = "v68";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

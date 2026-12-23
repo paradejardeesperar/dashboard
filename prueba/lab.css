@@ -215,3 +215,86 @@ html.pegada:not(.cuento):not(.simula) .lpega{transform:none;visibility:visible;t
 /* en computador el vidrio a todo lo ancho traba la animación: ahí va casi opaca */
 @media(min-width:900px) and (pointer:fine){ .lpega{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--bg) 93%,transparent)} }
 @media(max-height:500px) and (orientation:landscape){ .lpega{height:52px} .lpega b{font-size:24px} }
+
+/* ── la barra es agua ── */
+html.lab nav{background:none!important;border-top:0;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#marea{position:absolute;left:0;top:-24px;width:100%;height:calc(100% + 24px);z-index:0;pointer-events:none}
+html.lab .navind{display:none}
+html.lab nav button{color:color-mix(in srgb,var(--tx) 68%,transparent)}
+html.lab nav button[aria-current="true"]{color:var(--tx)} html.lab nav button[aria-current="true"] span{color:var(--tx)}
+html.lab nav button[aria-current="true"] svg{transform:translateY(-3px) scale(1.18)}
+html.lab nav button[data-go="inicio"] .hm{box-shadow:0 10px 26px rgba(20,60,140,.5),inset 0 1px 0 rgba(255,255,255,.5)!important}
+html.lab nav button[data-go="inicio"] .hm svg{transition:transform .5s cubic-bezier(.2,1.5,.4,1)}
+html.abierto nav button[data-go="inicio"] .hm svg{transform:rotate(-14deg) scale(1.1)!important}
+.onda{position:absolute;inset:0;border-radius:inherit;border:2px solid #ffd79a;pointer-events:none;animation:onda .85s ease-out both}
+@keyframes onda{to{transform:scale(1.9);opacity:0}}
+html.labquieto .onda{display:none}
+
+/* ── abanico ── */
+.abanico{position:fixed;inset:0;z-index:49;opacity:0;pointer-events:none;transition:opacity .26s ease;background:radial-gradient(130% 78% at 50% 100%,rgba(6,9,28,.96),rgba(6,9,28,.9) 52%,rgba(6,9,28,.55))}
+.abanico.on{opacity:1;pointer-events:auto}
+.abanico button{position:absolute;width:92px;margin:-34px 0 0 -46px;border:0;background:none;padding:0;color:#fff;display:grid;justify-items:center;gap:7px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.abanico i{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,rgba(74,96,168,.95),rgba(24,32,74,.97));border:1px solid rgba(255,255,255,.22);transition:transform .28s cubic-bezier(.2,1.7,.4,1),background .2s ease,color .2s ease}
+.abanico svg{width:26px;height:26px} .abanico span{font-size:13.5px;font-weight:660;line-height:1.15;text-align:center;font-style:normal}
+.abanico .mira i,.abanico button:focus-visible i{transform:scale(1.2);background:linear-gradient(160deg,#ffe2ab,#ffb257);color:#231205} .abanico button:focus-visible{outline:none}
+@media(hover:hover){ .abanico button:hover i{transform:scale(1.12);background:linear-gradient(160deg,#ffe2ab,#ffb257);color:#231205} }
+html.lab .setfab,html.lab .chatfab{transition:opacity .3s ease} html.abierto .setfab,html.abierto .chatfab,html.abierto .lsello{opacity:0;pointer-events:none}
+
+/* ── botones de la portada: sin imán, con un reflejo que sigue al cursor ── */
+.lacc button{position:relative;overflow:hidden}
+.lacc button::after{content:"";position:absolute;inset:0;background:radial-gradient(70px circle at var(--bx,50%) var(--by,50%),rgba(255,206,130,.55),transparent 72%);opacity:0;transition:opacity .3s ease;pointer-events:none}
+.lacc button:active::after{opacity:1} @media(hover:hover){ .lacc button:hover::after{opacity:1} }
+
+/* ── estado del cielo, arriba a la derecha ── */
+.lpista{left:auto;right:4px;bottom:auto;top:15px;max-width:48%;text-align:right;font-size:13px} .lpista b{font-size:13.5px}
+
+/* ── la meta: barco e isla en el horizonte ── */
+.lbarco{position:absolute;left:0;bottom:76px;width:48px;height:48px;border:0;background:none;padding:0;color:var(--htx);z-index:2;transition:transform 1.6s cubic-bezier(.3,.6,.2,1)}
+.lbarco svg{width:32px;height:32px;display:block;margin:0 auto;transform-origin:50% 88%;animation:bote 4.2s ease-in-out infinite alternate;filter:drop-shadow(0 3px 5px rgba(8,10,40,.4))}
+.lbarco.atras svg{scale:-1 1}
+@keyframes bote{from{transform:rotate(-5deg) translateY(1px)}to{transform:rotate(5deg) translateY(-1.5px)}}
+.lbarco span{position:absolute;left:44px;top:13px;white-space:nowrap;font-size:13px;font-weight:660;text-shadow:var(--hsh)} .lbarco.der span{left:auto;right:44px}
+.lisla{position:absolute;right:-6px;bottom:85px;width:66px;pointer-events:none} .lisla svg{display:block;width:100%}
+html.labquieto .lbarco svg{animation:none} html.labquieto .lbarco{transition:none}
+.torm{max-height:92svh;overflow-y:auto;overscroll-behavior:contain}
+.meta .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px} .meta .dos span,.meta .tit{display:block;font-size:14px;font-weight:600;color:#cfd8ee;margin-bottom:6px} .meta .tit{margin:10px 0 0}
+.meta input[type=text]{width:100%;height:48px;border-radius:14px;border:1px solid var(--vlin);background:rgba(255,255,255,.08);color:#fff;font-size:17px;padding:0 13px;font-variant-numeric:tabular-nums} .meta input::placeholder{color:#9aa6c4}
+.meta input:focus{outline:2px solid var(--sol);outline-offset:0}
+.via{position:relative;height:40px;margin:14px 0 0;border-bottom:3px solid rgba(255,255,255,.2);border-radius:0 0 2px 2px} .via i{position:absolute;bottom:-4px;width:34px;transition:left .5s var(--ease)} .via svg{width:34px;display:block}
+.via::after{content:"";position:absolute;right:0;bottom:-3px;width:12px;height:12px;border-radius:50%;background:var(--sol)}
+.fila{display:flex;gap:10px;align-items:center;margin-top:14px} .fila .lbtn{margin:0;background:linear-gradient(160deg,#ffe2ab,#ffb257);color:#231205;border:0;flex:1;justify-content:center} .fila .lbtn:disabled{opacity:.4} .quita{height:48px;border:0;background:none;color:#ffb3bb;font-size:15px;font-weight:620;padding:0 8px}
+.lbarco[hidden],.lisla[hidden],.quita[hidden],.fgo[hidden],.fgr[hidden],.frg[hidden]{display:none!important}
+
+/* ── ocultar montos ── */
+html.oculto .oc,html.oculto .ltot,html.oculto .desc .gr,html.oculto .lpega b.plata,html.oculto .total{filter:blur(.36em);user-select:none;-webkit-user-select:none} html.oculto .oc .oc{filter:none}
+.ltot{cursor:pointer;-webkit-tap-highlight-color:transparent} .ltot,.oc{transition:filter .35s ease}
+
+/* ── mareas ── */
+.mareas{position:fixed;inset:0;z-index:112;color:var(--tx);background:radial-gradient(120% 60% at 50% 0,color-mix(in srgb,#3a6fd8 34%,transparent),transparent 72%),var(--bg);transform:translateY(103%);transition:transform .58s cubic-bezier(.2,.9,.25,1)} .mareas.on{transform:none} .mareas:focus{outline:none}
+.mareas .in{height:100%;max-width:620px;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--sat) + 8px) 18px max(22px,var(--sab))}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-top:12px} .mnav h3{margin:0;font-size:21px;font-weight:730} .mnav button{width:46px;height:46px;border:0;background:none;color:var(--tx);display:grid;place-items:center} .mnav button:disabled{opacity:.25} .mnav svg{width:22px;height:22px}
+.msub{margin:0 0 12px;text-align:center;font-size:15px;color:var(--dim)} .msub b{font-size:17px}
+.mdow,.mgr{display:grid;grid-template-columns:repeat(5,1fr);gap:7px} .mdow span{text-align:center;font-size:12.5px;color:var(--dim);font-weight:600;margin-bottom:5px}
+.mgr{touch-action:pan-y} .mgr>*{height:clamp(54px,8.4svh,78px);border-radius:14px}
+.mgr button{position:relative;overflow:hidden;border:1px solid var(--line);background:color-mix(in srgb,var(--panel2) 70%,transparent);color:var(--tx);padding:0;text-align:left}
+.mgr .agua{position:absolute;left:0;right:0;top:0;height:125%;transform:translateY(100%)} .mgr .sube .agua{background:linear-gradient(#25c49a,#0d6f73)} .mgr .baja .agua{background:linear-gradient(#ff7f86,#8e2b52)}
+.mgr small{position:absolute;left:9px;top:6px;font-size:12.5px;font-weight:650;opacity:.92} .mgr b{position:absolute;right:8px;bottom:6px;font-size:14.5px;font-weight:740;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 5px rgba(0,10,20,.75)}
+.mgr button[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--tx)} .mgr .nada{display:block;border:1px dashed var(--line);padding:6px 9px;font-size:12.5px;color:var(--dim)}
+.mdet{margin:14px 0 0;font-size:16px;line-height:1.45;min-height:3em}
+.mrec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px} .mrec button{border:0;border-top:1px solid var(--line);background:none;color:var(--tx);padding:12px 0;text-align:left;opacity:1} .mrec small{display:block;font-size:13px;color:var(--dim)} .mrec b{display:block;margin:3px 0;font-size:19px;font-weight:720}
+.mareas .pie{font-size:13.5px;line-height:1.45;color:var(--dim)}
+
+/* ── buscador ── */
+.busca{position:fixed;inset:0;z-index:115;background:radial-gradient(110% 50% at 50% 0,color-mix(in srgb,#3a6fd8 26%,transparent),transparent 70%),var(--bg);color:var(--tx);opacity:0;transition:opacity .22s ease;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--sat) + 10px) 16px calc(var(--sab) + 40px)} .busca.on{opacity:1}
+.bcab,.bres{max-width:640px;margin:0 auto} .bcab{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;height:54px;border-radius:27px;padding:0 6px 0 17px;background:var(--panel2);border:1px solid var(--line);transform:translateY(-14px) scale(.96);transition:transform .4s var(--ease)} .on .bcab{transform:none}
+.bcab>svg{width:21px;height:21px;flex:none;color:var(--dim)} .bcab input{flex:1;min-width:0;height:50px;border:0;background:none!important;color:var(--tx);font-size:18px;outline:none;-webkit-appearance:none;appearance:none;box-shadow:none} .bcab input::-webkit-search-cancel-button{display:none} .bx{height:44px;border:0;background:none;color:var(--accent);font-size:15.5px;font-weight:640;padding:0 12px}
+.bres h4{margin:22px 0 4px;font-size:15px;font-weight:700;color:var(--dim)} .bsum{margin:8px 0 6px;font-size:16px;line-height:1.45} .bsum b{font-size:22px;font-family:var(--money);font-weight:400}
+.bit{width:100%;min-height:56px;display:flex;align-items:center;gap:13px;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 65%,transparent);background:none;color:var(--tx);text-align:left;padding:8px 2px} .bit .coin{--cz:38px!important;flex:none} .bpt{width:9px;height:9px;border-radius:50%;background:var(--sol);flex:none;margin:0 5px}
+.bn{flex:1;min-width:0} .bn b{display:block;font-size:16.5px;font-weight:680;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .bit small{font-size:13.5px;color:var(--dim)} .bit small:empty{display:none} .bit small.up{color:var(--up)} .bit small.dn{color:var(--dn)} .bn small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .bv{text-align:right} .bv b{display:block;font-size:15.5px;font-weight:680;font-variant-numeric:tabular-nums} .bv b:empty{display:none}
+.frg{gap:2px} .frg button{min-width:50px} .frg .fvs{padding:0 14px;margin-left:6px;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--line)}
+html.lab .wrow{cursor:pointer}
+@media(max-height:500px) and (orientation:landscape){ .lbarco{bottom:76px} .mgr>*{height:46px} }
+.tipo{position:absolute;left:50%;bottom:calc(100% + 26px);transform:translateX(-50%);white-space:nowrap;padding:9px 15px;border-radius:18px;background:linear-gradient(160deg,#ffe2ab,#ffb257);color:#231205;font-size:14px;font-weight:680;pointer-events:none;animation:tipo .6s cubic-bezier(.2,1.6,.4,1) both}
+.tipo::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#ffb257;border-bottom:0}
+@keyframes tipo{from{opacity:0;transform:translate(-50%,14px) scale(.8)}}
+html:not([data-view="inicio"]) .tipo,html.cuento .tipo,html.simula .tipo{display:none}

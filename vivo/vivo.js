@@ -645,7 +645,7 @@ function css3(c,a){ return "rgba("+Math.round(lim(c[0],0,1)*255)+","+Math.round(
 /* iOS 26 deja la ventana de la app instalada más corta que la pantalla, y bajo la barra asoma el color de fondo. Ahí el
    fondo toma el color profundo del agua y la barra se apoya sobre él: el mar llega hasta el borde. */
 var hondoK="", HUECO=0;
-function hueco(){ var a=navigator.standalone===true, v=innerHeight>innerWidth, g=a&&v?Math.round(screen.height-innerHeight):0; g=g>=20&&g<=110?g:0; if(g===HUECO) return; HUECO=g; H.classList.toggle("hueco",!!g); hondoK=""; if(!g) H.style.removeProperty("--hondo"); mideNav(); }
+function hueco(){ var a=navigator.standalone===true, v=innerHeight>innerWidth, g=a&&v?Math.round(screen.height-innerHeight):0; g=g>=20&&g<=110?g:0; if(g&&!H.classList.contains("alta")){ H.style.setProperty("--alto",screen.height+"px"); H.classList.add("alta"); setTimeout(hueco,400); } if(g===HUECO) return; HUECO=g; H.classList.toggle("hueco",!!g); hondoK=""; if(!g) H.style.removeProperty("--hondo"); mideNav(); }
 function hondo(c){ if(!HUECO) return; var k=c.map(function(x){ return Math.round(lim(x,0,1)*51)*5; }).join(","); if(k!==hondoK){ hondoK=k; H.style.setProperty("--hondo","rgb("+k+")"); } }
 addEventListener("resize",function(){ setTimeout(hueco,60); }); setTimeout(hueco,0); setTimeout(hueco,1500);
 var aguaTs=0, navT=0, fisA=0, HN={x:0,tx:0,a:0,ta:0,ux:0,ut:0};
@@ -663,7 +663,7 @@ function pintaAgua(dt,ts){
   function sup(x,k){ var h=(x-px0)/46, j=(x-HN.x)/34; return ALT-1-HN.a*(k?3:7)*Math.exp(-j*j)+alto(x)*(k?.55:1)+OL*(1.5*Math.sin(x*.021+T*1.25+k*2.1)+.9*Math.sin(x*.047-T*1.8+k)) - (k?1:4.5)*Math.exp(-h*h) - k*3.5; }
   var mar=pal[4], ho=pal[2], sol=pal[3], bl=[1,1,1];
   function mx(a,b,t){ return [mez(a[0],b[0],t),mez(a[1],b[1],t),mez(a[2],b[2],t)]; }
-  hondo(L?mx(mar,bl,.62):mx(mar,[.03,.05,.12],.62));
+  hondo(L?mx(mar,bl,.62):mx(mar,[.03,.05,.12],.42));
   if(gw){
     var g=gw, fo=[.035,.055,.11], Z=HIELO, u4=function(k,c,a){ g.uniform4f(UW[k],c[0],c[1],c[2],a); };
     for(i=0;i<NC;i++){ var q16=Math.round((yy[i]+20)/40*65535); tx84[i*4]=q16>>8; tx84[i*4+1]=q16&255; }
@@ -964,7 +964,7 @@ PLENO=FINO&&!SOFT;
 (function(){
   var h=$("fxInfo"); if(!h) return;
   function info(){ if(H.getAttribute("data-view")!=="ajustes") return; var n=0, t0=0; requestAnimationFrame(function k(t){ if(!t0) t0=t; else n++; if(t-t0<1000){ requestAnimationFrame(k); return; }
-      var g=(GPU.match(/ANGLE \([^,]*, *([^,(]+)/)||[0,GPU])[1].trim(); h.textContent=Math.round(n*1000/(t-t0))+" cuadros por segundo"+(SOFT?". El navegador no está usando la tarjeta gráfica: actívala en su Configuración, Sistema, «Usar aceleración gráfica».":g?" · "+g:""); }); }
+      var g=(GPU.match(/ANGLE \([^,]*, *([^,(]+)/)||[0,GPU])[1].trim(); h.textContent=Math.round(n*1000/(t-t0))+" cuadros por segundo"+(SOFT?". El navegador no está usando la tarjeta gráfica: actívala en su Configuración, Sistema, «Usar aceleración gráfica».":g?" · "+g:"")+(navigator.standalone===true?". Pantalla "+screen.width+"×"+screen.height+", ventana "+innerWidth+"×"+innerHeight:""); }); }
   new MutationObserver(function(){ setTimeout(info,700); }).observe(H,{attributes:true,attributeFilter:["data-view"]}); info();
 })();
 })();

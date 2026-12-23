@@ -2620,7 +2620,7 @@ function renderWatch(){
 
 var RAF=0;
 /* lo que la capa viva (vivo/vivo.js: cielo, barra de agua, fichas, meta, mareas, buscador) usa de la app */
-window.LAB={S:S,totals:totals,holdValue:holdValue,fxRate:fxRate,closesOf:closesOf,annualVol:annualVol,dailyVol:dailyVol,chat:function(t){ chatOpen(t); },num:num,
+window.LAB={S:S,totals:totals,uf:ufValue,gxName:gxName,holdValue:holdValue,fxRate:fxRate,closesOf:closesOf,annualVol:annualVol,dailyVol:dailyVol,chat:function(t){ chatOpen(t); },num:num,
   clp:clp,usd:usd,pct:pct,coin:coin,el:el,clear:clear,dstr:dstr,acctClp:acctClp,clpToday:clpToday,isUf:isUf,dailyEarn:dailyEarn,
   logoColor:logoColor,vivid:vivid,latestGuide:latestGuide,G_ROLE:function(k){ return G_ROLE[k]; },show:function(v){ show(v); },
   sel:function(tk){ SEL.tk=tk; SEL.open=true; renderAll(); },pop:popMenu,popc:popClose,toast:toast,info:openModal,precios:function(){ return pricesTick(true); },tkText:tkText,ny:nyNow,posMet:function(){ return POS.met; },pick:function(){ sfxPick(); },tick:function(){ sfxTick(); },open:function(){ sfxOpen(); },
@@ -4494,7 +4494,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v72";
+var APPV = "v73";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

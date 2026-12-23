@@ -58,8 +58,8 @@ if(A.closed()){ pintaViene(); visita(); }
 })();
 
 /* ───────── el botón del analista se aparta mientras lees hacia abajo ───────── */
-[].forEach.call(D.querySelectorAll("main>.view"),function(v){ var u=0; v.addEventListener("scroll",function(){ var y=v.scrollTop, d=y-u; if(Math.abs(d)<9) return; H.classList.toggle("leyendo",d>0&&y>120); u=y; },{passive:true}); });
-new MutationObserver(function(){ H.classList.remove("leyendo"); }).observe(H,{attributes:true,attributeFilter:["data-view"]});
+var ley=false; [].forEach.call(D.querySelectorAll("main>.view"),function(v){ var u=0; v.addEventListener("scroll",function(){ var y=v.scrollTop, d=y-u; if(Math.abs(d)<9) return; var l=d>0&&y>120; if(l!==ley){ ley=l; H.classList.toggle("leyendo",l); } u=y; },{passive:true}); });
+new MutationObserver(function(){ ley=false; H.classList.remove("leyendo"); }).observe(H,{attributes:true,attributeFilter:["data-view"]});
 
 /* ───────── atajos de teclado ───────── */
 var AT=[["1 a 5","Ir a cada pestaña"],["/","Buscar"],["H","Ocultar o mostrar montos"],["T","Tu día"],["M","Mareas"],["Y","¿Y si cae?"],["A","Hablar con el analista"],["R","Actualizar precios"],["?","Ver estos atajos"]];

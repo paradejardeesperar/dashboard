@@ -10,7 +10,7 @@ App estática (sin build) publicada en GitHub Pages, con los datos en Supabase.
 - `sw.js`, `manifest.webmanifest`, `icons/` — lo que la hace instalable en el iPhone.
 - `supabase/schema.sql` — la tabla `docs` y su regla de seguridad (cada fila solo la ve su dueño).
 - `supabase/functions/mesa-chat/index.ts` — el analista (chat con Gemini). Corre en Supabase, no en el navegador.
-- `supabase/functions/mesa-precios/index.ts` — precios al día mientras la app está abierta: con la bolsa de EE. UU. abierta, la app la llama si los precios tienen más de 10 minutos. Se despliega igual que `mesa-chat` (nombre `mesa-precios`, "Verify JWT" apagado). No necesita secretos; solo escribe la colección `quotes`. GitHub Actions sigue actualizando sectores, dólar y UF, pero sus corridas programadas se atrasan o se saltan.
+- `supabase/functions/mesa-precios/index.ts` — precios al día mientras la app está abierta: con la bolsa de EE. UU. abierta, la app la llama si los precios tienen más de 10 minutos. Se despliega igual que `mesa-chat` (nombre `mesa-precios`, "Verify JWT" apagado). No necesita secretos; solo escribe la colección `quotes`. Con `GET ?ver=TSLA` devuelve precio e historia de cualquier ticker sin guardar nada (lo usa el buscador). GitHub Actions sigue actualizando sectores, dólar y UF, pero sus corridas programadas se atrasan o se saltan.
 - `dev/serve.py` + `dev/data.json` — servidor local con datos FICTICIOS (`python3 dev/serve.py`).
 - `bg-*.jpg` — el fondo ya horneado (foto + degradado + film de color). Se regenera con
   `node dev/bake.js` a partir de `dev/bg-photo.jpg`. No vuelvas a mezclar capas en vivo con

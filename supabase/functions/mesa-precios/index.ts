@@ -9,6 +9,9 @@
 // así que la opción "Verify JWT" de la función puede ir apagada.
 //   MESA_OWNER   opcional: tu id de usuario de Supabase; si está, nadie más puede usarla
 //
+// Con GET ?ver=TSLA solo mira: devuelve el precio y un año de cierres de ese ticker, sin guardar nada.
+// Lo usa el buscador para las empresas que no están en la cartera.
+//
 // Solo escribe precios (colección "quotes"). No toca posiciones, cuentas, ajustes ni nada más,
 // y no se conecta a ningún bróker.
 
@@ -28,7 +31,7 @@ function cors(origin: string | null): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": o,
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Vary": "Origin",
   };
 }
@@ -65,15 +68,31 @@ async function quote(t: string) {
     const asof = u ? nyIso(u[1].trim()) : null;
     if (!(p > 0) || !isFinite(c) || !isFinite(cp) || !asof) return null;
     const tt = h.match(/<title>(.*?)\(/);
-    return { price: p, change: c, changePct: cp, asof, name: tt ? tt[1].trim() : t };
+    return { price: p, change: c, changePct: cp, asof, name: tt ? tt[1].trim() : t,
+      etf: r.url.includes("/etf/"), alto: Number(g("h52")) || null, bajo: Number(g("l52")) || null,
+      industria: h.match(/\{t:"Industry",v:"([^"]*)"/)?.[1].replace(/&amp;/g, "&") ?? null };
   } catch { return null; } finally { clearTimeout(tm); }
+}
+
+// un año de cierres anteriores al precio actual, del más antiguo al más nuevo
+async function historia(t: string, etf: boolean, hasta: string) {
+  try {
+    const r = await fetch(`https://stockanalysis.com/api/symbol/${etf ? "e" : "s"}/${t.toLowerCase()}/history?range=1Y`,
+      { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(12_000) });
+    if (!r.ok) return null;
+    const d = (await r.json())?.data;
+    const f = (Array.isArray(d) ? d : []).filter((x) => x && Number(x.c) > 0 && String(x.t) < hasta)
+      .sort((a, b) => String(a.t).localeCompare(String(b.t)));
+    return f.length ? { c: f.map((x) => Number(x.c)), from: f[0].t, to: f[f.length - 1].t } : null;
+  } catch { return null; }
 }
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   const H = cors(origin);
   if (req.method === "OPTIONS") return new Response("ok", { headers: H });
-  if (req.method !== "POST") return new Response("método no permitido", { status: 405, headers: H });
+  const ver = req.method === "GET" ? (new URL(req.url).searchParams.get("ver") ?? "").trim().toUpperCase() : "";
+  if (req.method !== "POST" && !ver) return new Response("método no permitido", { status: 405, headers: H });
   const out = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), { status, headers: { ...H, "Content-Type": "application/json" } });
 
@@ -88,6 +107,13 @@ Deno.serve(async (req) => {
   const uid = who.user.id;
   const ownerOnly = Deno.env.get("MESA_OWNER");
   if (ownerOnly && uid !== ownerOnly) return out(403, { error: "no autorizado" });
+
+  if (ver) { // solo mirar: no lee ni escribe tus datos
+    if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(ver)) return out(400, { error: "ticker inválido" });
+    const q = await quote(ver);
+    if (!q) return out(404, { error: "sin precio" });
+    return out(200, { ticker: ver, ...q, historia: await historia(ver, q.etf, q.asof.slice(0, 10)) });
+  }
 
   const { data: docs, error } = await sb.from("docs").select("col,id,data,updated_at")
     .eq("owner", uid).in("col", ["holdings", "watchlist", "picks", "quotes"]);

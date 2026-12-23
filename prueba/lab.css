@@ -263,7 +263,7 @@ html.labquieto .lbarco svg{animation:none} html.labquieto .lbarco{transition:non
 .via{position:relative;height:40px;margin:14px 0 0;border-bottom:3px solid rgba(255,255,255,.2);border-radius:0 0 2px 2px} .via i{position:absolute;bottom:-4px;width:34px;transition:left .5s var(--ease)} .via svg{width:34px;display:block}
 .via::after{content:"";position:absolute;right:0;bottom:-3px;width:12px;height:12px;border-radius:50%;background:var(--sol)}
 .fila{display:flex;gap:10px;align-items:center;margin-top:14px} .fila .lbtn{margin:0;background:linear-gradient(160deg,#ffe2ab,#ffb257);color:#231205;border:0;flex:1;justify-content:center} .fila .lbtn:disabled{opacity:.4} .quita{height:48px;border:0;background:none;color:#ffb3bb;font-size:15px;font-weight:620;padding:0 8px}
-.lbarco[hidden],.lisla[hidden],.quita[hidden],.fgo[hidden],.fgr[hidden],.frg[hidden]{display:none!important}
+.lbarco[hidden],.lisla[hidden],.quita[hidden],.fgo[hidden],.fgr[hidden],.fpx[hidden],.frg[hidden]{display:none!important}
 
 /* ── ocultar montos ── */
 html.oculto .oc,html.oculto .ltot,html.oculto .desc .gr,html.oculto .lpega b.plata,html.oculto .total{filter:blur(.36em);user-select:none;-webkit-user-select:none} html.oculto .oc .oc{filter:none}
@@ -286,7 +286,7 @@ html.oculto .oc,html.oculto .ltot,html.oculto .desc .gr,html.oculto .lpega b.pla
 
 /* ── buscador ── */
 .busca{position:fixed;inset:0;z-index:115;background:radial-gradient(110% 50% at 50% 0,color-mix(in srgb,#3a6fd8 26%,transparent),transparent 70%),var(--bg);color:var(--tx);opacity:0;transition:opacity .22s ease;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--sat) + 10px) 16px calc(var(--sab) + 40px)} .busca.on{opacity:1}
-.bcab,.bres{max-width:640px;margin:0 auto} .bcab{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;height:54px;border-radius:27px;padding:0 6px 0 17px;background:var(--panel2);border:1px solid var(--line);transform:translateY(-14px) scale(.96);transition:transform .4s var(--ease)} .on .bcab{transform:none}
+.btop,.bres{max-width:640px;margin:0 auto} .btop{position:sticky;top:0;z-index:2} .bcab{display:flex;align-items:center;gap:10px;height:54px;border-radius:27px;padding:0 6px 0 17px;background:var(--panel2);border:1px solid var(--line);transform:translateY(-14px) scale(.96);transition:transform .4s var(--ease)} .on .bcab{transform:none}
 .bcab>svg{width:21px;height:21px;flex:none;color:var(--dim)} .bcab input{flex:1;min-width:0;height:50px;border:0;background:none!important;color:var(--tx);font-size:18px;outline:none;-webkit-appearance:none;appearance:none;box-shadow:none} .bcab input::-webkit-search-cancel-button{display:none} .bx{height:44px;border:0;background:none;color:var(--accent);font-size:15.5px;font-weight:640;padding:0 12px}
 .bres h4{margin:22px 0 4px;font-size:15px;font-weight:700;color:var(--dim)} .bsum{margin:8px 0 6px;font-size:16px;line-height:1.45} .bsum b{font-size:22px;font-family:var(--money);font-weight:400}
 .bit{width:100%;min-height:56px;display:flex;align-items:center;gap:13px;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 65%,transparent);background:none;color:var(--tx);text-align:left;padding:8px 2px} .bit .coin{--cz:38px!important;flex:none} .bpt{width:9px;height:9px;border-radius:50%;background:var(--sol);flex:none;margin:0 5px}
@@ -298,3 +298,7 @@ html.lab .wrow{cursor:pointer}
 .tipo::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#ffb257;border-bottom:0}
 @keyframes tipo{from{opacity:0;transform:translate(-50%,14px) scale(.8)}}
 html:not([data-view="inicio"]) .tipo,html.cuento .tipo,html.simula .tipo{display:none}
+.bfil{display:flex;gap:8px;margin-top:10px} .bfil button,.bmas{height:44px;border-radius:22px;padding:0 18px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);font-size:15px;font-weight:650;white-space:nowrap}
+.bfil button[aria-pressed="true"]{background:var(--tx);border-color:var(--tx);color:var(--bg)} .bfil i{font-style:normal;margin-left:7px;opacity:.6;font-variant-numeric:tabular-nums} .bmas{display:block;margin:12px auto 4px}
+.bn b em{font-style:normal;font-size:12px;font-weight:680;margin-left:8px;padding:2px 8px;border-radius:9px;background:color-mix(in srgb,var(--tx) 13%,transparent);vertical-align:1.5px}
+.bres>.bsum:first-child{margin-top:22px}

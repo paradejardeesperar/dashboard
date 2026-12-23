@@ -21,7 +21,7 @@ cambia("<title>Dashboard</title>", "<title>Dashboard · prueba</title>\n<meta na
 cambia('document.documentElement.classList.add("pager");', 'document.documentElement.classList.add("pager","lab");')
 cambia("</head>", f'<link rel="stylesheet" href="{v("lab.css")}">\n</head>')
 # lectura de datos y utilidades de la app
-cambia("function scheduleRender(){", """window.LAB={S:S,totals:totals,holdValue:holdValue,fxRate:fxRate,closesOf:closesOf,annualVol:annualVol,num:num,
+cambia("function scheduleRender(){", """window.LAB={S:S,totals:totals,holdValue:holdValue,fxRate:fxRate,closesOf:closesOf,annualVol:annualVol,dailyVol:dailyVol,chat:function(t){ chatOpen(t); },num:num,
   clp:clp,usd:usd,pct:pct,coin:coin,el:el,clear:clear,dstr:dstr,acctClp:acctClp,clpToday:clpToday,isUf:isUf,dailyEarn:dailyEarn,
   logoColor:logoColor,vivid:vivid,latestGuide:latestGuide,G_ROLE:G_ROLE_(),show:function(v){ show(v); },
   sel:function(tk){ SEL.tk=tk; renderAll(); },pick:function(){ sfxPick(); },tick:function(){ sfxTick(); },open:function(){ sfxOpen(); },

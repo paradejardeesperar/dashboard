@@ -362,3 +362,7 @@ html.lab .cm{font-size:16px} html.lab .cm.u{border-radius:20px 20px 6px 20px;col
 html.lab .setfab[aria-pressed="true"]{background:color-mix(in srgb,var(--panel2) 92%,transparent);border-color:var(--line);color:var(--tx)!important} html.lab .setfab span{font-size:15px}
 @media(min-width:900px){ html.lab #v-inicio{grid-template-rows:max-content max-content minmax(max-content,1fr)} html.lab #v-ajustes>:not(style){grid-column:1/-1;width:100%;max-width:720px} }
 .chathd .mini{white-space:nowrap} html.lab .csug button{border-color:color-mix(in srgb,var(--line) 80%,transparent)}
+/* franja de iOS 26 bajo la barra: mismo color que el fondo del mar */
+html.hueco{--navpad:10px;--sab:0px;background:var(--hondo,var(--bg))!important} html.hueco body{background:var(--hondo,var(--bg))!important}
+html.hueco nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:52px;z-index:0;pointer-events:none;background:linear-gradient(transparent,var(--hondo,var(--bg)))}
+.oculto .mp .mv,.oculto .mp.ch b{user-select:none}

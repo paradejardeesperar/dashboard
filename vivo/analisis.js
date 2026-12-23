@@ -22,7 +22,7 @@ function contra(s){
   var v=mezcla(s); var b=s.voo.concat([s.hoy>0?s.hoy:s.voo[s.n-1]]);
   var W=600, HH=210, tit=el("h3"), sub=el("p"), gr=el("div",{class:"vsg"}), rg=el("div",{class:"seg3",role:"group","aria-label":"Período"}), caja=el("div",{class:"an vs"},[el("div",{class:"anh"},[tit,rg]),sub,gr]);
   function pinta(anim){ A.clear(gr); var n=Math.min(rango,v.length-1), a=v.slice(-n-1), z=b.slice(-n-1), p=a.map(function(x){ return (x/a[0]-1)*100; }), q=z.map(function(x){ return (x/z[0]-1)*100; }), f=p[n], g=q[n], d=f-g;
-    tit.textContent=Math.abs(d)<.5?"Vas a la par del S&P 500":"Vas "+Math.abs(d).toLocaleString("es-CL",{maximumFractionDigits:Math.abs(d)<10?1:0})+" puntos "+(d>0?"sobre":"bajo")+" el S&P 500";
+    tit.textContent=Math.abs(d)<.5?"Vas pegado al S&P 500":(d>0?"Le vas ganando al S&P 500 por ":"El S&P 500 te va ganando por ")+Math.abs(d).toLocaleString("es-CL",{maximumFractionDigits:Math.abs(d)<10?1:0})+" puntos";
     var lo=Math.min(0,Math.min.apply(null,p),Math.min.apply(null,q)), hi=Math.max(0,Math.max.apply(null,p),Math.max.apply(null,q)), X=function(k){ return k/n*W; }, Y=function(x){ return 10+(HH-20)*(1-(x-lo)/((hi-lo)||1)); };
     function txt(k){ A.clear(sub); sub.appendChild(el("span",{class:"yo"},[el("i"),D.createTextNode("Tus acciones "),el("b",{text:sg(p[k])})])); sub.appendChild(el("span",{class:"sp"},[el("i"),D.createTextNode("S&P 500 "),el("b",{text:sg(q[k])})])); if(k<n) sub.appendChild(el("span",{class:"cu",text:n-k===1?"al último cierre":"hace "+(n-k)+" sesiones"})); }
     var s1=sv("svg",{viewBox:"0 0 "+W+" "+HH,preserveAspectRatio:"none",role:"img","aria-label":tit.textContent+": tus acciones "+sg(f)+", el S&P 500 "+sg(g)}), dd=function(o){ return o.map(function(x,k){ return (k?"L":"M")+X(k).toFixed(1)+" "+Y(x).toFixed(1); }).join(""); };
@@ -44,9 +44,9 @@ function mide(s){ var m=Math.min(s.n-1,251), tot=s.con.reduce(function(a,o){ ret
   MEMO={k:k,v:{n:Math.max(1,dr*dr),beta:cv(P,M)/cv(M,M),par:par,de:s.con.length}}; return MEMO.v; }
 function real(s){ var m=mide(s), n=Math.min(m.de,Math.max(1,Math.round(m.n))), pts=el("div",{class:"flota","aria-hidden":"true"}), t=el("p"), i; if(m.de<3) return null;
   for(i=0;i<m.de;i++) pts.appendChild(el("i",{class:i<n?"si":"",style:"--d:"+i*35+"ms"}));
-  if(m.par&&m.par.c>.5){ A.tkText(t,m.par.a+" y "+m.par.b); t.appendChild(D.createTextNode(m.par.c>.75?" suben y bajan casi juntas. ":" suelen moverse para el mismo lado. ")); }
-  t.appendChild(D.createTextNode("Cuando el S&P 500 cae 1%, lo tuyo suele caer "+pc(m.beta)+"."));
-  return el("div",{class:"an"},[el("h3",{text:n>=m.de?"Tus "+m.de+" posiciones van cada una por su lado":"Tienes "+m.de+" posiciones, pero se mueven como "+n}),pts,t]); }
+  if(m.par&&m.par.c>.5){ A.tkText(t,m.par.a+" y "+m.par.b); t.appendChild(D.createTextNode((m.par.c>.75?" están casi calcadas":" se mueven bien correlacionadas")+" ("+m.par.c.toLocaleString("es-CL",{maximumFractionDigits:2})+"). ")); }
+  t.appendChild(D.createTextNode("Tu beta es "+m.beta.toLocaleString("es-CL",{maximumFractionDigits:2})+": si el S&P 500 cae 1%, tú caes cerca de "+pc(m.beta)+"."));
+  return el("div",{class:"an"},[el("h3",{text:n>=m.de?m.de+" posiciones, "+m.de+" apuestas distintas":m.de+" posiciones, "+(n===1?"una sola apuesta":n+" apuestas")}),pts,t]); }
 
 /* ── rayos X: lo directo más lo que va dentro de los ETF ── */
 var IGUAL={GOOG:"GOOGL","BRK.A":"BRK.B",FOX:"FOXA",NWS:"NWSA"};
@@ -55,12 +55,12 @@ function rayos(){ var ts=tenencias(), tot=ts.reduce(function(a,t){ return a+t.us
   ts.forEach(function(t){ var s=S.sectors[t.tk], top=s&&s.kind==="etf"&&Array.isArray(s.top)?s.top:null; if(s&&s.kind==="etf"){ if(top&&top.length){ etf.push(t.tk); top.forEach(function(x){ if(x.t&&A.num(x.pct)>0) pon(String(x.t).toUpperCase(),t.usd*A.num(x.pct)/100,"e",x.n||x.name); }); } } else pon(t.tk,t.usd,"d"); });
   if(!etf.length) return null; var l=Object.keys(o).map(function(k){ var p=o[k]; p.t=(p.d+p.e)/tot*100; return p; }).sort(function(a,b){ return b.t-a.t; }).slice(0,todas?20:7), mx=l[0].t, cajas=el("div",{class:"rxs"});
   l.forEach(function(p){ var q=S.quotes[p.tk]||{}, b=el("button",{type:"button",class:"rx nz","data-tk":p.tk,"aria-label":p.tk+": "+pc(p.t)+" de tus acciones, "+pc(p.d/tot*100)+" directo y "+pc(p.e/tot*100)+" dentro de tus ETF"},[A.coin(p.tk,null,32),el("span",{},[el("b",{text:p.tk}),el("u",{},[el("i",{class:"d",style:"width:"+p.d/tot*100/mx*100+"%"}),el("i",{class:"e",style:"width:"+p.e/tot*100/mx*100+"%"})])]),el("em",{text:pc(p.t)})]); b.onclick=function(){ V.abreFicha(p.tk,null,{n:q.name||p.n||p.tk}); }; cajas.appendChild(b); });
-  var sor=l.filter(function(p){ return !p.d; })[0], tx=el("p"); if(sor){ tx.appendChild(D.createTextNode("Nunca compraste "+sor.tk+", pero es el "+pc(sor.t)+" de tus acciones.")); } else tx.textContent="Lo que compraste directo, más lo que llevan dentro tus ETF.";
+  var sor=l.filter(function(p){ return !p.d; })[0], tx=el("p"); if(sor){ tx.appendChild(D.createTextNode("Nunca compraste "+sor.tk+" y ya es el "+pc(sor.t)+" de tu exposición.")); } else tx.textContent="Lo que compraste directo más lo que traen tus ETF adentro.";
   var mas=el("button",{type:"button",class:"hmore nz",text:todas?"Ver menos":"Ver más empresas"}); mas.onclick=function(){ todas=!todas; A.tick(); pinta(); };
-  return el("div",{class:"an"},[el("h3",{text:"Lo que tienes de verdad"}),tx,el("div",{class:"rxl"},[el("span",{class:"d",text:"Directo"}),el("span",{class:"e",text:"Dentro de "+etf.join(", ").replace(/, ([^,]*)$/," y $1")})]),cajas,mas]); }
+  return el("div",{class:"an"},[el("h3",{text:"Tu exposición real"}),tx,el("div",{class:"rxl"},[el("span",{class:"d",text:"Directo"}),el("span",{class:"e",text:"Dentro de "+etf.join(", ").replace(/, ([^,]*)$/," y $1")})]),cajas,mas]); }
 
 function pinta(){ var c=D.getElementById("risk"); if(!c||!S.holdings.length) return; [].forEach.call(c.querySelectorAll(".an"),function(n){ n.remove(); }); var pr=c.firstChild, s=series(); [s&&contra(s),s&&real(s),rayos()].forEach(function(n){ if(n) c.insertBefore(n,pr); });
-  var u=c.querySelector(".rtiles .rtile:last-child"); if(s&&u){ var d=caida(mezcla(s)); u.querySelector(".k").textContent="Peor caída del año"; u.querySelector(".v").textContent=sg(d); u.querySelector(".v").className="v dn"; u.querySelector(".n").textContent="de lo más alto a lo más bajo"; var m=u.querySelector(".m"); A.clear(m); m.appendChild(el("b",{style:"width:"+Math.min(100,-d)+"%;background:var(--dn)"})); } }
+  var u=c.querySelector(".rtiles .rtile:last-child"); if(s&&u){ var d=caida(mezcla(s)); u.querySelector(".k").textContent="Drawdown máximo"; u.querySelector(".v").textContent=sg(d); u.querySelector(".v").className="v dn"; u.querySelector(".n").textContent="de techo a piso, último año"; var m=u.querySelector(".m"); A.clear(m); m.appendChild(el("b",{style:"width:"+Math.min(100,-d)+"%;background:var(--dn)"})); } }
 var antes=window.LABR; window.LABR=function(){ antes(); pinta(); }; pinta();
 window.ANALISIS={mide:function(){ var s=series(); return s&&mide(s); }};
 })();

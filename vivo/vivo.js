@@ -144,6 +144,7 @@ var TIRA=null; function tira(){ if(TIRA===null) TIRA=main.scrollLeft/Math.max(1,
 function paleta(){
   var d=new Date(), h=d.getHours()+d.getMinutes()/60, doy=(d-new Date(d.getFullYear(),0,0))/864e5, k=Math.cos((doy+10)/365.25*2*Math.PI);
   var sale=7.15-.6*k, pone=19.3+1.6*k; /* salida y puesta del sol en Santiago, aproximadas */
+  var fijo=lee1("cielo"); if(fijo) h=fijo==="dia"?13:fijo==="ocaso"?pone:0; /* en Ajustes se puede dejar un momento fijo */
   var P=[[0,"noche"],[sale-1.4,"noche"],[sale,"alba"],[sale+2.2,"dia"],[pone-3,"dia"],[pone-.4,"ocaso"],[pone+.6,"ocaso"],[pone+1.9,"noche"],[24.1,"noche"]], i=0;
   while(i<P.length-2&&h>=P[i+1][0]) i++;
   var t=suave(P[i][0],P[i+1][0],h), a=PAL[P[i][1]], b=PAL[P[i+1][1]], L=claro()&&MODO!=="cuento"; /* de día claro el cielo es pastel; el cuento usa siempre los colores plenos */
@@ -960,6 +961,9 @@ PLENO=FINO&&!SOFT;
   main.addEventListener("scroll",function(e){ if(e.target===main) arriba(); },{passive:true}); addEventListener("resize",arriba);
   new MutationObserver(arriba).observe(H,{attributes:true,attributeFilter:["data-view"]}); t=setTimeout(duerme,3500);
 })();
+/* Ajustes: el paisaje sigue la hora o se queda en un momento del día */
+(function(){ var b=$("stCielo"); if(!b) return; function marca2(){ var c=lee1("cielo")||""; [].forEach.call(b.children,function(x){ x.setAttribute("aria-pressed",x.getAttribute("data-v")===c?"true":"false"); }); } marca2();
+  b.onclick=function(e){ var o=e.target.closest("button"); if(!o) return; guarda1("cielo",o.getAttribute("data-v")||null); A.pick(); palT=0; hondoK=""; toca(1500); marca2(); }; })();
 /* Ajustes: a cuántos cuadros corre y con qué gráfica */
 (function(){
   var h=$("fxInfo"); if(!h) return;

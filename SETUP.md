@@ -122,5 +122,6 @@ La app no guarda accesos de trii ni envía órdenes. Todo pasa por el conector o
 - **Lectura:** una tarea de Claude con el conector en modo lectura escribe en la base lo que hay en trii. Solo puede tocar
   posiciones con `account: "trii"` (id `trii_<TICKER>`) y la cuenta `accounts/trii_usd` (`unit: "usd"`, `balanceUsd`, `restClp`,
   `source: "trii"`, `asof`). Nunca usa herramientas de órdenes.
-- **Compras:** en Plan, Compras arma el pedido y lo abre en Claude. Ahí se simula y cada orden la confirma la persona.
+- **Órdenes:** Plan, Compras y la ficha de cada acción escriben el pedido y lo abren en Claude. Ahí se simula y cada orden
+  la confirma la persona. El conector no deposita ni cambia moneda: eso se hace en la app de trii.
 - En Claude, deja las herramientas de órdenes en «Pedir aprobación»: así una tarea programada no puede comprar aunque quisiera.

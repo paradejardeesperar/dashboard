@@ -552,7 +552,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     #v-mercado{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
     #s-brief{grid-column:1/2;grid-row:2} #s-cong{grid-column:2/3;grid-row:2}
     #v-plan{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
-    #s-guide{grid-column:1/2;grid-row:2/span 2} #s-pick{grid-column:2/3;grid-row:2} #s-watch{grid-column:2/3;grid-row:3}
+    #s-guide{grid-column:1/2;grid-row:2/span 3} #s-compras{grid-column:2/3;grid-row:2} #s-pick{grid-column:2/3;grid-row:3} #s-watch{grid-column:2/3;grid-row:4}
     /* todos los encabezados de sección miden lo mismo, tengan botones o no: así las tarjetas lado a lado parten a la misma altura */
     .shead{min-height:34px}
     /* cuentas remuneradas a lo ancho: una cuenta por columna */
@@ -598,7 +598,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .mp{position:absolute;overflow:hidden;border:0;border-radius:11px;padding:9px 10px;color:var(--tx);text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;transition:left .5s cubic-bezier(.3,.9,.25,1),top .5s cubic-bezier(.3,.9,.25,1),width .5s cubic-bezier(.3,.9,.25,1),height .5s cubic-bezier(.3,.9,.25,1),opacity .35s ease,background-color .35s ease,filter .2s ease}
     .mp b{font-size:15.5px;font-weight:700;line-height:1.2;white-space:nowrap} .mp small{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap} .mp .mv{font-family:var(--money);font-size:21px;line-height:1.2;white-space:nowrap}
     .mp.ch{padding:2px 0 0 2px;justify-content:flex-start;border-radius:0} .mp.ch b{font-family:var(--money);font-weight:400;font-size:21px;line-height:1.1} .mp.ch small{color:var(--dim);font-weight:500}
-    .mp.cj{justify-content:flex-end;background:color-mix(in srgb,var(--c) 30%,var(--panel2))} .mp.cj b{font-weight:600;white-space:normal} .mp.cj small{opacity:.8} .mp.cj .aico{margin:2px 0 auto} 
+    .mp.cj{justify-content:flex-end;background:color-mix(in srgb,var(--c) 30%,var(--panel2))} .mp.cj b{font-weight:600;white-space:normal} .mp.cj small{opacity:.8} .mp.cj.fina{flex-direction:row;align-items:center;justify-content:space-between;gap:6px;padding:0 9px} .mp.cj.fina .mv{display:none} .mp.cj.fina b,.mp.cj.fina small{font-size:13.5px;white-space:nowrap} .mp.cj .aico{margin:2px 0 auto} 
     .aico{display:grid;place-items:center;flex:none;width:var(--t);height:var(--t);border-radius:32%;color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 82%,#fff),color-mix(in srgb,var(--c) 78%,#0b0c20));box-shadow:inset 0 1px 0 rgba(255,255,255,.28)} .aico svg{width:62%;height:62%}
     .mp.ac{align-items:center;text-align:center;background:color-mix(in srgb,var(--c) var(--f),var(--panel2))} .mp.ac .mv{display:none} .mp.ac.lg .mv{display:block;font-size:18px;margin-top:3px} .mp.ac .coin{margin-bottom:4px} .mp.ac.sm{padding:3px} .mp.ac.sm .coin{display:none} .mp.ac.sm b{font-size:13.5px} .mp.ac.sm small{font-size:13px} .mp.ac.fi{flex-direction:row;gap:6px;padding:2px 4px} .mp.ac.fi .coin{display:none} .mp.ac.fi b,.mp.ac.fi small{font-size:13px} .mp.ac.xs{padding:0} .mp.ac.xs .coin,.mp.ac.xs small{display:none} .mp.ac.xs b{font-size:12px}
     .mp.resto{align-items:center;padding:2px;background:color-mix(in srgb,var(--tx) 9%,transparent);color:var(--dim)} @media(hover:hover){ button.mp:hover{filter:brightness(1.18)} } .mp:active{filter:brightness(.9)} .mp:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -671,7 +671,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .atop b{font-size:18px;font-weight:650}
     .atop .ab{font-variant-numeric:tabular-nums;font-weight:400;font-family:var(--money);font-size:21.5px;
       letter-spacing:.01em;color:var(--tx)}
-    .acs{margin-top:2px;font-size:15px;color:var(--faint)} .aviv{display:flex;align-items:baseline;gap:9px;margin-top:14px;font-size:15px;color:var(--dim)} .aviv b{font-family:var(--money);font-weight:400;font-size:28px;line-height:1.1;color:var(--up);font-variant-numeric:tabular-nums}
+    .acs{margin-top:2px;font-size:15px;color:var(--faint)} .aviv{display:flex;align-items:baseline;gap:9px;margin-top:14px;font-size:15px;color:var(--dim)} .aviv b.baja{color:var(--dn)!important} .aviv b{font-family:var(--money);font-weight:400;font-size:28px;line-height:1.1;color:var(--up);font-variant-numeric:tabular-nums}
     .acp{margin-top:9px;font-size:15px;line-height:1.5;color:var(--dim)} .acp b{color:var(--tx);font-weight:650} .apl{height:7px;margin-top:13px;border-radius:9px;background:color-mix(in srgb,var(--tx) 12%,transparent);overflow:hidden} .apl i{display:block;height:100%;border-radius:9px;background:var(--k4)}
     .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-radius:10px;overflow:hidden}
     .g3c{background:var(--panel2);padding:10px 11px}
@@ -716,7 +716,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   </section>
 
   <section id="s-acc">
-    <div class="shead"><h2>Cuentas remuneradas</h2><button class="mini" data-go="ajustes">Editar</button></div>
+    <div class="shead"><h2>Cuentas</h2><button class="mini" data-go="ajustes">Editar</button></div>
     <div class="card tint" id="accounts"></div>
   </section>
 
@@ -988,7 +988,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
 <!-- ───────────── PLAN ───────────── -->
 <div class="view" id="v-plan" hidden>
   <div class="phead"><h1>Plan</h1><div class="phsub" id="phPlan"></div></div>
-  <div class="subtabs" role="tablist"><button type="button" role="tab" data-sub="s-guide" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Guía</span></button><button type="button" role="tab" data-sub="s-pick" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/></svg><span>Destacado</span></button><button type="button" role="tab" data-sub="s-watch" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Watchlist</span></button></div>
+  <div class="subtabs" role="tablist"><button type="button" role="tab" data-sub="s-guide" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Guía</span></button><button type="button" role="tab" data-sub="s-pick" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/></svg><span>Destacado</span></button><button type="button" role="tab" data-sub="s-compras" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.500 7.500 0 0 1-13 5.100M4.500 12a7.500 7.500 0 0 1 13-5.100M17.800 3.500v3.600h-3.600M6.200 20.500v-3.600h3.600M12 8.800v6.400M9.800 12h4.400"/></svg><span>Compras</span></button><button type="button" role="tab" data-sub="s-watch" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Watchlist</span></button></div>
   <style>
     .gd{padding:18px}
       color:var(--dim);font-size:13.5px;font-weight:600}
@@ -1100,6 +1100,11 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .wval b{display:block;font-size:17px;font-weight:650}
     .wval span{font-size:14.5px;font-weight:600}
   </style>
+  <section id="s-compras">
+    <div class="shead"><h2>Plan de compras</h2></div>
+    <div class="card tint cmp" id="compras"></div>
+  </section>
+
   <section id="s-watch">
     <div class="shead"><h2>Watchlist</h2><span class="asof" id="wlAsof"></span></div>
     <div class="card tint" id="watch"></div>
@@ -1276,7 +1281,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   </form>
   <div class="msg" id="mHold"></div></details>
 
-  <details class="card ajd" id="dAcc"><summary><span>Cuentas remuneradas</span><small id="nAcc"></small></summary>
+  <details class="card ajd" id="dAcc"><summary><span>Cuentas</span><small id="nAcc"></small></summary>
   <p class="hint">Toca una para actualizar su saldo. El interés lo calcula la app.</p>
   <div class="lst" id="lAcc"></div>
   <button class="ajmas nz" type="button" id="aNew">Agregar una cuenta</button>
@@ -1287,10 +1292,15 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
       <div class="f"><label for="aUnit">Tipo</label><select id="aUnit">
         <option value="clp">En pesos</option>
         <option value="uf">En UF</option>
+        <option value="usd">En dólares</option>
       </select></div>
-      <div class="f"><label for="aBal">Monto CLP</label><input id="aBal" type="number" step="1" min="0" placeholder="1500000" required></div>
+      <div class="f"><label for="aBal">Monto CLP</label><input id="aBal" type="number" step="any" min="0" placeholder="1500000" required></div>
     </div>
-    <div class="frow">
+    <div class="frow" id="usdOnly" hidden>
+      <div class="f"><label for="aCost">Pesos que pagaste</label><input id="aCost" type="number" step="1" min="0" placeholder="49991"></div>
+      <div class="f"><label for="aRest">Pesos sueltos</label><input id="aRest" type="number" step="1" min="0" placeholder="0"></div>
+    </div>
+    <div class="frow" id="rateOnly">
       <div class="f"><label for="aR1">Tasa anual (%)</label><input id="aR1" type="number" step="any" min="0" placeholder="6" required></div>
       <div class="f"><label for="aSince">Saldo vigente desde</label><input id="aSince" type="date"></div>
     </div>
@@ -1499,12 +1509,14 @@ function fxRate(){ if(!S.fx) return NaN; var r = num(S.fx.usdclp); return isFini
 
 /* cuentas en UF: el saldo se guarda en UF y se convierte a pesos con la UF del dia */
 function ufValue(){ if(!S.uf) return NaN; var v = num(S.uf.uf); return isFinite(v)&&v>0?v:NaN; }
+function isUsd(a){ return !!a && String(a.unit||"").toLowerCase()==="usd"; }
 function isUf(a){ return !!a && String(a.unit||"").toLowerCase()==="uf"; }
 function acctClp(a){
   if(isUf(a)){
     var b=num(a.balanceUf), u=ufValue();
     return (isFinite(b)&&isFinite(u)) ? b*u : NaN;
   }
+  if(isUsd(a)){ var q=num(a.balanceUsd), fx=fxRate(); return isFinite(q)&&isFinite(fx)?q*fx+(num(a.restClp)||0):NaN; }
   return clpToday(a);
 }
 /* cuentas en pesos: saldo registrado + intereses ganados dia a dia desde balanceSince */
@@ -1621,8 +1633,10 @@ function renderDistro(){
   var W=box.clientWidth||MAPA.w||330, HH=W>520?320:Math.round(W*(solo?1.05:1.24)), hay={}, pri=!Object.keys(MAPA.n).length; MAPA.w=W; box.style.height=HH+"px";
   function pon(k,cl,x,y,w,h,crea){ var n=MAPA.n[k]; if(!n){ n=MAPA.n[k]=crea(); n.classList.add("mp"); box.appendChild(n); n.style.opacity=0; } hay[k]=1; n.className="mp "+cl+(w>=74&&h<45&&h>=26?" fi":w<46||h<45?" xs":w<66||h<86?" sm":w>=108&&h>=122?" lg":""); var st=n.style; st.left=x.toFixed(1)+"px"; st.top=y.toFixed(1)+"px"; st.width=Math.max(0,w-3).toFixed(1)+"px"; st.height=Math.max(0,h-3).toFixed(1)+"px"; if(pri) st.opacity=1; else requestAnimationFrame(function(){ st.opacity=1; }); return n; }
   var gr=(solo?[]:cu.map(function(c){ return {k:c.k,v:c.v,c:c}; })).concat(ac.length?[{k:"acc",v:t.eq}]:[]).sort(function(a,b){ return b.v-a.v; });
+  /* una cuenta muy chica igual ocupa lo justo para leerse */
+  var piso=t.all*3900/((W+3)*(HH+3)); gr.forEach(function(g){ if(g.c) g.v=Math.max(g.v,piso); }); gr.sort(function(a,b){ return b.v-a.v; });
   mosaico(gr,0,0,W+3,HH+3).forEach(function(g){
-    if(g.it.c){ var c=g.it.c, n=pon(c.k,"cj",g.x,g.y,g.w,g.h,function(){ return el("button",{type:"button"}); }); n.style.setProperty("--c",c.c); clear(n); if(g.h>=118&&g.w>=74) n.appendChild(acctIco(c.a,42)); n.appendChild(el("b",{text:c.nm})); n.appendChild(el("span",{class:"mv",text:clp(c.v)})); n.appendChild(el("small",{text:pct1(c.v/t.all*100)})); n.setAttribute("aria-label",c.nm+": "+clp(c.v)+", "+pct1(c.v/t.all*100)+" del total"); n.onclick=function(){ sfxTick(); document.getElementById("s-acc").scrollIntoView({block:"start",behavior:window.MOTION&&MOTION.on?"smooth":"auto"}); }; return; }
+    if(g.it.c){ var c=g.it.c, n=pon(c.k,"cj"+(g.h<64?" fina":""),g.x,g.y,g.w,g.h,function(){ return el("button",{type:"button"}); }); n.style.setProperty("--c",c.c); clear(n); if(g.h>=118&&g.w>=74) n.appendChild(acctIco(c.a,42)); n.appendChild(el("b",{text:c.nm})); n.appendChild(el("span",{class:"mv",text:clp(c.v)})); n.appendChild(el("small",{text:pct1(c.v/t.all*100)})); n.setAttribute("aria-label",c.nm+": "+clp(c.v)+", "+pct1(c.v/t.all*100)+" del total"); n.onclick=function(){ sfxTick(); document.getElementById("s-acc").scrollIntoView({block:"start",behavior:window.MOTION&&MOTION.on?"smooth":"auto"}); }; return; }
     var cab=solo?0:52; if(cab){ var hd=pon("acc","ch",g.x,g.y,g.w,cab,function(){ return el("div",{}); }); clear(hd); hd.appendChild(el("b",{text:clp(t.eq)})); hd.appendChild(el("small",{text:"Acciones y ETF, "+pct1(pe)})); }
     /* las muy chicas se juntan en un solo bloque para que ninguna quede ilegible */
     var MIN=solo?2050:1800, un=t.eq/(g.w*(g.h-cab)), gde=[], ch=[]; ac.forEach(function(o){ (o.v/un<MIN?ch:gde).push(o); }); if(ch.length===1){ gde.push(ch.pop()); } if(ch.length) gde.push({k:"mas",v:Math.max(MIN*un,ch.reduce(function(a,o){ return a+o.v; },0)),ch:ch}); gde.sort(function(a,b){ return b.v-a.v; });
@@ -1699,8 +1713,9 @@ function renderPositions(){
    billeteras. El mismo en el mapa, en su tarjeta y en Ajustes */
 var AICO={copec:["var(--k4)","M4 20.500h11.500M5.500 20.500V6A2.500 2.500 0 0 1 8 3.500h3.500A2.500 2.500 0 0 1 14 6v14.500M8.300 7h2.900v3.200H8.300zM14 11.500h1.200a1.600 1.600 0 0 1 1.600 1.600v2.900a1.600 1.600 0 0 0 3.200 0V9.200L17.300 6.500"],
   uf:["var(--k1)","M12 14.500V9.500M12 11.500C12 8.300 9.800 6.300 6 6.300c0 3.600 2.200 5.500 6 5.200M12 9.500c0-3.700 2.300-6 6.300-6 0 4-2.300 6.300-6.300 6M5 17.500c0-1.700 3.100-3 7-3s7 1.300 7 3-3.100 3-7 3-7-1.300-7-3"],
+  usd:["var(--k2)","M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17M12 7v10M14.800 9.300c-.600-.900-1.600-1.300-2.800-1.300-1.700 0-2.800.800-2.800 2 0 2.700 5.700 1.300 5.700 4 0 1.200-1.200 2-2.900 2-1.300 0-2.300-.500-2.900-1.400"],
   otra:["var(--k3)","M8.500 3h7A1.500 1.500 0 0 1 17 4.500v15a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 7 19.500v-15A1.500 1.500 0 0 1 8.500 3zM10.700 5.600h2.600M12 9v6.500M14 10.300c-.500-.700-1.200-1-2-1-1.200 0-2 .600-2 1.500 0 2 4 1 4 3 0 .900-.900 1.500-2 1.500-.900 0-1.600-.400-2-1.100"]};
-function acctCual(a){ return AICO[/copec/i.test(a.name||"")?"copec":isUf(a)?"uf":"otra"]; }
+function acctCual(a){ return AICO[/copec/i.test(a.name||"")?"copec":isUf(a)?"uf":isUsd(a)?"usd":"otra"]; }
 function acctIco(a,t){ var k=acctCual(a), v=svgEl("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"1.8","stroke-linecap":"round","stroke-linejoin":"round"}); v.appendChild(svgEl("path",{d:k[1]})); return el("i",{class:"aico","aria-hidden":"true",style:"--c:"+k[0]+";--t:"+(t||40)+"px"},[v]); }
 
 /* ───────── render: cuentas ───────── */
@@ -1792,13 +1807,19 @@ function ufCard(a){
     a.payDate?el("p",{class:"acp"},[document.createTextNode("Paga el "+dstr(a.payDate)+(isFinite(intClp)?", con unos ":".")),isFinite(intClp)?el("b",{text:clp(intClp)}):null,isFinite(intClp)?document.createTextNode(" más de interés."):null].filter(Boolean)):null]);
 }
 
+/* dólares en caja (trii u otra corredora): lo que valen hoy y cuánto ha movido el tipo de cambio desde la compra */
+function usdCard(a){ var q=num(a.balanceUsd), rs=num(a.restClp)||0, co=num(a.costClp), fx=fxRate(), nm=String(a.name||"Dólares"), pc=co>0&&q>0?co/q:NaN, dif=co>0&&fx>0?q*fx-co:NaN;
+  var parts=["El valor en pesos usa el dólar observado, que es un promedio del día hábil anterior. El de la calle puede ir distinto.",a.source==="trii"&&a.asof?"Leído de trii "+ago(a.asof)+".":"Actualiza el saldo en Ajustes cuando compres o uses estos dólares."];
+  return el("div",{class:"acc"},[el("div",{class:"atop"},[el("div",{class:"aname"},[acctIco(a,38),el("b",{text:nm}),infoBtn(nm,parts)]),el("span",{class:"ab",text:clp(acctClp(a))})]),el("p",{class:"acs",text:"US"+usd(q)+(rs>0?" y "+clp(rs)+" sueltos":"")}),
+    isFinite(dif)?el("div",{class:"aviv"},[el("b",{class:dif<0?"baja":"",text:(dif>=0?"+":"−")+clp(Math.abs(dif))}),el("span",{text:"por tipo de cambio"})]):null,
+    isFinite(pc)?el("p",{class:"acp"},[document.createTextNode("Los compraste a "),el("b",{text:"$"+PCT.format(pc)}),document.createTextNode(" y hoy el observado está en "),el("b",{text:"$"+PCT.format(fx)}),document.createTextNode(".")]):null]); }
 function renderAccounts(){
   var box=document.getElementById("accounts"); clear(box);
   if(!S.accounts.length){
     box.appendChild(el("div",{class:"empty",text:"Ninguna cuenta todavía. En Ajustes agregas una en pesos con tasa nominal, o una en UF con tasa real."}));
     return;
   }
-  S.accounts.forEach(function(a){ box.appendChild(isUf(a) ? ufCard(a) : clpCard(a)); });
+  S.accounts.forEach(function(a){ box.appendChild(isUf(a) ? ufCard(a) : isUsd(a) ? usdCard(a) : clpCard(a)); });
 }
 
 /* ───────── render: concentración ───────── */
@@ -2185,7 +2206,7 @@ function renderLists(){
     e.onclick=function(){ editHold(h); }; b.onclick=function(){ borra("holdings",h,tk); }; lh.appendChild(el("div",{class:"li"},[e,b]));
   });
   var la=document.getElementById("lAcc"); clear(la);
-  S.accounts.forEach(function(a){ var nm=String(a.name||"Cuenta"), e=el("button",{class:"ed nz",type:"button","aria-label":"Editar "+nm},[acctIco(a,36),el("span",{},[el("b",{text:nm}),el("span",{class:"m",text:clp(acctClp(a))+(isUf(a)&&isFinite(num(a.balanceUf))?", son "+UF4.format(num(a.balanceUf))+" UF":"")})])]), b=equis("Eliminar "+nm);
+  S.accounts.forEach(function(a){ var nm=String(a.name||"Cuenta"), e=el("button",{class:"ed nz",type:"button","aria-label":"Editar "+nm},[acctIco(a,36),el("span",{},[el("b",{text:nm}),el("span",{class:"m",text:clp(acctClp(a))+(isUf(a)&&isFinite(num(a.balanceUf))?", son "+UF4.format(num(a.balanceUf))+" UF":isUsd(a)?", son US"+usd(num(a.balanceUsd)):"")})])]), b=equis("Eliminar "+nm);
     e.onclick=function(){ editAcc(a); }; b.onclick=function(){ borra("accounts",a,nm); }; la.appendChild(el("div",{class:"li"},[e,b]));
   });
   var ab=document.getElementById("about"); clear(ab);
@@ -2979,7 +3000,7 @@ function chatContext(){
     o.valor_usd=r2(o.valor_usd); o.costo_usd=r2(o.costo_usd); o.cantidad=+o.cantidad.toFixed(6);
     return o;
   }).sort(function(a,b){ return (b.valor_usd||0)-(a.valor_usd||0); });
-  var cuentas=S.accounts.map(function(a){ var b=acctClp(a); return {nombre:a.name||"Cuenta", saldo_clp:isFinite(b)?Math.round(b):null}; });
+  var cuentas=S.accounts.map(function(a){ var b=acctClp(a); return {nombre:a.name||"Cuenta", saldo_clp:isFinite(b)?Math.round(b):null, saldo_usd:isUsd(a)?num(a.balanceUsd):undefined}; });
   var watch=S.watch.map(function(w){ var k=String(w.ticker||"").toUpperCase(), q=S.quotes[k];
     return {ticker:k, nombre:w.name||null, precio:q?num(q.price):null, var_dia_pct:q?r2(num(q.changePct)):null}; });
   var picks=S.picks.filter(function(p){ return p&&p.ticker&&p.date; })
@@ -3933,10 +3954,10 @@ function flash(id,txt,ok){
 var ED={h:null,a:null};
 function abreForm(f,si){ var n=document.getElementById(f); n.hidden=!si; if(si) setTimeout(function(){ n.scrollIntoView({block:"center",behavior:window.MOTION&&MOTION.on?"smooth":"auto"}); },30); }
 function editHold(h){ ED.h=h; document.getElementById("fHold").reset(); document.getElementById("hTit").textContent=h?"Corregir "+String(h.ticker||"").toUpperCase():"Nueva posición"; if(h){ document.getElementById("hTk").value=String(h.ticker||"").toUpperCase(); document.getElementById("hQty").value=num(h.qty); document.getElementById("hAvg").value=isFinite(num(h.avgCostUsd))?num(h.avgCostUsd):""; } abreForm("fHold",true); sfxTick(); }
-var A_IDS=["aName","aUnit","aBal","aR1","aSince","aPay","aMin","aT1","aR2"];
+var A_IDS=["aName","aUnit","aBal","aR1","aSince","aPay","aMin","aT1","aR2","aCost","aRest"];
 function aVals(){ return A_IDS.map(function(i){ return document.getElementById(i).value; }); }
 function editAcc(a){ var g=function(i,v){ document.getElementById(i).value=v==null||v!==v?"":v; }; ED.a=null; document.getElementById("fAcc").reset(); g("aMin","0"); document.getElementById("aTit").textContent=a?"Actualizar "+(a.name||"cuenta"):"Nueva cuenta";
-  if(a){ var ts=Array.isArray(a.tiers)?a.tiers:[], p=function(x){ return isFinite(num(x))?Math.round(num(x)*1e6)/1e4:""; }; g("aName",a.name); g("aUnit",isUf(a)?"uf":"clp"); g("aBal",Math.round(acctClp(a))); g("aSince",a.balanceSince||""); if(isUf(a)){ g("aR1",p(a.rate)); g("aPay",a.payDate||""); } else { g("aMin",num(a.minBalanceClp)||0); if(ts[0]) g("aR1",p(ts[0].rate)); if(ts[0]&&ts[0].upTo!=null){ g("aT1",ts[0].upTo); if(ts[1]) g("aR2",p(ts[1].rate)); } } }
+  if(a){ var ts=Array.isArray(a.tiers)?a.tiers:[], p=function(x){ return isFinite(num(x))?Math.round(num(x)*1e6)/1e4:""; }; g("aName",a.name); g("aUnit",isUf(a)?"uf":isUsd(a)?"usd":"clp"); g("aBal",isUsd(a)?num(a.balanceUsd):Math.round(acctClp(a))); if(isUsd(a)){ g("aCost",num(a.costClp)); g("aRest",num(a.restClp)); } g("aSince",a.balanceSince||""); if(isUf(a)){ g("aR1",p(a.rate)); g("aPay",a.payDate||""); } else { g("aMin",num(a.minBalanceClp)||0); if(ts[0]) g("aR1",p(ts[0].rate)); if(ts[0]&&ts[0].upTo!=null){ g("aT1",ts[0].upTo); if(ts[1]) g("aR2",p(ts[1].rate)); } } }
   syncUnit(); if(a) ED.a={a:a,v:aVals()}; abreForm("fAcc",true); sfxTick(); }
 document.getElementById("hNew").onclick=function(){ editHold(null); }; document.getElementById("aNew").onclick=function(){ editAcc(null); };
 document.getElementById("hCan").onclick=function(){ abreForm("fHold",false); }; document.getElementById("aCan").onclick=function(){ abreForm("fAcc",false); };
@@ -3955,8 +3976,10 @@ document.getElementById("fHold").addEventListener("submit",function(e){
    .catch(function(){ flash("mHold","No se pudo guardar.",false); });
 });
 function syncUnit(){
-  var uf = document.getElementById("aUnit").value==="uf";
-  document.getElementById("clpOnly").hidden = uf;
+  var un = document.getElementById("aUnit").value, uf = un==="uf", us = un==="usd";
+  document.getElementById("usdOnly").hidden = !us; document.getElementById("rateOnly").hidden = us; document.getElementById("aR1").required = !us;
+  document.querySelector('label[for="aBal"]').textContent = us ? "Dólares" : "Monto CLP";
+  document.getElementById("clpOnly").hidden = uf||us;
   document.getElementById("ufOnly").hidden = !uf;
   var lb = document.querySelector('label[for="aR1"]');
   if(lb) lb.textContent = uf ? "Tasa real (%)" : "Tasa anual (%)";
@@ -3972,10 +3995,13 @@ document.getElementById("fAcc").addEventListener("submit",function(e){
   var r1=parseFloat(document.getElementById("aR1").value);
   var now=new Date(), today=now.getFullYear()+"-"+("0"+(now.getMonth()+1)).slice(-2)+"-"+("0"+now.getDate()).slice(-2);
   var since=document.getElementById("aSince").value||today;
-  var unit=document.getElementById("aUnit").value==="uf"?"uf":"clp";
-  if(!name||!isFinite(bal)||!isFinite(r1)){ flash("mAcc","Falta nombre, monto o tasa.",false); return; }
+  var unit=document.getElementById("aUnit").value;
+  if(!name||!isFinite(bal)||(unit!=="usd"&&!isFinite(r1))){ flash("mAcc","Falta nombre, monto o tasa.",false); return; }
   var id="a_"+Date.now().toString(36), doc;
-  if(unit==="uf"){
+  if(unit==="usd"){
+    var cs=parseFloat(document.getElementById("aCost").value), rt=parseFloat(document.getElementById("aRest").value);
+    doc={ name:name, unit:"usd", balanceUsd:bal, costClp:cs>0?cs:null, restClp:rt>0?rt:0, balanceSince:since, addedAt:new Date().toISOString() };
+  } else if(unit==="uf"){
     var u=ufValue();
     if(!isFinite(u)){ flash("mAcc","Todavía no tengo el valor de la UF. Llega en el próximo refresco.",false); return; }
     doc={ name:name, unit:"uf", balanceUf:bal/u, ufAtStart:u, rate:r1/100,
@@ -4129,12 +4155,13 @@ function docData(d){
 <script src="vivo/vivo.js" onerror="document.documentElement.classList.remove('lab')"></script>
 <script src="vivo/util.js"></script>
 <script src="vivo/analisis.js"></script>
+<script src="vivo/compras.js"></script>
 <script>
 /* app instalable: guarda la pagina para abrir sin conexion.
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v78";
+var APPV = "v79";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

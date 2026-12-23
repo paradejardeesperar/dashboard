@@ -11,6 +11,7 @@ App estática (sin build) publicada en GitHub Pages, con los datos en Supabase.
 - `settings/gastos` (en la base) — el tope mensual que se pone en Gastos.
 - `vivo/util.js` — estado de la bolsa, lo que viene, última visita, tirar para actualizar, atajos y planillas. Solo lee.
 - `vivo/analisis.js` — tú contra el S&P 500, diversificación real y rayos X de los ETF, con los precios que ya están en la base.
+- `vivo/compras.js` — plan de compras recurrentes (`settings/compras`): fechas, reparto e historial. Arma el pedido para Claude; no envía órdenes.
 - `vivo/bolsa.json` — nombres y tickers de EE. UU. para el buscador. Lo actualiza cada domingo `.github/workflows/bolsa.yml`; a mano, `python3 -I scripts/bolsa.py`.
 - `config.js` — URL y llave pública del proyecto de Supabase.
 - `sw.js`, `manifest.webmanifest`, `icons/` — lo que la hace instalable en el iPhone.
@@ -112,3 +113,14 @@ Instalarlo (una vez):
 Plan gratis: tiene un tope de consultas por minuto y por día (cada pregunta usa entre 1 y 4
 llamadas). Si se acaba, el chat lo dice y vuelve a funcionar más tarde. Google puede usar lo que
 se manda en el plan gratis para mejorar sus productos, y eso incluye el resumen de la cartera.
+
+
+## trii (lectura y compras con confirmación)
+
+La app no guarda accesos de trii ni envía órdenes. Todo pasa por el conector oficial de trii en Claude (`https://mcp.trii.ws/mcp`):
+
+- **Lectura:** una tarea de Claude con el conector en modo lectura escribe en la base lo que hay en trii. Solo puede tocar
+  posiciones con `account: "trii"` (id `trii_<TICKER>`) y la cuenta `accounts/trii_usd` (`unit: "usd"`, `balanceUsd`, `restClp`,
+  `source: "trii"`, `asof`). Nunca usa herramientas de órdenes.
+- **Compras:** en Plan, Compras arma el pedido y lo abre en Claude. Ahí se simula y cada orden la confirma la persona.
+- En Claude, deja las herramientas de órdenes en «Pedir aprobación»: así una tarea programada no puede comprar aunque quisiera.

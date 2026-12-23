@@ -26,6 +26,7 @@ function viene(){ var o=[], hoy=new Date(); hoy=new Date(hoy.getFullYear(),hoy.g
   function pon(f,t,k){ var p=String(f||"").slice(0,10).split("-"); if(p.length<3) return; var d=new Date(+p[0],p[1]-1,+p[2]), n=Math.round((d-hoy)/864e5); if(n>=0&&n<=45&&t) o.push({d:d,n:n,t:String(t).replace(/^EE\.UU\.:\s*/,""),k:k}); }
   ((S.brief&&S.brief.calendar)||[]).forEach(function(c){ pon(c.date,c.what); });
   var g=A.latestGuide(); if(g&&g.nextReview) pon(g.nextReview,"Se renueva tu guía del portafolio","plan");
+  var cp0=window.COMPRAS&&COMPRAS.proxima(); if(cp0){ var fv=cp0.f, h0=new Date(), hs=h0.getFullYear()+"-"+("0"+(h0.getMonth()+1)).slice(-2)+"-"+("0"+h0.getDate()).slice(-2); pon(fv<hs?hs:fv,"Toca tu compra de "+A.clp(cp0.m),"plan"); }
   S.accounts.forEach(function(a){ if(a.payDate) pon(a.payDate,"Te pagan el interés de "+(a.name||"tu ahorro")); });
   return o.sort(function(a,b){ return a.d-b.d; }); }
 function pintaViene(){ var c=$("hoy"); if(!c) return; var v=c.querySelector(".prox"); if(v) v.remove(); var l=viene().slice(0,S._vt?12:3); if(!l.length) return;

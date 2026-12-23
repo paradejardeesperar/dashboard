@@ -106,12 +106,12 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   /* pantalla de carga */
   .loadwrap{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
     padding:var(--sat) var(--sar) var(--sab) var(--sal);background:transparent;
-    transition:opacity .7s ease .2s,backdrop-filter .9s cubic-bezier(.4,0,.2,1),-webkit-backdrop-filter .9s cubic-bezier(.4,0,.2,1)}
+    transition:opacity .9s cubic-bezier(.33,0,.2,1) .25s,backdrop-filter 1.25s cubic-bezier(.22,.6,.2,1),-webkit-backdrop-filter 1.25s cubic-bezier(.22,.6,.2,1)}
   /* capa opaca: tapa la app mientras se arma detrás; el desenfoque se enciende recién al entrar, bajo esta capa */
-  .ldcover{position:absolute;inset:0;transition:opacity .6s ease;
+  .ldcover{position:absolute;inset:0;transition:opacity .8s cubic-bezier(.33,0,.2,1);
     background:radial-gradient(60% 46% at 50% 40%,rgba(196,96,214,.16),transparent 70%),
       radial-gradient(70% 50% at 70% 100%,rgba(255,128,150,.08),transparent 70%),var(--bg)}
-  .loadwrap.blur{backdrop-filter:blur(34px) saturate(1.2);-webkit-backdrop-filter:blur(34px) saturate(1.2)}
+  .loadwrap.blur{backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15)}
   .loadwrap.gone{opacity:0;pointer-events:none;backdrop-filter:blur(0) saturate(1);-webkit-backdrop-filter:blur(0) saturate(1)}
   .loadwrap.gone .ldcover{opacity:0}
   .loadcard{position:relative;transition:transform .75s cubic-bezier(.4,0,.2,1),opacity .55s ease;animation:ldIn .6s ease both}
@@ -274,6 +274,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   .total{font-size:48px;font-weight:400;letter-spacing:.005em;line-height:1.05;font-family:var(--money);
     color:var(--moneyc)}
   .total{font-size:clamp(60px,17vw,164px);line-height:1}
+  .tdig i{font-style:normal}.tdig i.d{display:inline-block;width:.494em;text-align:center}
   .total small{font-size:.24em;font-weight:500;color:var(--dim);margin-left:6px}
   .total.blank{font-size:21px;font-weight:500;color:var(--faint);letter-spacing:0}
   .subrow{display:grid;justify-items:center;gap:8px;margin-top:24px;font-size:17px;color:var(--dim)}
@@ -1314,6 +1315,25 @@ var CLP = new Intl.NumberFormat("es-CL",{style:"currency",currency:"CLP",maximum
 var USD = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2});
 var PCT = new Intl.NumberFormat("es-CL",{minimumFractionDigits:2,maximumFractionDigits:2});
 var UF4 = new Intl.NumberFormat("es-CL",{minimumFractionDigits:2,maximumFractionDigits:4});
+/* total en casillas de ancho fijo: en la tipografía del total el "1" es más angosto que el resto,
+   y sin esto el número se corría de lado a lado mientras cuenta */
+var TOTN=null;
+function totNode(tot){
+  var sp=document.createElement("span"); sp.className="tdig"; tot.appendChild(sp);
+  TOTN={ span:sp, _v:"", get nodeValue(){ return this._v; }, set nodeValue(str){
+    str=String(str); if(str===this._v) return; this._v=str;
+    var k=sp.childNodes;
+    for(var i=0;i<str.length;i++){
+      var ch=str.charAt(i), n=k[i];
+      if(!n){ n=document.createElement("i"); sp.appendChild(n); }
+      var cl=(ch>="0"&&ch<="9")?"d":"";
+      if(n.className!==cl) n.className=cl;
+      if(n.textContent!==ch) n.textContent=ch;
+    }
+    while(k.length>str.length) sp.removeChild(sp.lastChild);
+  } };
+  return TOTN;
+}
 function clp(n){ return isFinite(n) ? CLP.format(Math.round(n)) : "—"; }
 function usd(n){ return isFinite(n) ? USD.format(n) : "—"; }
 function pct(n){ return isFinite(n) ? PCT.format(n)+"%" : "—"; }
@@ -1539,8 +1559,7 @@ function renderHead(){
     tot.appendChild(document.createTextNode("Sin datos todavía"));
   } else {
     tot.className="total num";
-    var tn=document.createTextNode(clp(t.all));
-    tot.appendChild(tn);
+    var tn=totNode(tot); tn.nodeValue=clp(t.all);
     if(window.MOTION&&MOTION.on&&LOAD.closed) MOTION.count("total",tn,t.all,clp);
     tot.appendChild(el("small",{text:"CLP"}));
   }
@@ -4129,12 +4148,13 @@ function loadClose(){
     /* el desenfoque se enciende de golpe bajo la capa opaca (no se ve) y luego baja mientras la capa se desvanece */
     w.style.transition="none"; w.classList.add("blur"); void w.offsetWidth; w.style.transition="";
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ w.classList.add("gone"); }); });
-    setTimeout(function(){ w.hidden=true; },1100);
+    setTimeout(function(){ w.hidden=true; },1400);
   }
   if(window.MOTION&&MOTION.on){
     /* al abrir: el total cuenta hacia arriba, la pestaña entra en cascada y la barra crece */
-    var tn=document.getElementById("total").firstChild, t=totals();
-    if(tn&&tn.nodeType===3&&isFinite(t.all)&&t.all>0) MOTION.count("total",tn,t.all,clp);
+    var t=totals();
+    if(TOTN&&TOTN.span.isConnected&&isFinite(t.all)&&t.all>0)
+      MOTION.count("total",TOTN,t.all,clp,{from:t.all*0.82,duration:1.9,delay:0.12,ease:"power2.out"});
     MOTION.enter(document.getElementById("v-"+CURV),0);
     var bars=document.getElementById("bars"); if(bars) MOTION.segPlay(bars);
   }
@@ -4378,7 +4398,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v60";
+var APPV = "v61";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

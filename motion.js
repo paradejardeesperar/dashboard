@@ -18,14 +18,15 @@
 
   /* 1. contador: el número viaja desde el valor anterior hasta el nuevo */
   var cnt = {};
-  M.count = function(key, node, to, fmt){
+  M.count = function(key, node, to, fmt, opt){
+    opt = opt || {};
     var c = cnt[key] || (cnt[key] = { v:0, tw:null });
     if(c.tw) c.tw.kill();
     if(!isFinite(to) || c.v === to){ c.v = to; return; }
-    var o = { v:isFinite(c.v) ? c.v : 0 };
+    var o = { v:isFinite(opt.from) ? opt.from : (isFinite(c.v) ? c.v : 0) };
     c.v = to;
     node.nodeValue = fmt(o.v);
-    c.tw = g.to(o, { v:to, duration:1.1, ease:"expo.out",
+    c.tw = g.to(o, { v:to, duration:opt.duration || 1.1, delay:opt.delay || 0, ease:opt.ease || "expo.out",
       onUpdate:function(){ node.nodeValue = fmt(o.v); },
       onComplete:function(){ node.nodeValue = fmt(to); c.tw = null; } });
   };

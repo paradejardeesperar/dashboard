@@ -25,10 +25,28 @@
     if(!isFinite(to) || c.v === to){ c.v = to; return; }
     var o = { v:isFinite(opt.from) ? opt.from : (isFinite(c.v) ? c.v : 0) };
     c.v = to;
+    var sp = opt.blur && node.span, dur = opt.duration || 1.1, ease = g.parseEase(opt.ease || "expo.out"), last = o.v;
+    if(sp){
+      /* el ancho queda fijo en el del número final: crece hacia la izquierda sin mover nada a su alrededor */
+      node.nodeValue = fmt(to);
+      sp.style.display = "inline-block"; sp.style.textAlign = "right";
+      sp.style.minWidth = sp.getBoundingClientRect().width + "px";
+      sp.style.willChange = "filter";
+    }
     node.nodeValue = fmt(o.v);
-    c.tw = g.to(o, { v:to, duration:opt.duration || 1.1, delay:opt.delay || 0, ease:opt.ease || "expo.out",
-      onUpdate:function(){ node.nodeValue = fmt(o.v); },
-      onComplete:function(){ node.nodeValue = fmt(to); c.tw = null; } });
+    var from = o.v, p = { t:0 };
+    c.tw = g.to(p, { t:1, duration:dur, delay:opt.delay || 0, ease:"none",
+      onUpdate:function(){
+        var k = ease(p.t), v = from + (to - from) * k;
+        node.nodeValue = fmt(v);
+        if(sp){ /* desenfoque de movimiento: fuerte mientras corre, se aclara al frenar */
+          var dk = ease(Math.min(1, p.t + 0.01)) - k, b = Math.min(opt.blur, dk * 100 * opt.blur / 4);
+          sp.style.filter = b > 0.15 ? "blur(" + b.toFixed(2) + "px)" : "";
+        }
+        last = v;
+      },
+      onComplete:function(){ node.nodeValue = fmt(to); c.tw = null;
+        if(sp){ sp.style.filter = ""; sp.style.willChange = ""; sp.style.minWidth = ""; sp.style.display = ""; sp.style.textAlign = ""; } } });
   };
 
   /* 2. entrada de una pestaña: sus bloques suben y aparecen en cascada */

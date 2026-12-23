@@ -284,6 +284,13 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   .subrow{font-size:15px;margin-top:16px}
   .subrow>span{display:block;text-wrap:balance}
   .stale{color:var(--warn)}
+  /* teléfono acostado: esta regla va al final para ganarle al tamaño de retrato (antes quedaba anulada) */
+  @media(max-height:500px) and (orientation:landscape){
+    header.hero{min-height:0;padding-top:calc(16px + var(--sat));padding-bottom:14px;margin-bottom:16px}
+    .total{font-size:clamp(54px,21vh,104px);line-height:1.02}
+    .dayline{margin-top:6px;font-size:16px}
+    .subrow{margin-top:8px;gap:2px;font-size:13.5px}
+  }
 </style>
 <div class="notchbar" aria-hidden="true"></div>
 
@@ -3857,13 +3864,22 @@ function showPager(v,instant){
     }
   },{passive:false});
   function settle(){
+    if(Date.now()<RZ.until) return;
     var p=pos(), i=Math.round(p); if(Math.abs(p-i)>0.02) return;
     var v=VIEWS[Math.max(0,Math.min(VIEWS.length-1,i))];
     PG.target=null; navInd(i);
     if(CURV!=="ajustes" && pagerMark(v)) sfxTab();
   }
+  /* al girar el teléfono cambia el ancho y el navegador mueve la tira: eso no es un gesto, no cambia de pestaña */
+  var RZ={w:m.clientWidth, until:0};
+  function realign(){ var i=VIEWS.indexOf(CURV); if(i>=0){ m.scrollLeft=i*m.clientWidth; navInd(i); } }
+  function rz(){ RZ.until=Date.now()+800; RZ.w=m.clientWidth; realign(); }
+  window.addEventListener("orientationchange",function(){ RZ.until=Date.now()+1200; });
+  if(window.ResizeObserver) new ResizeObserver(function(){ if(m.clientWidth!==RZ.w) rz(); }).observe(m);
   m.addEventListener("scroll",function(){
     if(CURV==="ajustes") return;
+    if(m.clientWidth!==RZ.w) rz();
+    if(Date.now()<RZ.until){ var i0=VIEWS.indexOf(CURV); if(i0>=0&&Math.abs(m.scrollLeft-i0*m.clientWidth)>1) m.scrollLeft=i0*m.clientWidth; return; }
     var p=pos(); navInd(p,true);
     /* la pestaña se marca apenas pasas la mitad, sin esperar a que la tira se detenga */
     var v=VIEWS[Math.max(0,Math.min(VIEWS.length-1,Math.round(p)))];
@@ -3871,7 +3887,7 @@ function showPager(v,instant){
     clearTimeout(t); t=setTimeout(settle,90);
   },{passive:true});
   if("onscrollend" in window) m.addEventListener("scrollend",function(){ clearTimeout(t); settle(); });
-  window.addEventListener("resize",function(){ var i=VIEWS.indexOf(CURV); if(i>=0) m.scrollLeft=i*m.clientWidth; });
+  window.addEventListener("resize",function(){ if(m.clientWidth!==RZ.w) rz(); else realign(); });
 })();
 /* deslizar de lado a lado para cambiar de pestana: como una tira de páginas. La vecina se pone pegada al borde
    de la actual y las dos se mueven juntas, 1 a 1 con el dedo. El resaltado de la barra viaja a la par.
@@ -4020,11 +4036,16 @@ var LD={done:false};
     for(var i=0;i<=n;i++){ var q=pe.getPointAtLength(len*i/n); pts.push([q.x,q.y]); }
     total+=len; return {w:g[1],len:len,pts:pts};
   });
+  /* cuánto del tiempo se lleva cada trazo: la barra de arriba es corta y, a velocidad pareja, salía de golpe */
+  var TW=[.24,.34,.16,.26];
   svg.parentNode.removeChild(svg);
   var img=new Image(), word=document.querySelector(".ldlogo"), DRAW=2100, GLOW=650, t0=0, started=false;
   function ease(x){ return -(Math.cos(Math.PI*x)-1)/2; }
   function frame(p,glow){
-    var L=p*total, tip=null;
+    var acc=0, si=0; while(si<SEGS.length-1&&p>acc+TW[si]){ acc+=TW[si]; si++; }
+    var L=0; for(var q=0;q<si;q++) L+=SEGS[q].len;
+    var f0=Math.max(0,Math.min(1,(p-acc)/TW[si])); f0=.45*f0+.55*f0*f0*(3-2*f0); L+=f0*SEGS[si].len; if(p>=1) L=total;
+    var tip=null;
     mx.setTransform(1,0,0,1,0,0); mx.clearRect(0,0,N,N); mx.setTransform(k,0,0,k,0,0);
     mx.lineCap="round"; mx.lineJoin="round"; mx.strokeStyle="#fff";
     for(var i=0;i<SEGS.length&&L>0;i++){
@@ -4154,7 +4175,7 @@ function loadClose(){
     /* al abrir: el total cuenta hacia arriba, la pestaña entra en cascada y la barra crece */
     var t=totals();
     if(TOTN&&TOTN.span.isConnected&&isFinite(t.all)&&t.all>0)
-      MOTION.count("total",TOTN,t.all,clp,{from:t.all*0.82,duration:1.9,delay:0.12,ease:"power2.out"});
+      MOTION.count("total",TOTN,t.all,clp,{from:0,duration:2.2,delay:0.1,ease:"power3.out",blur:7});
     MOTION.enter(document.getElementById("v-"+CURV),0);
     var bars=document.getElementById("bars"); if(bars) MOTION.segPlay(bars);
   }
@@ -4398,7 +4419,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v61";
+var APPV = "v62";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

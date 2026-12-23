@@ -1,0 +1,217 @@
+/* Versión de prueba: el cielo vivo y sus piezas. Se carga encima de los estilos de la app (html.lab). */
+html.lab{--sol:#ffc36b;--htx:#fff;--hsub:rgba(255,255,255,.9);--hsh:0 1px 10px rgba(8,10,40,.6);--hlin:#fff;--pop:.62;--vidrio:rgba(9,16,34,.46);--vlin:rgba(255,255,255,.17);--ease:cubic-bezier(.2,.8,.2,1)}
+html.lab body::after{display:none}
+html.lab{background:var(--bg)} html.lab body{background:none}
+#cielo{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none;background:linear-gradient(#141a47,#3b2a6b)}
+#cielo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cielo .palma{position:absolute;opacity:var(--pop);will-change:transform}
+#cielo .palma img{display:block;width:100%;animation:mece 7s ease-in-out infinite alternate}
+#cielo .pd{right:0;top:0;width:min(46vw,330px)} #cielo .pd img{transform-origin:100% 20%}
+#cielo .pi{left:0;top:0;width:min(34vw,250px)} #cielo .pi img{transform-origin:0 90%;animation-duration:8.5s}
+@keyframes mece{from{transform:rotate(-1.1deg) skewY(-.5deg)}to{transform:rotate(1.4deg) skewY(.8deg)}}
+#cielo::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,10,40,.5),rgba(8,10,40,.3) 26%,transparent 46%)}
+#cielo .velo{position:absolute;inset:0;background:var(--bg);opacity:0}
+
+/* ── portada: el total arriba y abajo un escenario donde el sol recorre tu historia ── */
+html.lab header.hero{min-height:0;padding-top:calc(var(--sat) + 74px);padding-bottom:0;margin-bottom:26px}
+html.lab #total{display:none}
+.ltot{display:flex;align-items:baseline;justify-content:center;font-family:var(--money);color:var(--moneyc);
+  font-size:clamp(60px,17.4vw,148px);line-height:1;letter-spacing:.005em}
+.ltot small{font-size:.22em;color:var(--dim);margin-left:8px}
+html.lab .subrow{margin-top:12px;font-size:13.5px;gap:3px;transition:opacity .3s ease}
+html.lab .dayline{transition:opacity .25s ease}
+.lwhen{margin-top:10px;font-size:19px;font-weight:650;color:var(--htx);display:none}
+.lwhen span{display:block;margin-top:5px;font-size:15px;font-weight:550}
+html.viaje .lwhen{display:block} html.viaje .dayline{display:none} html.viaje .subrow{opacity:0}
+
+/* dial: cada dígito es una rueda */
+.odo{display:inline-flex;line-height:1;white-space:nowrap;
+  -webkit-mask-image:linear-gradient(transparent 0,#000 13%,#000 87%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 13%,#000 87%,transparent 100%);
+  padding:.09em 0;margin:-.09em 0}
+.odo i{font-style:normal;display:block;height:1.02em;line-height:1.02em}
+.odo .r{width:.494em;overflow:visible;text-align:center;position:relative}
+.odo .r b{position:absolute;left:0;right:0;top:0;font-weight:inherit;will-change:transform;display:block}
+.odo .r u{display:block;height:1.18em;line-height:1.02em;text-decoration:none}
+.odo{overflow:hidden}
+
+.lstage{position:relative;width:100%;height:clamp(250px,37svh,380px);margin-top:6px}
+.lstage svg.ruta{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ruta .base{fill:none;stroke:var(--hlin);stroke-opacity:.34;stroke-width:1.6;stroke-linejoin:round;transition:stroke-opacity .3s ease}
+.ruta .viva{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;opacity:0;transition:opacity .25s ease}
+html.viaje .ruta .base{stroke-opacity:.62} html.viaje .ruta .viva{opacity:1}
+.lsol{position:absolute;left:0;top:0;width:84px;height:84px;margin:-42px 0 0 -42px;border:0;border-radius:50%;padding:0;background:none;
+  touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+.lsol:active{cursor:grabbing}
+.lsol::after{content:"";position:absolute;inset:7px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);opacity:0;animation:pulso 3.6s ease-out 2.6s 3}
+html.viaje .lsol::after{animation:none;opacity:.55}
+.lsol:focus-visible{outline:2px solid var(--tx);outline-offset:-6px}
+@keyframes pulso{0%{opacity:.75;transform:scale(.72)}55%,100%{opacity:0;transform:scale(1.35)}}
+.lpista{position:absolute;left:4px;bottom:96px;max-width:62%;text-align:left;font-size:13.5px;line-height:1.35;color:var(--htx);
+  text-shadow:var(--hsh);transition:opacity .25s ease;pointer-events:none}
+.lpista b{display:block;font-size:15.5px;font-weight:700}
+html.viaje .lpista{opacity:0}
+.lrango{position:absolute;left:0;top:4px;display:flex;gap:2px}
+.lrango button{min-width:44px;height:44px;padding:0 6px;border:0;background:none;color:var(--htx);font-size:13.5px;font-weight:650;opacity:.72;
+  text-shadow:var(--hsh)}
+.lrango button[aria-pressed="true"]{opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px;text-decoration-color:var(--sol)}
+.lacc{position:absolute;left:0;right:0;bottom:12px;display:flex;gap:10px;justify-content:center}
+.lacc button,.lbtn{height:50px;border-radius:25px;padding:0 20px;border:1px solid var(--vlin);background:var(--vidrio);color:var(--htx);font-size:15.5px;font-weight:680;
+  display:inline-flex;align-items:center;gap:9px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .25s var(--ease)}
+.lacc button:active,.lbtn:active{transform:scale(.95)}
+.lacc svg{width:20px;height:20px;flex:none}
+@media(min-width:900px){ .lstage{height:clamp(250px,40vh,420px)} }
+
+/* las tarjetas emergen del agua al subir (solo donde el navegador lo hace sin costo) */
+@supports (animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    html.lab.motion .view>section>.card{animation:emerge linear both;animation-timeline:view(block);animation-range:entry 0% entry 38%}
+  }
+}
+@keyframes emerge{from{opacity:.25;transform:perspective(900px) translateY(54px) rotateX(-11deg) scale(.95)}to{opacity:1;transform:none}}
+
+/* ── ficha de una empresa: nace de su fila y ocupa la pantalla ── */
+.ficha{position:fixed;inset:0;z-index:120;background:var(--bg);color:var(--tx);overflow:hidden;visibility:hidden;
+  clip-path:inset(40% 5% 40% 5% round 20px);-webkit-clip-path:inset(40% 5% 40% 5% round 20px)}
+.ficha.va{visibility:visible;transition:clip-path .56s cubic-bezier(.3,.9,.25,1),-webkit-clip-path .56s cubic-bezier(.3,.9,.25,1)}
+.ficha .aura{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 62% at 50% 0,color-mix(in srgb,var(--mc) 52%,transparent),transparent 72%)}
+.ficha .in{position:relative;height:100%;max-width:920px;margin:0 auto;padding:calc(var(--sat) + 8px) 20px max(18px,var(--sab));
+  display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+.fcab{flex:none;touch-action:none;cursor:grab;padding-bottom:6px}
+.fcab .asa{width:42px;height:5px;border-radius:3px;background:currentColor;opacity:.32;margin:4px auto 14px}
+.fcab .f1{display:flex;align-items:center;gap:14px}
+.fcab h2{font-family:var(--money);font-weight:400;font-size:46px;line-height:1;margin:0;letter-spacing:.01em}
+.fcab p{margin:5px 0 0;font-size:14.5px;color:var(--dim);line-height:1.3}
+.moneda{perspective:420px;flex:none;width:62px;height:62px}
+.moneda .giro{display:block;width:62px;height:62px;transform-style:preserve-3d;animation:giro 1.25s cubic-bezier(.15,.75,.2,1) both}
+.moneda .coin{--cz:62px!important}
+@keyframes giro{from{transform:rotateY(-560deg) scale(.4)}to{transform:none}}
+.fx{margin-left:auto;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,transparent);color:var(--tx);display:grid;place-items:center;flex:none}
+.fx svg{width:20px;height:20px}
+.fpx{flex:none;margin-top:18px;font-family:var(--money);font-size:clamp(50px,15vw,84px);line-height:1}
+.fsub{flex:none;margin-top:8px;font-size:16px;font-weight:620;min-height:22px}
+.fsub span{color:var(--dim);font-weight:500}
+.fgr{position:relative;flex:1 0 210px;min-height:210px;max-height:400px;margin:14px -20px 0;touch-action:pan-y}
+.fgr canvas{position:absolute;inset:0;width:100%;height:100%}
+.frg{flex:none;display:flex;justify-content:center;gap:4px;margin-top:4px}
+.frg button{min-width:58px;height:44px;border:0;border-radius:22px;background:none;color:var(--dim);font-size:14.5px;font-weight:650}
+.frg button[aria-pressed="true"]{background:color-mix(in srgb,var(--mc) 32%,var(--panel2));color:var(--tx)}
+.fdat{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:0 26px;margin:14px 0 0}
+.fdat div{padding:12px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.fdat small{display:block;font-size:13.5px;color:var(--dim)}
+.fdat b{display:block;margin-top:3px;font-size:18px;font-weight:680;font-variant-numeric:tabular-nums}
+@media(min-width:700px){ .fdat{grid-template-columns:repeat(4,1fr)} }
+.fgo{flex:none;margin:14px 0 2px;height:50px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel2) 80%,transparent);color:var(--tx);font-size:16px;font-weight:650}
+.ficha .ent{opacity:0;transform:translateY(22px);transition:opacity .4s ease,transform .55s var(--ease)}
+.ficha.lista .ent{opacity:1;transform:none}
+.vuela{position:fixed;z-index:130;left:0;top:0;margin:0;pointer-events:none;font-family:var(--money);font-size:46px;line-height:1;color:var(--tx);transform-origin:0 0;letter-spacing:.01em}
+html.lab .prow,html.lab .hmv{cursor:pointer}
+
+/* ── Tu día: la app se aparta y el cielo cuenta la historia ── */
+html.lab main,html.lab nav,html.lab .chatfab,html.lab .setfab{transition:opacity .5s ease}
+html.cuento main,html.cuento nav,html.cuento .chatfab,html.cuento .setfab,html.cuento .vbar{opacity:0!important;pointer-events:none!important}
+.dia{position:fixed;inset:0;z-index:110;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;
+  background:linear-gradient(rgba(6,9,28,.5),rgba(6,9,28,.06) 34%,rgba(6,9,28,.1) 60%,rgba(6,9,28,.5));opacity:0;transition:opacity .45s ease}
+.dia.on{opacity:1}
+.dbar{position:absolute;left:16px;right:16px;top:calc(var(--sat) + 12px);display:flex;gap:5px}
+.dbar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
+.dbar i b{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 50%}
+.dx{position:absolute;right:10px;top:calc(var(--sat) + 22px);width:46px;height:46px;border:0;background:none;color:#fff;display:grid;place-items:center;z-index:3}
+.dx svg{width:22px;height:22px}
+.desc{position:absolute;inset:0;padding:calc(var(--sat) + 84px) 24px calc(var(--sab) + 40px);max-width:760px;margin:0 auto}
+.desc h3{margin:0;font-size:clamp(25px,7vw,40px);line-height:1.16;font-weight:760;letter-spacing:-.018em;max-width:15em;text-wrap:balance;text-shadow:0 2px 22px rgba(6,9,28,.55)}
+.desc p{margin:12px 0 0;font-size:17px;line-height:1.45;max-width:32em;color:#eef1ff;text-shadow:0 1px 14px rgba(6,9,28,.7)}
+.boya span:not(.coin):not(.coin *){display:inline-block;padding:3px 7px 4px;border-radius:10px;background:rgba(8,11,32,.66)}
+.desc .gr{font-family:var(--money);font-size:clamp(72px,22vw,170px);line-height:1;margin-top:16px;text-shadow:0 4px 34px rgba(6,9,28,.4)}
+.desc .abajo{position:absolute;left:24px;right:24px;bottom:calc(var(--sab) + 40px)}
+.mar{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none}
+.boya{position:absolute;width:64px;margin-left:-32px;text-align:center;font-size:12.5px;font-weight:700;line-height:1.25;text-shadow:0 1px 8px rgba(6,9,28,.9)}
+.boya .coin{--cz:40px!important;margin:0 auto 5px;display:grid}
+.boya.hund .coin{opacity:.82;filter:saturate(.7)}
+.boya em{font-style:normal;display:block;font-weight:600}
+.pers{margin-top:26px;display:grid;gap:20px}
+.pers div{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 14px;font-size:17px}
+.pers b{font-family:var(--money);font-weight:400;font-size:34px;line-height:1}
+.pers s{grid-column:1/-1;height:7px;border-radius:4px;background:rgba(255,255,255,.2);position:relative;text-decoration:none}
+.pers s u{position:absolute;top:0;bottom:0;border-radius:4px;transform-origin:0 50%}
+.dia .lbtn{margin-top:22px;pointer-events:auto;position:relative;z-index:3}
+
+/* ── ¿Y si cae?: un panel que mueve el clima ── */
+.torm{position:fixed;left:0;right:0;bottom:0;z-index:100;max-width:640px;margin:0 auto;color:#fff;
+  background:rgba(10,15,34,.86);border:1px solid var(--vlin);border-bottom:0;border-radius:26px 26px 0 0;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  padding:12px 20px calc(var(--sab) + 18px);transform:translateY(102%);transition:transform .5s var(--ease)}
+.torm.on{transform:none}
+.torm .asa{width:42px;height:5px;border-radius:3px;background:#fff;opacity:.32;margin:0 auto 12px}
+.torm .tc{touch-action:none;cursor:grab}
+.torm h3{margin:0;font-size:20px;font-weight:740}
+.torm .res{margin:6px 0 0;font-size:16px;line-height:1.45;min-height:3em;color:#dfe5f6}
+.torm .res b{color:#fff}
+.chips{display:flex;gap:8px;margin:12px -20px 4px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:44px;border-radius:22px;padding:0 15px;border:1px solid var(--vlin);background:rgba(255,255,255,.07);color:#fff;font-size:14.5px;font-weight:640}
+.chips button[aria-pressed="true"]{background:#fff;color:#0b1024}
+.mando{display:block;margin-top:14px;font-size:15px;font-weight:620}
+.mando span{display:flex;justify-content:space-between}
+.mando output{font-variant-numeric:tabular-nums}
+.mando input{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;display:block}
+.mando input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#ff7b89,rgba(255,255,255,.3) var(--cero,62%),#2fe3a0)}
+.mando input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#ff7b89,rgba(255,255,255,.3) var(--cero,62%),#2fe3a0)}
+.mando input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3d2,var(--sol) 60%);box-shadow:0 0 0 5px rgba(255,195,107,.2),0 3px 14px rgba(0,0,0,.4)}
+.mando input::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3d2,var(--sol) 60%)}
+.torm .pie{margin:8px 0 0;font-size:13.5px;line-height:1.4;color:#b9c3da}
+html.simula nav,html.simula .chatfab{opacity:0!important;pointer-events:none!important}
+html.simula #v-inicio{overflow:hidden!important}
+
+.lsello{position:fixed;z-index:57;left:max(14px,calc(var(--sal) + 10px));top:calc(var(--sat) + 12px);height:44px;display:flex;align-items:center;
+  padding:0 15px;border-radius:22px;background:var(--vidrio);border:1px solid var(--vlin);color:var(--htx);font-size:13.5px;font-weight:650;text-decoration:none;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:opacity .4s ease}
+html:not([data-view="inicio"]) .lsello,html.cuento .lsello,html.lbaja .lsello{opacity:0;pointer-events:none}
+html.labquieto #cielo .palma img{animation:none}
+@media(max-height:500px) and (orientation:landscape){
+  html.lab header.hero{padding-top:calc(var(--sat) + 12px)} .ltot{font-size:clamp(46px,16.5vh,76px)}
+  html.lab .subrow{grid-auto-flow:column;justify-content:center;gap:22px;margin-top:4px}
+  #cielo .pd{width:min(26vw,48vh)} #cielo .pi{width:min(20vw,36vh)}
+  .lstage{height:calc(100svh - 212px);min-height:178px;margin-top:0}
+  .desc{padding-top:calc(var(--sat) + 34px)} .desc h3{font-size:23px;max-width:none} .desc p{margin-top:5px;font-size:15px} .desc .gr{font-size:84px;margin-top:6px} .desc .lbtn{margin-top:12px}
+  .pers{grid-template-columns:1fr 1fr;gap:18px 34px;margin-top:16px} .dx{top:calc(var(--sat) + 14px)} .fcab .asa{margin-bottom:6px} .fpx{margin-top:8px;font-size:52px} .lpista{bottom:92px} .fgr{flex-basis:150px;min-height:150px} .torm .res{min-height:0}
+}
+
+/* legibilidad sobre el cielo */
+html.lab header.hero{--dim:var(--hsub);--dim2:var(--hsub);color:var(--htx);text-shadow:var(--hsh)}
+html.lab header.hero .subrow *{color:var(--hsub)}
+.lwhen span{width:max-content;max-width:100%;margin-left:auto;margin-right:auto;padding:4px 12px 5px;border-radius:14px;background:var(--vidrio);text-shadow:none}
+.fcab h2::before{display:none!important} .ficha:focus,.dia:focus,.torm:focus{outline:none}
+.fcab h2{padding-left:0}
+
+/* tema claro: cielo pastel y letras oscuras */
+@media(prefers-color-scheme:light){ html.lab:not([data-theme="dark"]):not(.cuento){--htx:#10192e;--hsub:#26324c;--hsh:0 1px 8px rgba(255,255,255,.7);--vidrio:rgba(255,255,255,.72);--vlin:rgba(16,25,46,.14);--hlin:#10192e;--pop:.5} html.lab:not([data-theme="dark"]):not(.cuento) #cielo::after{background:none} }
+html.lab[data-theme="light"]:not(.cuento){--htx:#10192e;--hsub:#26324c;--hsh:0 1px 8px rgba(255,255,255,.7);--vidrio:rgba(255,255,255,.72);--vlin:rgba(16,25,46,.14);--hlin:#10192e;--pop:.5} html.lab[data-theme="light"]:not(.cuento) #cielo::after{background:none}
+.dia,.torm{--up:#2fe3a0;--dn:#ff9aa5;--htx:#fff;--vidrio:rgba(9,16,34,.46);--vlin:rgba(255,255,255,.17)}
+
+/* foco de sol y borde encendido (reemplaza al foco propio de la app) */
+html.lab.motion .card::after{display:none}
+.lfoco{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s ease;z-index:2;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,190,110,.13),transparent 70%)}
+.lfoco::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),#ffd08a,rgba(255,140,90,.55) 38%,transparent 72%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.fino .view>section{perspective:1100px} html.fino .view>section>.card{transition:rotate .28s ease-out}
+/* imán */
+.suelta{transition:translate .6s cubic-bezier(.2,1.9,.4,1)!important}
+/* cursor: el puntero de siempre, con un halo de sol que lo persigue y crece sobre lo que se puede tocar */
+.lhalo{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;z-index:290;pointer-events:none;opacity:0;transition:opacity .25s ease;
+  border:1.5px solid rgba(255,205,130,.75);background:radial-gradient(circle,rgba(255,200,120,.26),transparent 70%)}
+/* filas: respuesta al pasar o tocar */
+@media(hover:hover){ html.lab .prow,html.lab .hmv{transition:background-color .2s ease,translate .3s var(--ease)} html.lab .prow:hover{background-color:color-mix(in srgb,var(--sol) 9%,transparent)} html.lab .hmv:hover{translate:4px 0} }
+html.lab .prow:active{background-color:color-mix(in srgb,var(--sol) 14%,transparent)}
+/* barra pegajosa: el total se encoge arriba y queda a mano; al tocarla vuelve al inicio */
+.lpega{position:fixed;z-index:56;left:0;right:0;top:0;height:calc(var(--sat) + 68px);padding:var(--sat) max(74px,calc(var(--sar) + 70px)) 0 max(18px,calc(var(--sal) + 14px));border:0;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:12px;color:var(--tx);text-align:left;background:color-mix(in srgb,var(--bg) 66%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);transform:translateY(-102%);visibility:hidden;transition:transform .42s var(--ease),visibility 0s .42s}
+html.pegada:not(.cuento):not(.simula) .lpega{transform:none;visibility:visible;transition:transform .42s var(--ease)}
+.lpega b{font-family:var(--money);font-weight:400;font-size:29px;line-height:1;letter-spacing:.01em} .lpega b.plata{color:var(--moneyc)}
+.lpega span{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums} .lpega span:not(.up):not(.dn){color:var(--dim)}
+.lpega svg{width:20px;height:20px;margin-left:auto;opacity:.75;flex:none}
+/* en computador el vidrio a todo lo ancho traba la animación: ahí va casi opaca */
+@media(min-width:900px) and (pointer:fine){ .lpega{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--bg) 93%,transparent)} }
+@media(max-height:500px) and (orientation:landscape){ .lpega{height:52px} .lpega b{font-size:24px} }

@@ -85,15 +85,15 @@ var FCLP={txt:A.clp,miles:"."}, FUSD={txt:A.usd,dec:2,coma:".",miles:","}, FDIF=
 var cielo=el("div",{id:"cielo","aria-hidden":"true"}), lz=el("canvas"),
     mz=el("canvas"), MAR=window.MAR, mar=!!(MAR&&MAR.inicia(mz)), /* palmeras, velero e isla: vivo/mar.js. Sin WebGL quedan las imágenes de antes */
     pd=el("div",{class:"palma pd"},mar?[]:[el("img",{src:"vivo/palma-der.webp",alt:""})]),
-    pi=el("div",{class:"palma pi"},mar?[]:[el("img",{src:"vivo/palma-izq.webp",alt:""})]), velo=el("div",{class:"velo"});
+    pi=el("div",{class:"palma pi"},mar?[]:[el("img",{src:"vivo/palma-izq.webp",alt:""})]), velo=el("div",{class:"velo"}), lienzos=el("div",{class:"lienzos"});
 if(mar){ H.classList.add("conmar"); mz.addEventListener("webglcontextlost",function(e){ e.preventDefault(); MAR.pierde(); }); mz.addEventListener("webglcontextrestored",function(){ MAR.inicia(mz); mide(); }); }
-(mar?[lz,mz,velo]:[lz,pi,pd,velo]).forEach(function(n){ cielo.appendChild(n); }); D.body.insertBefore(cielo,D.body.firstChild);
+(mar?[lz,mz]:[lz,pi,pd]).forEach(function(n){ lienzos.appendChild(n); }); cielo.appendChild(lienzos); cielo.appendChild(velo); D.body.insertBefore(cielo,D.body.firstChild);
 var FS=[
-"precision highp float;uniform vec2 R;uniform float T,h0,tor,pan,est,ola,nub;uniform vec2 sol;uniform vec3 c0,c1,c2,cs,cw;",
+"precision highp float;uniform vec2 R;uniform float T,h0,tor,pan,est,ola,nub,A,tp;uniform vec2 sol;uniform vec3 c0,c1,c2,cs,cw;",
 "float H(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
 "float N(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f.y);}",
 "float F(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*N(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}",
-"vec3 cie(vec2 p,float dd){float y=clamp(p.y/max(h0,.05),0.,1.);vec3 c=mix(c0,c1,smoothstep(0.,.66,y));c=mix(c,c2,smoothstep(.48,1.,y));",
+"vec3 cie(vec2 p,float dd){float y=clamp((p.y-tp)/max(h0-tp,.05),0.,1.);vec3 c=mix(c0,c1,smoothstep(0.,.66,y));c=mix(c,c2,smoothstep(.48,1.,y));",
 " float d=length(p-sol);",
 " if(est>.01){vec2 g=(p+vec2(pan*.1,0.))*46.;vec2 id=floor(g);float r=H(id);vec2 q=fract(g)-.5-(vec2(H(id+3.),H(id+7.))-.5)*.7;c+=est*step(.88,r)*smoothstep(.09,.0,length(q))*(.55+.45*sin(T*(.6+r)+r*60.))*(1.-y)*(1.-tor);}",
 " c=1.-(1.-c)*(1.-cs*(.40*exp(-d*7.)+.26*exp(-d*2.3))*(1.-.8*tor));",
@@ -102,14 +102,14 @@ var FS=[
 " vec3 k=mix(mix(c1,c2,.62)+cs*.22*exp(-d*2.6),mix(vec3(.13,.15,.22),c0,.35)*(.7+.6*w),tor);",
 " float disco=dd*smoothstep(.0605,.0570,d);c=mix(c,mix(vec3(1.,.992,.95),min(cs*vec3(1.03,.93,.80),1.),clamp((p.y-sol.y)*9.+.42,.05,.95)),disco*(1.-.85*tor));",
 " return mix(c,k,a*mix(.5,.93,tor)*(1.-disco*.55));}",
-"void main(){vec2 uv=gl_FragCoord.xy/R;float y=1.-uv.y;vec2 p=vec2(uv.x*R.x/R.y,y);vec3 c;",
+"void main(){float y=(A-gl_FragCoord.y)/R.y;vec2 p=vec2(gl_FragCoord.x/R.y,y);vec3 c;",
 " float hz=h0+ola*.006*sin(p.x*17.+T*1.3)+ola*.004*sin(p.x*31.-T*1.9);",
-" if(y<hz)c=cie(p,1.);else{float t=(y-hz)/max(1.-hz,.12);float z=1./(t+.045);",
+" if(y<hz)c=cie(p,1.);else{float t=(y-hz)/max(1.+tp-hz,.12);float z=1./(t+.045),u=min(t,1.);",
 "  float r1=N(vec2(p.x*z*.9+T*.10,z*2.6+T*(.35+ola*.5))),r2=N(vec2(p.x*(z*2.3+5.)-T*.16,z*5.2+t*26.+T*(.5+ola*.8)));float r=mix(r1,r2,.6);",
-"  vec2 q=vec2(p.x+(r-.5)*(.03+.16*t)*(1.+ola),hz-(y-hz)*.72-(r-.5)*.05*(1.+ola));",
-"  c=mix(cie(vec2(q.x,max(q.y,0.)),0.),cw,clamp(.30+.62*t,0.,.95));",
-"  float b=exp(-abs(p.x-sol.x)/(.028+.22*t));c+=cs*b*smoothstep(.52,.80,r2+.12*(1.-t))*(1.-t*.55)*.75*(1.-.85*tor);",
-"  c+=vec3(.5,.55,.65)*ola*.16*smoothstep(.70,.86,r2)*(1.-t);float an=1.6/R.y;if(y-hz<an)c=mix(cie(vec2(p.x,hz),1.),c,(y-hz)/an);}",
+"  vec2 q=vec2(p.x+(r-.5)*(.03+.16*u)*(1.+ola),hz-(y-hz)*.72-(r-.5)*.05*(1.+ola));",
+"  c=mix(t>1.02?mix(c0,c1,.4):cie(vec2(q.x,max(q.y,0.)),0.),cw,clamp(.30+.62*t,0.,.95));",
+"  float b=exp(-abs(p.x-sol.x)/(.028+.22*u));c+=cs*b*smoothstep(.52,.80,r2+.12*(1.-u))*(1.-u*.55)*.75*(1.-.85*tor);",
+"  c+=vec3(.5,.55,.65)*ola*.16*smoothstep(.70,.86,r2)*(1.-u);float an=1.6/R.y;if(y-hz<an)c=mix(cie(vec2(p.x,hz),1.),c,(y-hz)/an);}",
 " if(tor>.4){vec2 g=vec2(p.x*62.+y*9.,y*2.6-T*3.4+H(vec2(floor(p.x*62.+y*9.),1.))*9.);float l=smoothstep(.16,.0,abs(fract(g.x)-.5))*step(.80,H(floor(g)))*smoothstep(0.,.5,fract(g.y));c+=vec3(.55,.62,.75)*l*.22*smoothstep(.4,.8,tor);}",
 " gl_FragColor=vec4(c+(H(gl_FragCoord.xy+fract(T))-.5)/160.,1.);}"].join("\n");
 var gl=null, U={}, W=innerWidth, HH=innerHeight, esc=1, t0=performance.now();
@@ -122,14 +122,22 @@ function iniciaGL(){
   gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)){ gl=null; return; } gl.useProgram(p);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(p,0,"a"); var l=gl.getAttribLocation(p,"a"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
-  ["R","T","h0","tor","pan","est","ola","nub","sol","c0","c1","c2","cs","cw"].forEach(function(k){ U[k]=gl.getUniformLocation(p,k); });
+  ["R","T","h0","tor","pan","est","ola","nub","A","tp","sol","c0","c1","c2","cs","cw"].forEach(function(k){ U[k]=gl.getUniformLocation(p,k); });
 }
 lz.addEventListener("webglcontextlost",function(e){ e.preventDefault(); gl=null; });
 lz.addEventListener("webglcontextrestored",function(){ iniciaGL(); mide(); });
 /* en computador todo se mueve a la frecuencia del monitor; en el teléfono, en reposo, más lento para cuidar la batería */
+/* en el teléfono la página la desliza el sistema y el cielo la seguía desde aquí, dos o tres cuadros atrás. Por eso los lienzos
+   miden más que la pantalla (DES de sobra, para abajo) y una animación atada al scroll de Inicio los mueve al mismo paso del dedo.
+   Aquí todo se calcula como se ve en pantalla y al dibujar se le suma lo que el lienzo ya subió: subido() */
+var PLANO=false, DES=0, altoC=innerHeight;
 var calidad=1, FINO=matchMedia("(hover:hover) and (pointer:fine)").matches, GPU="", SOFT=false, PLENO=false;
-function mide(){ W=innerWidth; HH=innerHeight; var m=Math.sqrt(300000/(W*HH))*calidad; esc=Math.min(1,m); lz.width=Math.round(W*esc); lz.height=Math.round(HH*esc);
-  if(gl) gl.viewport(0,0,lz.width,lz.height); if(mar) MAR.mide(W,HH,SOFT?.6:devicePixelRatio); }
+function mide(){ W=innerWidth; HH=innerHeight; var m=Math.sqrt(300000/(W*HH))*calidad; esc=Math.min(1,m); altoC=HH+(PLANO?DES:0); lz.width=Math.round(W*esc); lz.height=Math.round(altoC*esc);
+  if(gl) gl.viewport(0,0,lz.width,lz.height); if(mar) MAR.mide(W,altoC,SOFT?.6:devicePixelRatio,altoC/HH); }
+PLANO=!FINO&&!!(window.CSS&&CSS.supports&&CSS.supports("animation-timeline","--x")&&CSS.supports("timeline-scope","--x")&&CSS.supports("animation-range","0px 9px"));
+function subido(sc){ return PLANO?lim(sc,0,DES):0; }
+function largoPlano(hz){ if(!PLANO) return; var d=Math.ceil(lim(hz+HH*.09,HH*.5,HH*1.15)/16)*16; if(d===DES) return; DES=d; H.style.setProperty("--des",d+"px"); H.classList.add("cielofijo"); mide(); }
+function sinPlano(){ if(!PLANO) return; PLANO=false; H.classList.remove("cielofijo"); mide(); toca(600); }
 iniciaGL(); mide();
 
 function rgb(h){ var n=parseInt(h.slice(1),16); return [(n>>16)/255,((n>>8)&255)/255,(n&255)/255]; }
@@ -165,18 +173,19 @@ var SOL={i:0,x:240,y:100,salta:false}, MARGEN=[26,50];
 var ESC={top:0,left:0,w:300,h:300,hz:200}; /* el escenario de la portada, medido una vez */
 function mideEsc(){ var s=$("labStage"); if(!s) return; var y=0, x=0, n=s; /* con offset: las animaciones de entrada no lo mueven */
   while(n&&n!==vi){ y+=n.offsetTop; x+=n.offsetLeft; n=n.offsetParent; } if(!n){ y-=vi.offsetTop; x-=vi.offsetLeft; }
-  MARGEN[1]=innerHeight<500?112:50; ESC={top:y,left:x,w:s.offsetWidth,h:s.offsetHeight}; ESC.hz=ESC.top+ESC.h-86;  }
+  MARGEN[1]=innerHeight<500?112:50; ESC={top:y,left:x,w:s.offsetWidth,h:s.offsetHeight}; ESC.hz=ESC.top+ESC.h-86; if(ESC.h>50) largoPlano(ESC.hz); }
 /* la pantalla de carga usa el mismo horizonte; antes de que lleguen los datos la portada es más baja y no sirve */
 var listoHz=false;
 function avisaHz(){ if(!(ESC.h>50&&A.totals().all>0)) return; var y=Math.round(ESC.hz); H.style.setProperty("--ldhz",y+"px"); try{ localStorage.setItem("mesa_hz",JSON.stringify([innerWidth,innerHeight,y])); }catch(e){} }
 var OBJ={}; /* metas forzadas por un modo (cuento, tormenta) */
+function veloDe(sc,lejos){ return Math.max(lejos*.66,suave(.05,.62,sc/HH)*.62); }
 function pinta(dt,ts){
   if(!gl){ return false; }
   var pos=tira(), lejos=Math.min(1,Math.abs(pos-2)), sc=vi.scrollTop;
   var hz=(ESC.hz-sc)/HH, asp=W/HH;
   Q.h=mez(hz,.3,lejos); var ix=(ESC.left+SOL.x)/HH, iy=(ESC.top+SOL.y-sc)/HH;
   Q.sx=ix+(2-pos)*asp*.16; Q.sy=mez(iy,.2,lejos);
-  Q.velo=Math.max(lejos*.66,suave(.05,.62,sc/HH)*.62); Q.tor=CLIMA.tor; Q.nub=CLIMA.nub; Q.ola=.12+CLIMA.tor*.5;
+  Q.velo=veloDe(sc,lejos); Q.tor=CLIMA.tor; Q.nub=CLIMA.nub; Q.ola=.12+CLIMA.tor*.5;
   if(H.getAttribute("data-view")==="ajustes") Q.velo=.6;
   for(var k in OBJ) Q[k]=OBJ[k];
   var a=1-Math.exp(-dt*.0042), b=MODO||SOL.salta?1-Math.exp(-dt*.0065):1;
@@ -187,7 +196,7 @@ function pinta(dt,ts){
   palQ.forEach(function(c,j){ if(typeof c==="number") pal[j]+=(c-pal[j])*a; else c.forEach(function(z,m){ pal[j][m]+=(z-pal[j][m])*a; }); });
   var idx=E.h>-.35;
   velo.style.opacity=E.velo.toFixed(3);
-  var py=(E.h*HH), mostrar=E.h>-.2;
+  var py=(E.h*HH), s=subido(sc), tp=lejos*s/HH;
   if(mar) escenaMar(dt,ts,pos,lejos,sc,py);
   else{
   pd.style.transform="translate3d("+(lejos*36)+"px,"+(Math.min(0,(py-ESC.hz))*.55).toFixed(1)+"px,0)";
@@ -196,8 +205,8 @@ function pinta(dt,ts){
     if(lejos<.5&&barco) barco.firstChild.style.transform="rotate("+(Math.sin(bz*.75)*5).toFixed(2)+"deg) translateY("+(Math.sin(bz*.75)*-1.3).toFixed(2)+"px)"; }
   }
   if(!idx) return false; /* bajo el agua ya no se dibuja */
-  gl.uniform2f(U.R,lz.width,lz.height); gl.uniform1f(U.T,MOV?(ts-t0)/1000%4000:8); gl.uniform1f(U.h0,E.h); gl.uniform1f(U.tor,E.tor*(claro()&&MODO!=="cuento"?.55:1)); gl.uniform1f(U.pan,pos-2);
-  gl.uniform1f(U.est,pal[5]); gl.uniform1f(U.ola,E.ola); gl.uniform1f(U.nub,E.nub); gl.uniform2f(U.sol,E.sx,E.sy);
+  gl.uniform2f(U.R,lz.width,HH*esc); gl.uniform1f(U.A,lz.height); gl.uniform1f(U.tp,tp); gl.uniform1f(U.T,MOV?(ts-t0)/1000%4000:8); gl.uniform1f(U.h0,E.h+s/HH); gl.uniform1f(U.tor,E.tor*(claro()&&MODO!=="cuento"?.55:1)); gl.uniform1f(U.pan,pos-2);
+  gl.uniform1f(U.est,pal[5]); gl.uniform1f(U.ola,E.ola); gl.uniform1f(U.nub,E.nub); gl.uniform2f(U.sol,E.sx,E.sy+s/HH);
   gl.uniform3fv(U.c0,pal[0]); gl.uniform3fv(U.c1,pal[1]); gl.uniform3fv(U.c2,pal[2]); gl.uniform3fv(U.cs,pal[3]); gl.uniform3fv(U.cw,pal[4]);
   gl.drawArrays(gl.TRIANGLES,0,3);
   return true;
@@ -212,28 +221,35 @@ function escenaMar(dt,ts,pos,lejos,sc,py){
   var quiere=MR.v<-.07?Math.PI+.42:-.42; if(MR.v<-.07||MR.v>.03||Math.abs(MR.v)<.004) MR.ya+=(quiere-MR.ya)*(1-Math.exp(-dt*.0032));
   var ola=1+E.ola*2.4+tor*2, bob=Math.sin(T*1.05)*m.s*.013*ola;
   if(barco&&Math.abs((MR.dom||-999)-MR.x)>.15){ MR.dom=MR.x; barco.style.transform="translate3d("+(MR.x-24).toFixed(1)+"px,0,0)"; }
-  var k=HH<500?.62:1, arr=(py-ESC.hz)*.18; /* las palmeras están más cerca: se mueven menos que el mar al deslizar */
+  var s=subido(sc), sube=s*(1-lejos), arr=(py+sube-ESC.hz)*.18-sube; /* las palmeras están más cerca: se mueven menos que el mar al deslizar */
   var P=m.g?[{k:"alta",x:W*.062,y:py-HH*.36,s:HH*.2,ph:1},{k:"baja",x:W*.012,y:py-HH*.2,s:HH*.145,ph:3.2},{k:"cuelga",x:W*.992,y:-HH*.05,s:HH*.36,ph:5}]
     :[{k:"alta",x:W*(m.c?.05:.085),y:py-(m.c?150:196),s:m.c?66:92,ph:1},{k:"baja",x:-W*.02,y:py-(m.c?84:104),s:m.c?50:66,ph:3.2},{k:"cuelga",x:W*1.05,y:-HH*.055,s:m.c?130:168,ph:5}];
-  P.forEach(function(p,i){ if(i<2) p.x-=lejos*W*.05; else{ p.x+=lejos*W*.05; p.y+=arr; } p.b=L?.3:0; });
-  MAR.dibuja({T:T,hz:py,sx:E.sx*HH,sy:E.sy*HH,pal:pal,dia:dia,noche:noche,tor:tor,quieto:!MOV,palmas:P,
-    isla:E.h>1.15||!abierto?null:{x:ESC.left+ESC.w-m.i*.8+corr*.82,y:py+1.5,s:m.i},
-    barco:E.h>1.15||!abierto||!hay?null:{x:ESC.left+MR.x+corr,y:py+m.s*.1+bob,s:m.s,ya:MR.ya+Math.sin(T*.33)*.07,ro:(Math.sin(T*.8)*.035+.05)*ola*(Math.cos(MR.ya)>0?1:-1),ca:Math.sin(T*1.05+.9)*.022*ola,vel:MR.v+(MR.v<0?-.12:.12)}});
+  P.forEach(function(p,i){ if(i<2) p.x-=lejos*W*.05; else{ p.x+=lejos*W*.05; p.y+=arr; } p.y+=s; p.b=L?.3:0; });
+  MAR.dibuja({T:T,hz:py+s,sx:E.sx*HH,sy:E.sy*HH+s,pal:pal,dia:dia,noche:noche,tor:tor,quieto:!MOV,palmas:P,
+    isla:E.h>1.15||!abierto?null:{x:ESC.left+ESC.w-m.i*.8+corr*.82,y:py+s+1.5,s:m.i},
+    barco:E.h>1.15||!abierto||!hay?null:{x:ESC.left+MR.x+corr,y:py+s+m.s*.1+bob,s:m.s,ya:MR.ya+Math.sin(T*.33)*.07,ro:(Math.sin(T*.8)*.035+.05)*ola*(Math.cos(MR.ya)>0?1:-1),ca:Math.sin(T*1.05+.9)*.022*ola,vel:MR.v+(MR.v<0?-.12:.12)}});
 }
 /* en reposo va a ~24 cuadros por segundo; con el dedo encima, a todo lo que dé la pantalla */
-var ultCielo=0;
+var ultCielo=0, desliza=0, prueba=0, pruebas=0;
 function toca(ms){ activo=Math.max(activo,performance.now()+(ms||900)); despierta(); }
 var tapado=false; /* true cuando una ficha cubre todo */
 tareas.push(function(dt,ts){
   if(tapado) return false;
   var mov=PLENO||ts<activo||MODO==="viaje", d=ts-ultCielo;
   if(!MOV&&!mov) return false;
-  if(!mov){ var cada=H.getAttribute("data-view")!=="inicio"?70:41; if(d<cada-6) return cada-d; }
+  if(!mov){ var cada=H.getAttribute("data-view")!=="inicio"?70:ts<desliza?32:41; if(d<cada-6) return cada-d; }
   ultCielo=ts; var sigue=pinta(Math.min(d,60),ts);
   return (mov&&(sigue||ts<activo))||MODO!==""?true:sigue?40:false;
 });
 main.addEventListener("scroll",function(e){ if(e.target===main){ TIRA=null; toca(700); } },{passive:true});
-Array.prototype.forEach.call(D.querySelectorAll("main>.view"),function(v){ v.addEventListener("scroll",function(){ toca(300); barra(v); },{passive:true}); });
+Array.prototype.forEach.call(D.querySelectorAll("main>.view"),function(v){ v.addEventListener("scroll",function(){ barra(v);
+  if(PLANO&&v===vi&&pruebas<3){ clearTimeout(prueba); prueba=setTimeout(comprueba,350); }
+  if(!PLANO||MODO||SOL.salta) return toca(300);
+  if(v!==vi) return; /* las otras pestañas no mueven el cielo */
+  var sc=vi.scrollTop; if(sc<0) return toca(300); /* el rebote de arriba no lo cubre la animación */
+  desliza=performance.now()+300; if(H.getAttribute("data-view")==="inicio"&&OBJ.velo===undefined){ E.velo=veloDe(sc,Math.min(1,Math.abs(tira()-2))); velo.style.opacity=E.velo.toFixed(3); } despierta(); },{passive:true}); });
+/* si el navegador dice que sabe atar la animación pero no lo hace, se vuelve al método de antes */
+function comprueba(){ if(!PLANO||pruebas>=3) return; var sc=vi.scrollTop; if(sc<=40) return; pruebas++; var t=getComputedStyle(lienzos).transform, y=t==="none"?0:+(t.match(/-?[\d.]+(?=\)$)/)||[0])[0]; if(Math.abs(y+subido(sc))>3) sinPlano(); }
 addEventListener("resize",function(){ TIRA=null; mide(); mideEsc(); trazaRuta(); toca(900); });
 new MutationObserver(function(){ palT=0; toca(600); }).observe(H,{attributes:true,attributeFilter:["data-theme","data-view"]});
 

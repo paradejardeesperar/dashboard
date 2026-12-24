@@ -383,3 +383,10 @@ html.lab .notchbar{display:none}
 @media(max-width:480px){ .segm:has(>:nth-child(4)) button{padding:0 10px;font-size:14px} .segm:has(>:nth-child(4))+.menub{padding:0 12px 0 13px;font-size:14px;flex:none} }
 .cpt4{list-style:none;margin:16px 0 4px;padding:0} .cpt4 li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;min-height:42px;font-size:15.5px;color:var(--dim)} .cpt4 em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:600} .cpt4 i{position:relative;width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--tx) 30%,transparent)} .cpt4 li:not(:last-child) i::after{content:"";position:absolute;left:50%;top:calc(100% + 4px);width:2px;height:20px;margin-left:-1px;border-radius:2px;background:color-mix(in srgb,var(--tx) 16%,transparent)} .cpt4 .ok i{border-color:var(--up);background:var(--up)} .cpt4 .ya{color:var(--tx);font-weight:650} .cpt4 .ya i{border-color:var(--accent);background:var(--accent)}
 .cpr.cpq{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 44px}
+/* el paisaje se desliza con Inicio desde el sistema, no desde la app: ver PLANO en vivo.js */
+#cielo .lienzos{position:absolute;left:0;right:0;top:0;height:100%}
+@supports (animation-timeline:--x) and (timeline-scope:--x){
+  html.cielofijo{timeline-scope:--inicio} html.cielofijo #v-inicio{scroll-timeline:--inicio block}
+  html.cielofijo #cielo .lienzos{height:calc(100% + var(--des));will-change:transform;animation:planosube linear both!important;animation-timeline:--inicio!important;animation-range:0px var(--des)!important;animation-duration:auto!important}
+}
+@keyframes planosube{from{transform:translate3d(0,0,0)} to{transform:translate3d(0,calc(-1*var(--des)),0)}}

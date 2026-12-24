@@ -1107,6 +1107,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
 
   <section id="s-watch">
     <div class="shead"><h2>Watchlist</h2><span class="asof" id="wlAsof" style="margin-left:auto"></span><button class="mini" id="wlEdit" aria-label="Agregar o sacar tickers">Editar</button></div>
+    <div class="card tint radar" id="radar" hidden></div>
     <div class="card tint" id="watch"></div>
   </section>
 </div>
@@ -4161,12 +4162,13 @@ function docData(d){
 <script src="vivo/analisis.js"></script>
 <script src="vivo/compras.js"></script>
 <script src="vivo/seguir.js"></script>
+<script src="vivo/radar.js"></script>
 <script>
 /* app instalable: guarda la pagina para abrir sin conexion.
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v84";
+var APPV = "v85";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

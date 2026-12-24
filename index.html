@@ -277,7 +277,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   .tkl{display:inline;padding:0 1px;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 75%,transparent);text-decoration-thickness:2px;text-underline-offset:3px;transition:color .15s ease} .tkl:hover{color:var(--accent)}
   /* lo que se despliega */
   .mas{margin-top:12px} .mas summary{display:inline-flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;list-style:none;font-size:15px;font-weight:650;color:var(--accent)} .mas summary::-webkit-details-marker{display:none}
-  .mas summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .25s cubic-bezier(.3,1.6,.5,1)} .mas[open] summary::after{transform:translateY(2px) rotate(225deg)}
+  .mas summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .25s cubic-bezier(.3,1.6,.5,1)} .mas[open]>summary::after{transform:translateY(2px) rotate(225deg)}
   @supports(interpolate-size:allow-keywords){ html{interpolate-size:allow-keywords} details::details-content{height:0;overflow:clip;transition:height .32s cubic-bezier(.2,.8,.2,1),content-visibility .32s allow-discrete} details[open]::details-content{height:auto} }
   .vtema::view-transition-old(root),.vtema::view-transition-new(root){animation:none;mix-blend-mode:normal} .vtema::view-transition-new(root){z-index:2}
 </style>
@@ -552,7 +552,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     #v-mercado{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
     #s-brief{grid-column:1/2;grid-row:2} #s-cong{grid-column:2/3;grid-row:2}
     #v-plan{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
-    #s-guide{grid-column:1/2;grid-row:2/span 3} #s-compras{grid-column:2/3;grid-row:2} #s-pick{grid-column:2/3;grid-row:3} #s-watch{grid-column:2/3;grid-row:4}
+    #s-guide{grid-column:1/2;grid-row:2/span 2} #s-pick{grid-column:2/3;grid-row:2} #s-watch{grid-column:2/3;grid-row:3}
     /* todos los encabezados de sección miden lo mismo, tengan botones o no: así las tarjetas lado a lado parten a la misma altura */
     .shead{min-height:34px}
     /* cuentas remuneradas a lo ancho: una cuenta por columna */
@@ -988,7 +988,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
 <!-- ───────────── PLAN ───────────── -->
 <div class="view" id="v-plan" hidden>
   <div class="phead"><h1>Plan</h1><div class="phsub" id="phPlan"></div></div>
-  <div class="subtabs" role="tablist"><button type="button" role="tab" data-sub="s-guide" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Guía</span></button><button type="button" role="tab" data-sub="s-pick" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/></svg><span>Destacado</span></button><button type="button" role="tab" data-sub="s-compras" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.500 7.500 0 0 1-13 5.100M4.500 12a7.500 7.500 0 0 1 13-5.100M17.800 3.500v3.600h-3.600M6.200 20.500v-3.600h3.600M12 8.800v6.400M9.800 12h4.400"/></svg><span>Compras</span></button><button type="button" role="tab" data-sub="s-watch" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Watchlist</span></button></div>
+  <div class="subtabs" role="tablist"><button type="button" role="tab" data-sub="s-guide" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Guía</span></button><button type="button" role="tab" data-sub="s-pick" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/></svg><span>Destacado</span></button><button type="button" role="tab" data-sub="s-watch" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Watchlist</span></button></div>
   <style>
     .gd{padding:18px}
       color:var(--dim);font-size:13.5px;font-weight:600}
@@ -1004,11 +1004,8 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .gmon{background:var(--panel2);border-radius:12px;padding:12px 14px}
     .gmon .amt{font-size:22px}
     .gmon .amt small{font-size:13px;font-weight:500;color:var(--faint);margin-left:6px}
-    .gbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:10px 0 8px;gap:2px}
-    .gbar i{display:block;height:100%}
     .gapo{display:flex;align-items:baseline;gap:3px;font-family:var(--money);font-size:34px;line-height:1.1} .gapo input{width:100%;min-width:0;border:0;border-bottom:2px dashed color-mix(in srgb,var(--accent) 60%,transparent);border-radius:0;background:none;color:var(--tx);font:inherit;padding:0 0 2px;outline:none} .gapo input:focus{border-bottom-style:solid;border-bottom-color:var(--accent)}
     .gapn{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:14.5px;color:var(--faint)} .gapn .mini{border:0;padding:6px 0;color:var(--accent);font-size:14.5px}
-    .glr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:center;padding:6px 0;font-size:16px;font-weight:600} .glr .coin{box-shadow:0 0 0 2.5px var(--c)} .glr small{margin-left:8px;color:var(--faint);font-size:14.5px;font-weight:500} .glr b{font-weight:650;font-variant-numeric:tabular-nums}
     .gmon p{font-size:15px;color:var(--dim);margin-top:8px;line-height:1.55}
     .gpos{display:flex;flex-direction:column}
     .gci{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:24px} .gcb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;min-height:78px;padding:12px 14px;border:1px solid transparent;border-radius:18px;background:color-mix(in srgb,var(--panel2) 80%,transparent);color:var(--tx);text-align:left;transition:border-color .2s ease,background .2s ease} .gcb>b{font-family:var(--money);font-weight:400;font-size:34px;line-height:1;color:var(--c)} .gcb.gr{--c:var(--dn)} .gcb.gf{--c:var(--k4)} .gcb strong{display:block;font-size:16px;font-weight:680} .gcb small{display:block;margin-top:1px;font-size:13.5px;line-height:1.3;color:var(--faint)} .gcb[aria-expanded="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--panel))}
@@ -1100,11 +1097,6 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .wval b{display:block;font-size:17px;font-weight:650}
     .wval span{font-size:14.5px;font-weight:600}
   </style>
-  <section id="s-compras">
-    <div class="shead"><h2>Plan de compras</h2></div>
-    <div class="card tint cmp" id="compras"></div>
-  </section>
-
   <section id="s-watch">
     <div class="shead"><h2>Watchlist</h2><span class="asof" id="wlAsof" style="margin-left:auto"></span><button class="mini" id="wlEdit" aria-label="Agregar o sacar tickers">Editar</button></div>
     <div class="card tint radar" id="radar" hidden></div>
@@ -2837,7 +2829,6 @@ var G_ROLE={nucleo:["Núcleo","var(--k1)"], crecimiento:["Crecimiento","var(--k3
   ingresos:["Ingresos","var(--k6)"], revisar:["Revisar","var(--warn)"], salir:["Salir","var(--dn)"]};
 var G_ACT={acumular:["Acumular","var(--up)"], mantener:["Mantener","var(--dim)"], esperar:["Esperar","var(--faint)"],
   recortar:["Recortar","var(--warn)"], salir:["Salir","var(--dn)"]};
-var G_COL=["var(--k1)","var(--k2)","var(--k3)","var(--k4)","var(--k5)","var(--k6)","var(--k7)","var(--k8)"];
 function gNorm(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z]/g,""); }
 function gChip(map,k){ var m=map[gNorm(k)]; if(!m) return null; var c=el("span",{class:"chip",text:m[0]}); c.style.setProperty("--c",m[1]); return c; }
 function latestGuide(){
@@ -2845,12 +2836,12 @@ function latestGuide(){
     .sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); })[0]||null;
 }
 function renderGuide(){
-  var box=document.getElementById("guide"); if(!box) return; clear(box);
+  var box=document.getElementById("guide"), ae=document.activeElement; if(!box) return; if(ae&&/^(INPUT|SELECT)$/.test(ae.tagName)&&box.contains(ae)) return; clear(box); /* con el teclado abierto no se rearma */
   var g=latestGuide(), as=document.getElementById("guideAsof");
   as.textContent="";
   if(!g){
     box.appendChild(el("div",{class:"empty",text:"Todavía no hay guía. La escribe la tarea programada una vez por semana; si llenas tu perfil de inversionista en Ajustes, la arma con eso."}));
-    return;
+    box.appendChild(el("div",{class:"gmon cmp",id:"cmpHost"})); return;
   }
   var cur=g.profiles[0];
   if(cur.headline) box.appendChild(el("div",{class:"ghead",text:cur.headline}));
@@ -2869,25 +2860,8 @@ function renderGuide(){
   kpi(isFinite(num(st.maxDrawdown1yPct))?Math.round(num(st.maxDrawdown1yPct))+"%":"—", "de drawdown en el año", num(st.maxDrawdown1yPct)<-30);
   box.appendChild(k);
 
-  var mo=cur.monthly;
-  if(mo&&(Array.isArray(mo.split)&&mo.split.length||mo.note)){
-    box.appendChild(el("div",{class:"gh3",text:"Dónde va el próximo aporte"}));
-    var mw=el("div",{class:"gmon"});
-    var sp=(mo.split||[]).filter(function(x){ return x&&x.ticker&&num(x.pct)>0; }), base=num(mo.clp);
-    if(isFinite(base)){
-      var inp=el("input",{type:"text",inputmode:"numeric","aria-label":"Monto del aporte en pesos",value:Math.round(SEL.aporte||base).toLocaleString("es-CL")}), rs=el("button",{type:"button",class:"mini nz",text:"Volver a "+clp(base)});
-      inp.oninput=function(){ var v=Number(inp.value.replace(/\D/g,"").slice(0,10)); inp.value=v?v.toLocaleString("es-CL"):""; SEL.aporte=v||0; reparte(); };
-      rs.onclick=function(){ SEL.aporte=0; inp.value=Math.round(base).toLocaleString("es-CL"); sfxTick(); reparte(); };
-      mw.appendChild(el("label",{class:"gapo"},[el("span",{text:"$"}),inp])); mw.appendChild(el("div",{class:"gapn"},[el("span",{text:mo.cadence||"Cambia el monto y mira el reparto"}),rs]));
-    }
-    var bar=el("div",{class:"gbar"}), lg=el("div",{class:"gleg"}), vs=[];
-    sp.forEach(function(x,i){ var c=G_COL[i%G_COL.length], seg=el("i",{title:x.ticker+" "+num(x.pct)+"%"}); seg.style.flex=String(num(x.pct)); seg.style.background=c; bar.appendChild(seg);
-      var v=el("b"); vs.push([v,num(x.pct)]); var s2=el("div",{class:"glr"},[coin(String(x.ticker).toUpperCase(),null,28),el("span",{},[tkText(el("span"),x.ticker),el("small",{text:Math.round(num(x.pct))+"%"})]),v]); s2.style.setProperty("--c",c); lg.appendChild(s2); });
-    function reparte(){ var t=SEL.aporte||base; vs.forEach(function(q){ q[0].textContent=isFinite(t)?clp(Math.round(t*q[1]/100)):""; }); if(rs) rs.hidden=!SEL.aporte||SEL.aporte===base; }
-    if(sp.length){ mw.appendChild(bar); mw.appendChild(lg); reparte(); }
-    if(mo.note) mw.appendChild(tkText(el("p"),mo.note));
-    box.appendChild(mw);
-  }
+  /* tu próxima compra: monto, reparto, fechas y botones los pone vivo/compras.js */
+  box.appendChild(el("div",{class:"gmon cmp",id:"cmpHost"}));
 
   var pos=Array.isArray(cur.positions)?cur.positions:[];
   if(pos.length){
@@ -4168,7 +4142,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v85";
+var APPV = "v86";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

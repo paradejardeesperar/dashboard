@@ -1,5 +1,5 @@
-/* Radar de la watchlist: cada acción es un punto, más lejos del centro si más se movió. El barrido se detiene 10 segundos en
-   cada una. El tiempo lo lleva la barra (una animación CSS): al terminar pasa a la siguiente, y se congela si no se está viendo. */
+/* Radar de la watchlist: cada acción es un punto, más lejos del centro si más se movió. El barrido pasa a la siguiente cada
+   2 segundos. El tiempo lo lleva la barra (una animación CSS): al terminar pasa a la siguiente, y se congela si no se está viendo. */
 (function(){
 "use strict";
 var A=window.LAB, V=window.VIVO, box=document.getElementById("radar"); if(!A||!V||!box) return;
@@ -16,7 +16,7 @@ function marca(){ var o=L[idx()], i=idx(); if(!o||!N) return; cual=o.tk;
   N.p.forEach(function(p,k){ p.classList.toggle("on",k===i); });
   var n=el("button",{type:"button",class:"rdf nz","aria-label":"Ver la ficha de "+o.tk},[el("span",{class:"rdt"},[A.coin(o.tk,null,34),el("b",{text:o.tk})]),el("small",{text:o.n}),el("span",{class:"rdp"},[el("b",{class:o.cp>=0?"up":"dn",text:V.mpct(o.cp)}),el("i",{text:A.usd(o.px)})])]);
   n.onclick=function(){ ficha(o); }; A.clear(N.f); N.f.appendChild(n); N.c.textContent=(i+1)+" de "+L.length; barra(); }
-/* reinicia los 10 segundos */
+/* reinicia los 2 segundos */
 function barra(){ var b=el("i",{class:"rdb"}); b.addEventListener("animationend",function(){ if(V.ocupado()) barra(); else pasa(1); }); A.clear(N.b); N.b.appendChild(b); }
 function pasa(k){ if(L.length<2) return; cual=L[(idx()+k+L.length)%L.length].tk; marca(); }
 function arma(){ A.clear(box); box.hidden=!L.length; N=null; if(!L.length) return;
@@ -34,6 +34,8 @@ function arma(){ A.clear(box); box.hidden=!L.length; N=null; if(!L.length) retur
 function revisa(){ var l=lista(), k=l.map(function(o){ return o.tk+o.cp+"/"+o.px+o.n; }).join("|"); if(k===firma) return; firma=k; L=l; if(!L.some(function(o){ return o.tk===cual; })) cual=L[0]?L[0].tk:""; arma(); }
 /* fuera de la vista no corre nada */
 if(window.IntersectionObserver) new IntersectionObserver(function(e){ box.classList.toggle("fuera",!e[e.length-1].isIntersecting); },{threshold:.25}).observe(box);
+/* con el dedo encima no cambia: si no, se toca una acción y se abre la siguiente */
+var tt=0; box.addEventListener("pointerdown",function(){ clearTimeout(tt); box.classList.add("dedo"); }); ["pointerup","pointercancel"].forEach(function(k){ D.addEventListener(k,function(){ clearTimeout(tt); tt=setTimeout(function(){ box.classList.remove("dedo"); },300); }); });
 D.addEventListener("visibilitychange",function(){ box.classList.toggle("oc2",D.hidden); });
 window.RADAR={pasa:pasa,cual:function(){ return cual; }};
 var antes=window.LABR; window.LABR=function(){ antes(); revisa(); }; revisa();

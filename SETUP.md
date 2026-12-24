@@ -12,6 +12,7 @@ App estática (sin build) publicada en GitHub Pages, con los datos en Supabase.
 - `vivo/util.js` — estado de la bolsa, lo que viene, última visita, tirar para actualizar, atajos y planillas. Solo lee.
 - `vivo/analisis.js` — tú contra el S&P 500, diversificación real y rayos X de los ETF, con los precios que ya están en la base.
 - `vivo/compras.js` — plan de compras recurrentes (`settings/compras`): fechas, reparto e historial. Arma el pedido para Claude; no envía órdenes.
+- `vivo/seguir.js` — editor de la watchlist (`watchlist/<TICKER>`): agregar y sacar tickers. La lista la maneja solo el usuario desde la app; ninguna tarea la escribe.
 - `vivo/bolsa.json` — nombres y tickers de EE. UU. para el buscador. Lo actualiza cada domingo `.github/workflows/bolsa.yml`; a mano, `python3 -I scripts/bolsa.py`.
 - `config.js` — URL y llave pública del proyecto de Supabase.
 - `sw.js`, `manifest.webmanifest`, `icons/` — lo que la hace instalable en el iPhone.

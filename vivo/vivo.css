@@ -390,3 +390,9 @@ html.lab .notchbar{display:none}
   html.cielofijo #cielo .lienzos{height:calc(100% + var(--des));will-change:transform;animation:planosube linear both!important;animation-timeline:--inicio!important;animation-range:0px var(--des)!important;animation-duration:auto!important}
 }
 @keyframes planosube{from{transform:translate3d(0,0,0)} to{transform:translate3d(0,calc(-1*var(--des)),0)}}
+/* editor de la watchlist */
+.sgfila{gap:12px} .sgfila .bv{min-width:62px} .sgm{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--tx) 26%,transparent);color:var(--tx);transition:background .2s,border-color .2s,color .2s} .sgm svg{width:19px;height:19px}
+.sgfila[aria-pressed="true"] .sgm{background:var(--accent);border-color:var(--accent);color:var(--bg)} .sgt{margin:18px 0;font-size:16px;line-height:1.5;color:var(--dim)}
+/* mantener presionado un ticker abre su menú, no la selección de texto del teléfono */
+.tkl,.wrow,.trow[data-tk],.mp[data-tk],#positions .prow,#hoy .hmv,.popm{-webkit-touch-callout:none} @media(hover:none){ .tkl,.wrow,.trow[data-tk],.mp[data-tk],#positions .prow,#hoy .hmv,.popm{-webkit-user-select:none;user-select:none} }
+html.pulsa body *:not(input):not(textarea){-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}

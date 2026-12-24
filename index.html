@@ -1106,7 +1106,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   </section>
 
   <section id="s-watch">
-    <div class="shead"><h2>Watchlist</h2><span class="asof" id="wlAsof"></span></div>
+    <div class="shead"><h2>Watchlist</h2><span class="asof" id="wlAsof" style="margin-left:auto"></span><button class="mini" id="wlEdit" aria-label="Agregar o sacar tickers">Editar</button></div>
     <div class="card tint" id="watch"></div>
   </section>
 </div>
@@ -2229,7 +2229,7 @@ function renderWatch(){
   var as=document.getElementById("wlAsof");
   if(!S.watch.length){
     if(as) as.textContent="";
-    box.appendChild(el("div",{class:"empty",text:"Nada en seguimiento todavía."}));
+    box.appendChild(el("div",{class:"empty",text:"Todavía no sigues ningún ticker. Toca Editar para agregar el primero."}));
     return;
   }
   var newest="";
@@ -2259,7 +2259,7 @@ var RAF=0;
 window.LAB={S:S,totals:totals,uf:ufValue,gxName:gxName,holdValue:holdValue,fxRate:fxRate,closesOf:closesOf,annualVol:annualVol,dailyVol:dailyVol,chat:function(t){ chatOpen(t); },num:num,
   clp:clp,usd:usd,pct:pct,coin:coin,el:el,clear:clear,dstr:dstr,acctClp:acctClp,clpToday:clpToday,isUf:isUf,dailyEarn:dailyEarn,
   lugar:lugar,logoColor:logoColor,vivid:vivid,latestGuide:latestGuide,G_ROLE:function(k){ return G_ROLE[k]; },show:function(v){ show(v); },
-  sel:function(tk){ SEL.tk=tk; renderAll(); },pop:popMenu,popc:popClose,toast:toast,info:openModal,precios:function(){ return pricesTick(true); },tkText:tkText,ny:nyNow,posMet:function(){ return POS.met; },pick:function(){ sfxPick(); },tick:function(){ sfxTick(); },open:function(){ sfxOpen(); },
+  sel:function(tk){ SEL.tk=tk; renderAll(); },pop:popMenu,popc:popClose,toast:toast,info:openModal,precios:function(ya){ return pricesTick(true,ya); },tkText:tkText,ny:nyNow,posMet:function(){ return POS.met; },pick:function(){ sfxPick(); },tick:function(){ sfxTick(); },open:function(){ sfxOpen(); },
   closed:function(){ return LOAD.closed; }};
 function scheduleRender(){ if(RAF) return; RAF=requestAnimationFrame(function(){ RAF=0; renderAll(); }); }
 /* ───────── render: sectores ───────── */
@@ -3858,14 +3858,14 @@ function pricesStale(){
   /* fuera de horario: una vez, si falta el precio de cierre (en un feriado no hay nada nuevo: se calla una hora) */
   return Date.now()>PX.quiet && (!newest || newest<lastClose(t)-60000);
 }
-async function pricesTick(force){
+async function pricesTick(force,ya){ /* ya: también si acaban de actualizarse (un ticker recién agregado) */
   var A=window.mesaAuth, j=null; if(!A||!A.fnUrl||PX.busy||document.hidden) return null;
   if(!force&&(!pricesStale()||Date.now()-PX.last<4*60000)) return;
   PX.busy=true; PX.last=Date.now();
   try{ var tok=await A.token(); if(!tok) return;
     var o={method:"POST",headers:{"Authorization":"Bearer "+tok,"apikey":A.anonKey||"","Content-Type":"application/json"},body:"{}"};
-    var r=await fetch(A.fnUrl+(PX.name||"mesa-precios"),o);
-    if(r.status===404&&!PX.name){ PX.name="mesa_precios"; r=await fetch(A.fnUrl+PX.name,o); } /* el editor de Supabase a veces cambia el guion */
+    var r=await fetch(A.fnUrl+(PX.name||"mesa-precios")+(ya?"?force=1":""),o);
+    if(r.status===404&&!PX.name){ PX.name="mesa_precios"; r=await fetch(A.fnUrl+PX.name+(ya?"?force=1":""),o); } /* el editor de Supabase a veces cambia el guion */
     try{ j=await r.json(); }catch(e){}
     if(j&&j.updated===0&&!j.skipped) PX.quiet=Date.now()+3600000; /* nada nuevo (feriado o sin cambios): espera una hora */
   }catch(e){} finally{ PX.busy=false; }
@@ -4160,12 +4160,13 @@ function docData(d){
 <script src="vivo/util.js"></script>
 <script src="vivo/analisis.js"></script>
 <script src="vivo/compras.js"></script>
+<script src="vivo/seguir.js"></script>
 <script>
 /* app instalable: guarda la pagina para abrir sin conexion.
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v83";
+var APPV = "v84";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

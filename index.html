@@ -2763,13 +2763,13 @@ function renderGastos(){
   var ul=el("div",{class:"gxlist"}), N=14, ult="";
   flt.forEach(function(g,i){
     if(!SEL.gxAll&&i>=N) return;
-    var a=gxAmt(g), inn=g.kind==="ingreso", dt=new Date(g.date), dl=isNaN(dt)?"Sin fecha":gxDay(dt), cat=inn?"Ingresos":g.kind==="traspaso"?"Transferencias":g.category||"Otros";
+    var a=gxAmt(g), inn=g.kind==="ingreso", dt=new Date(g.date), dl=isNaN(dt)?"Sin fecha":gxDay(dt), cat=inn?"Ingresos":g.kind==="traspaso"&&g.category!=="Inversión"?"Transferencias":g.category||"Otros";
     if(dl!==ult){ ult=dl; var sd=0; flt.forEach(function(x){ if(x.kind==="gasto"&&x.parsed&&gxDay(new Date(x.date))===dl){ var z=gxAmt(x); if(isFinite(z)) sd+=z; } }); ul.appendChild(el("h4",{class:"gxd"},[el("span",{text:dl}),sd>0?el("em",{text:clp(sd)}):null])); }
     var d=el("details",{class:"gxrow"}), sm=el("summary",{},[gxIcon(cat),el("span",{class:"gxm"},[el("b",{text:gxName(g)}),el("small",{text:g.parsed?cat:"No se leyó bien"})]),el("span",{class:"gxa"+(inn?" up":""),text:isFinite(a)&&g.parsed?(g.kind==="traspaso"?"":inn?"+":"−")+clp(a):"—"})]);
     d.appendChild(sm);
     d.addEventListener("toggle",function(){ if(!d.open||d._ok) return; d._ok=1;
       var sel=el("select",{"aria-label":"Categoría"}); GX_CATS.forEach(function(c){ var o=el("option",{value:c,text:c}); if(c===(g.category||"Otros")) o.selected=true; sel.appendChild(o); }); sel.onchange=function(){ gxCat(g,sel.value); };
-      var kv=el("div",{class:"gxdt"}); [["Categoría",sel],["Cuándo",isNaN(dt)?null:dt.toLocaleDateString("es-CL",{day:"numeric",month:"long"})+", "+dt.toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit",hour12:false})],["Desde",[g.source,g.card?"tarjeta "+g.card:""].filter(Boolean).join(", ")],["En el banco",g.merchant&&gxName(g)!==g.merchant?g.merchant:null],["Tipo",g.kind==="traspaso"?"Entre tus cuentas, no cuenta como gasto":null]].forEach(function(x){ if(x[1]) kv.appendChild(el("div",{},[el("span",{text:x[0]}),typeof x[1]==="string"?el("b",{text:x[1]}):x[1]])); }); d.appendChild(kv); });
+      var kv=el("div",{class:"gxdt"}); [["Categoría",sel],["Cuándo",isNaN(dt)?null:dt.toLocaleDateString("es-CL",{day:"numeric",month:"long"})+", "+dt.toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit",hour12:false})],["Desde",[g.source,g.card?"tarjeta "+g.card:""].filter(Boolean).join(", ")],["En el banco",g.merchant&&gxName(g)!==g.merchant?g.merchant:null],["Tipo",g.kind==="traspaso"?(g.category==="Inversión"?"Inversión, no cuenta como gasto":"Entre tus cuentas, no cuenta como gasto"):null]].forEach(function(x){ if(x[1]) kv.appendChild(el("div",{},[el("span",{text:x[0]}),typeof x[1]==="string"?el("b",{text:x[1]}):x[1]])); }); d.appendChild(kv); });
     ul.appendChild(d);
   });
   if(!flt.length) ul.appendChild(el("p",{class:"empty",text:"Sin movimientos este mes."}));
@@ -2784,7 +2784,7 @@ function gxBankBal(bank){
   var n=0;
   S.gastos.forEach(function(g){ if(!g.parsed||g.source!==(bank.source||"Banco de Chile")) return;
     var t=new Date(g.date).getTime(), a=gxAmt(g); if(!(t>t0)||!isFinite(a)) return;
-    if(g.kind==="ingreso"){ mov+=a; n++; } else if(g.kind==="gasto"){ mov-=a; n++; } });
+    if(g.kind==="ingreso"){ mov+=a; n++; } else if(g.kind==="gasto"||(g.kind==="traspaso"&&g.flow==="out")){ mov-=a; n++; } else if(g.kind==="traspaso"&&g.flow==="in"){ mov+=a; n++; } });
   return {bal:base+mov, mov:mov, n:n};
 }
 function gxBank(bank){
@@ -4144,7 +4144,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v88";
+var APPV = "v89";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

@@ -19,11 +19,14 @@ type Mail = { id: string; from?: string; subject?: string; date?: string; body?:
 type Gasto = {
   date: string; amount: number | null; currency: string; kind: "gasto" | "ingreso" | "traspaso" | "otro";
   merchant: string; category: string; catByUser?: boolean; source: string; card: string | null;
-  subject: string; parsed: boolean; raw?: string; mailId: string; receivedAt: string;
+  flow?: "in" | "out"; subject: string; parsed: boolean; raw?: string; mailId: string; receivedAt: string;
 };
 
 const MAX_ITEMS = 100;
 const MAX_BODY = 6000;
+
+// a dónde va la plata que se invierte: sigue siendo del usuario, no es un gasto
+const INVERSION = /\b(racional|fintual|trii|zesty|vector capital|bolsa|corredora)\b/i;
 
 const CATS: [string, RegExp][] = [
   ["Supermercado", /\b(lider|jumbo|unimarc|santa isabel|tottus|acuenta|ok market|oxxo|super ?10|mayorista|alvi|express)\b/i],
@@ -37,7 +40,7 @@ const CATS: [string, RegExp][] = [
   ["Compras", /\b(falabella|paris|ripley|hites|la polar|mercado ?libre|mercadopago|aliexpress|temu|shein|amazon|sodimac|easy|ikea|h&m|zara|adidas|nike|apple store|mac ?online)\b/i],
   ["Entretenimiento", /\b(cine|cinemark|cineplanet|hoyts|ticketmaster|puntoticket|passline|steam|playstation|xbox|nintendo)\b/i],
   ["Educación", /\b(universidad|colegio|instituto|duoc|inacap|udemy|coursera|libreria|librer[ií]a)\b/i],
-  ["Inversión", /\b(racional|fintual|trii|zesty|vector capital|bolsa|corredora)\b/i],
+  ["Inversión", INVERSION],
 ];
 
 function cors(): Record<string, string> {
@@ -66,6 +69,7 @@ function sourceOf(from: string, body = ""): string {
 }
 
 function category(merchant: string, kind: string, text: string): string {
+  if (kind === "traspaso" && INVERSION.test(merchant)) return "Inversión";
   if (kind === "ingreso") return "Ingresos";
   if (kind === "traspaso") return "Transferencias";
   if (/transferencia|transferiste|traspaso/i.test(text) && !/compra/i.test(text)) return "Transferencias";
@@ -74,7 +78,7 @@ function category(merchant: string, kind: string, text: string): string {
 }
 
 function mask(s: string): string {
-  return s.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "correo oculto").replace(/\d{6,}/g, (m) => "••••" + m.slice(-4)).replace(/\b\d{1,2}\.\d{3}\.\d{3}-[\dkK]\b/g, "RUT oculto");
+  return s.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "correo oculto").replace(/\b\d{2}-\d{3}-\d{5}-\d{2}\b/g, "cuenta oculta").replace(/\d{6,}/g, (m) => "••••" + m.slice(-4)).replace(/\b\d{1,2}\.\d{3}\.\d{3}-[\dkK]\b/g, "RUT oculto");
 }
 
 function parse(m: Mail): Gasto | null {
@@ -91,7 +95,7 @@ function parse(m: Mail): Gasto | null {
 
   let kind: Gasto["kind"] = "otro";
   if (/(abono|ha efectuado una transferencia (?:de fondos )?a tu cuenta|recibiste|te transfiri[oó]|te ha transferido|transferencia recibida|has recibido|ha recibido una transferencia|dep[oó]sito recibido|reembolso|devoluci[oó]n)/i.test(flat)) kind = "ingreso";
-  else if (/(compra|cargo|pagaste|pago|transferencia a|transferiste|giro|avance|d[eé]bito)/i.test(flat)) kind = "gasto";
+  else if (/(ha(?:s)? (?:efectuado|realizado) una transferencia|transferencias? de fondos a |compra|cargo|pagaste|pago|transferencia a|transferiste|giro|avance|d[eé]bito)/i.test(flat)) kind = "gasto";
 
   let currency = "CLP", amount: number | null = null;
   const usdM = /US\$\s?([\d.,]+)/i.exec(flat);
@@ -107,13 +111,22 @@ function parse(m: Mail): Gasto | null {
     /transferiste\s+(?:US)?\$\s?[\d.,]+\s+a\s+([^\n,.$]{2,60})/i,
     /([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ.]+(?: [A-Za-zÁÉÍÓÚÑáéíóúñ.]+){0,4})\s+te (?:ha )?transferi/,
     /comercio\s*:?\s*([^\n.]{2,60})/i,
-    /(?:beneficiario|nombre del destinatario|destinatario\s*:)\s*:?\s*([^\n]{2,60})/i,
+    /\b(?:beneficiario|nombre del destinatario|destinatario\s*:)(?![a-z])\s*:?\s*([^\n]{2,60})/i,
     /(?:transferencia a|transferiste a)\s+([^\n,.$]{2,60})/i,
     /(?:de parte de|remitente|te transfiri[oó])\s*:?\s*([^\n,.$]{2,60})/i,
   ];
+  // comprobantes de transferencia del Banco de Chile y Edwards. Las que pasan por Fintoc (trii, por ejemplo) usan otra
+  // plantilla: "ha efectuado una transferencia de fondos a X, el día…" y una tabla "Datos del Destinatario"
+  const plano = body.replace(/\s+/g, " ");
+  const destino = [
+    /ha efectuado una transferencia de fondos a\s+(?!tu cuenta)(.{2,60}?),?\s+el d[ií]a\b/i,
+    /Datos del Destinatario\s+Nombre\s*:?\s+(.{2,60}?)\s+Rut\b/i,
+    /\bDestino\s.{0,80}?\bNombre(?:\s+(?:y\s+apellidos?|completo|(?:del\s+)?destinatario))?\s*:?\s+(.{2,60}?)\s+(?:Rut|R\.U\.T|Banco|Tipo de cuenta|N[º°]|Alias|Cuenta|E-?mail|Correo|Monto)/i,
+  ];
+  for (const re of destino) { const x = re.exec(plano); if (x) { merchant = x[1].trim(); break; } }
   // primero el cuerpo y después el asunto: el asunto suele ser genérico ("Transferencia a Terceros")
-  for (const src of [body.replace(/[ \t\u00a0]+/g, " "), subject]) {
-    for (const re of pats) { const x = re.exec(src); if (x && !/^terceros$/i.test(x[1].trim())) { merchant = x[1].trim(); break; } }
+  if (!merchant) for (const src of [body.replace(/[ \t\u00a0]+/g, " "), subject]) {
+    for (const re of pats) { const x = re.exec(src); if (x && !/^terceros\b/i.test(x[1].trim())) { merchant = x[1].trim(); break; } }
     if (merchant) break;
   }
   // asunto tipo "Compra en Carga bip!" (Copec Pay)
@@ -125,31 +138,36 @@ function parse(m: Mail): Gasto | null {
   if (d) {
     const iso = `${d[3]}-${d[2]}-${d[1]}T${(d[4] || "12").padStart(2, "0")}:${d[5] || "00"}:00-03:00`;
     const t = new Date(iso);
-    if (!isNaN(t.getTime()) && Math.abs(t.getTime() - date.getTime()) < 40 * 864e5) date = t;
+    // sin hora en el texto y del mismo día que el correo: la del correo es más precisa que un mediodía inventado
+    const mismo = !d[4] && !isNaN(date.getTime()) && new Date(date.getTime() - 3 * 36e5).toISOString().slice(0, 10) === iso.slice(0, 10);
+    if (!mismo && !isNaN(t.getTime()) && Math.abs(t.getTime() - date.getTime()) < 40 * 864e5) date = t;
   }
   const card = (/\*{2,}\s?(\d{4})\b/.exec(flat) || /terminad[ao] en\s+(\d{4})\b/i.exec(flat) || [])[1] || null;
 
   // transferencia entre cuentas propias (mismo nombre de origen y de destino): no es ingreso ni gasto
-  let source = sourceOf(m.from || "", body);
+  let source = sourceOf(m.from || "", body), flow: Gasto["flow"];
+  const norm = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  const yo = /Estimad[oa]\(?a?\)?:?\s*\*?([^*\n]{2,60}?)\*?\s+(?:Te|Le) informamos/i.exec(flat);
+  const mio = () => { if (!yo || !merchant) return false; const [a, b] = [norm(yo[1]), norm(merchant)].sort((x, y) => x.length - y.length); return a.length >= 2 && a.every((x) => b.includes(x)); }; // el banco a veces omite un nombre o el segundo apellido
   if (kind === "ingreso") {
-    const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z]+/).filter(Boolean);
-    const to = /Estimad[oa]\(?a?\)?:?\s*\*?([^*\n]{2,60}?)\*?\s+Te informamos/i.exec(flat);
-    if (to && merchant) {
-      const a = norm(to[1]), b = norm(merchant);
-      if (a.length >= 2 && b.includes(a[0]) && b.includes(a[a.length - 1])) kind = "traspaso";
-    }
+    if (mio()) { kind = "traspaso"; flow = "in"; }
     // el aviso lo manda el banco de origen; la plata llega a la cuenta de destino
     const dest = /Banco\s+(.{2,30}?)\s+Cuenta destino/i.exec(flat);
     if (dest && /copec/i.test(dest[1])) source = "Copec Pay";
+  } else if (kind === "gasto" && /transferencia|transferiste/i.test(subject + " " + plano.slice(0, 600)) && !/compra|cargo en cuenta/i.test(subject)) {
+    // a una cuenta propia o a la corredora: sale del banco, pero la plata sigue siendo suya
+    if (mio() || INVERSION.test(merchant)) { kind = "traspaso"; flow = "out"; }
   }
   if (kind === "otro" && amount === null) return null; // publicidad u otros avisos: no es un movimiento
   const parsed = amount !== null && amount > 0 && kind !== "otro";
   const g: Gasto = {
     date: date.toISOString(), amount, currency, kind, merchant: merchant || subject.slice(0, 60),
-    category: category(merchant + " " + subject, kind, flat), source, card, subject,
+    category: category(merchant + " " + subject, kind, flat), source, card, subject, ...(flow ? { flow } : {}),
     parsed, mailId: m.id, receivedAt: m.date || new Date().toISOString(),
   };
-  if (!parsed) g.raw = mask(flat.slice(0, 600)); // para poder ajustar las reglas si un formato no se reconoce
+  // para poder ajustar las reglas si un formato no se reconoce, o si una transferencia quedó sin nombre
+  if (!parsed) g.raw = mask(flat.slice(0, 600));
+  else if (!merchant && /transferencia/i.test(subject)) g.raw = mask(plano.slice(Math.max(0, plano.search(/\bDestino\b/)), Math.max(0, plano.search(/\bDestino\b/)) + 400));
   return g;
 }
 

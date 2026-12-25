@@ -81,7 +81,7 @@ La sección Gastos se llena sola con los avisos de compra y transferencia que el
 3. **Secretos de la función** (Edge Functions → Secrets): `GASTOS_TOKEN` = esa llave, y `MESA_OWNER` = tu id de usuario (ya lo tienes para el chat).
 4. De vuelta en el script, ejecuta `instalar` y acepta los permisos. Queda revisando cada 10 minutos. Para traer los últimos 90 días, ejecuta `cargarHistorial`.
 
-La categoría se adivina por el comercio y se puede cambiar tocándola en la app; lo que corrijas no se vuelve a pisar. El chat de la app recibe el resumen de los últimos 3 meses y los últimos movimientos, así que le puedes preguntar por tus gastos.
+La categoría se adivina por el comercio y se puede cambiar tocándola en la app; lo que corrijas no se vuelve a pisar. La app aprende de esas correcciones: las aplica a los demás cobros del mismo comercio (`gxAprende` en `index.html`), y en las suscripciones solo si el monto es parecido. El chat de la app recibe el resumen de los últimos 3 meses y los últimos movimientos, así que le puedes preguntar por tus gastos.
 
 ## Movimiento (GSAP y Lenis)
 

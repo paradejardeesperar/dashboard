@@ -2266,7 +2266,7 @@ function renderWatch(){
 
 var RAF=0;
 /* lo que la capa viva (vivo/vivo.js: cielo, barra de agua, fichas, meta, mareas, buscador) usa de la app */
-window.LAB={S:S,totals:totals,uf:ufValue,gxName:gxName,holdValue:holdValue,fxRate:fxRate,closesOf:closesOf,annualVol:annualVol,dailyVol:dailyVol,chat:function(t){ chatOpen(t); },num:num,
+window.LAB={S:S,totals:totals,uf:ufValue,gxName:gxName,gxAprende:gxAprende,gxCat:gxCat,holdValue:holdValue,fxRate:fxRate,closesOf:closesOf,annualVol:annualVol,dailyVol:dailyVol,chat:function(t){ chatOpen(t); },num:num,
   clp:clp,usd:usd,pct:pct,coin:coin,el:el,clear:clear,dstr:dstr,acctClp:acctClp,clpToday:clpToday,isUf:isUf,dailyEarn:dailyEarn,
   lugar:lugar,logoColor:logoColor,vivid:vivid,latestGuide:latestGuide,G_ROLE:function(k){ return G_ROLE[k]; },show:function(v){ show(v); },
   sel:function(tk){ SEL.tk=tk; renderAll(); },pop:popMenu,popc:popClose,toast:toast,info:openModal,precios:function(ya){ return pricesTick(true,ya); },tkText:tkText,ny:nyNow,posMet:function(){ return POS.met; },pick:function(){ sfxPick(); },tick:function(){ sfxTick(); },open:function(){ sfxOpen(); },
@@ -2688,14 +2688,42 @@ var GX_I={"Supermercado":"M3 4h2l2.200 11h10.300l2-8H6.300M9 19.500h.01M16 19.50
   "Transferencias":"M4 9h14l-3.500-3.500M20 15H6l3.500 3.500","Inversión":"M4 19h16M6 15.500l4-4 3 3 5.500-6M18.500 8.500H15M18.500 8.500V12","Otros":"M6 12h.01M12 12h.01M18 12h.01","Ingresos":"M12 4.500v13M6.500 12l5.500 5.500L17.500 12"};
 function gxIcon(c){ var v=svgEl("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"1.9","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}); v.appendChild(svgEl("path",{d:GX_I[c]||GX_I.Otros})); var n=el("i",{class:"gxi"},[v]); n.style.setProperty("--c",GX_C[c]||GX_C.Otros); return n; }
 /* el banco manda los comercios cortados y con prefijos: MERPAGO*MERCADOLI → Mercado Libre */
-var GX_N=[[/^mercadoli/i,"Mercado Libre"],[/^playstation/i,"PlayStation"],[/^netflix/i,"Netflix"],[/^spotify/i,"Spotify"],[/^uber ?eats/i,"Uber Eats"],[/^uber/i,"Uber"],[/^rappi/i,"Rappi"],[/^pedidosya/i,"PedidosYa"],[/^apple/i,"Apple"],[/^google/i,"Google"],[/^racional$/i,"Racional"]];
+var GX_N=[[/^mercado ?li/i,"Mercado Libre"],[/^cruz ?verde/i,"Cruz Verde"],[/^playstation/i,"PlayStation"],[/^netflix/i,"Netflix"],[/^spotify/i,"Spotify"],[/^uber ?eats/i,"Uber Eats"],[/^uber/i,"Uber"],[/^rappi/i,"Rappi"],[/^pedidosya/i,"PedidosYa"],[/^apple/i,"Apple"],[/^google/i,"Google"],[/^racional$/i,"Racional"]];
 function gxName(g){ var m=String(g.merchant||g.subject||"Movimiento").replace(/^(merpago|mercadopago|payu|sumup|khipu|flow|paypal|dlo?|tbk)\s*\*\s*/i,"").trim(); for(var i=0;i<GX_N.length;i++) if(GX_N[i][0].test(m)) return GX_N[i][1];
   return m===m.toUpperCase()&&/[A-Z]{4}/.test(m)?m.toLowerCase().replace(/(^|[\s\-.&])([a-záéíóúñ])/g,function(a,b,c){ return b+c.toUpperCase(); }):m; }
 function gxDay(d){ var h=new Date(), a=new Date(h.getFullYear(),h.getMonth(),h.getDate()), b=new Date(d.getFullYear(),d.getMonth(),d.getDate()), n=Math.round((a-b)/864e5); return n===0?"Hoy":n===1?"Ayer":(function(t){ return t.charAt(0).toUpperCase()+t.slice(1); })(d.toLocaleDateString("es-CL",{weekday:"long",day:"numeric"})); }
-function gxSave(g,cat){ var d={}; for(var k in g){ if(k!=="__id"&&Object.prototype.hasOwnProperty.call(g,k)) d[k]=g[k]; } d.category=cat; d.catByUser=true; return S.db.collection("gastos").doc(g.__id).set(d); }
-/* al cambiar una categoría, ofrece lo mismo para los demás movimientos de ese comercio */
-function gxCat(g,cat){ if(!S.db) return; gxSave(g,cat); sfxPick(); var nm=gxName(g), ot=S.gastos.filter(function(x){ return x.__id!==g.__id&&x.kind===g.kind&&gxName(x)===nm&&(x.category||"Otros")!==cat; });
-  if(ot.length) toast(nm+" ahora es "+cat+".","Cambiar "+(ot.length===1?"el otro":"los otros "+ot.length),function(){ ot.forEach(function(x){ gxSave(x,cat); }); toast("Listo, "+ot.length+(ot.length===1?" movimiento cambiado.":" movimientos cambiados.")); }); }
+function gxSave(g,cat){ var d={}; for(var k in g){ if(k.charAt(0)!=="_"&&Object.prototype.hasOwnProperty.call(g,k)) d[k]=g[k]; } d.category=cat; d.catByUser=true; return S.db.collection("gastos").doc(g.__id).set(d); }
+/* ── aprende la categoría ── lo que corrige el usuario manda; de ahí salen las reglas para el resto. No se guarda nada aparte:
+   se calcula al leer los movimientos, así que también arregla los antiguos y deshacer una corrección deshace la regla. */
+var GX_R=[["Delivery",/^ubereats|rappi|pedidosya|didifood|cornershop/],["Suscripciones",/netflix|spotify|disneyplus|hbomax|primevideo|youtube|applecom|icloud|googleone|chatgpt|openai|anthropic|claudeai|canva|crunchyroll|duolingo|psplus|playstationplus|gamepass|smartfit/],
+  ["Supermercado",/^(hiper)?lider|jumbo|unimarc|santaisabel|tottus|acuenta|okmarket|^oxxo|mayorista10|^alvi/],["Salud",/cruzverde|salcobrand|ahumada|farmacia|drsimi|clinica|dental|laboratorio|integramedica|redsalud/],
+  ["Transporte",/^uber|cabify|^didi|redmovilidad|cargabip|turbus|pullman|^latam|skyairline|jetsmart|autopista|costaneranorte|vespucio|estacionamiento|parking/],["Combustible",/^copec|^shell|aramco|petrobras|terpel/],
+  ["Restaurantes",/starbucks|mcdonald|burgerking|^kfc|dominos|papajohn|sushi|pizza|juanmaestro|doggis|tarragona|restaurant|restoran|cafeteria|juanvaldez|dunkin/],["Servicios y cuentas",/^enel|aguasandinas|^esval|metrogas|abastible|lipigas|^entel|^movistar|^clarochile|^wom|^vtr|^gtd|gastoscomunes/],
+  ["Entretenimiento",/playstation|^steam|nintendo|^xbox|epicgames|cinemark|cineplanet|cinepolis|hoyts|ticketmaster|puntoticket|passline/],["Educación",/universidad|^duoc|inacap|udemy|coursera|libreria/],
+  ["Compras",/mercadoli|falabella|^paris|ripley|^hites|lapolar|aliexpress|^temu|shein|amazon|sodimac|^easy|^ikea|pcfactory|spdigital|decathlon/]];
+function gxLlave(g){ return gxName(g).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,""); }
+function gxLejos(a,b){ a=num(a.amount); b=num(b.amount); return a>0&&b>0?Math.abs(Math.log(a/b)):9; }
+function gxRegla(g){ var c=g.category||"Otros", tr=/transfer/i.test(g.subject||"");
+  if(c==="Transferencias"&&!tr) c="Otros"; if(c!=="Otros") return c;
+  var k=gxLlave(g); for(var i=0;i<GX_R.length;i++) if(GX_R[i][1].test(k)) return GX_R[i][0];
+  return /^(merpago|mercadopago)\s*\*/i.test(g.merchant||"")?"Compras":c; }
+function gxAprende(rows){ var ej={}, por={};
+  rows=rows.map(function(g){ var o={}; for(var k in g) if(k!=="_por"&&k!=="_base") o[k]=g[k]; if("_base" in g) o.category=g._base; return o; });
+  rows.forEach(function(g){ if(g.kind!=="gasto"||!g.parsed) return; var k=gxLlave(g); (por[k]||(por[k]=[])).push(g); if(g.catByUser) (ej[k]||(ej[k]=[])).push(g); });
+  rows.forEach(function(g){ if(g.kind!=="gasto"||!g.parsed||g.catByUser) return; var k=gxLlave(g), e=ej[k], b=gxRegla(g), c=b, q="";
+    /* a una persona se le transfiere por cosas distintas: ahí se piden dos correcciones iguales */
+    if(e&&/transfer/i.test(g.subject||"")){ var n={}; e.forEach(function(x){ n[x.category]=(n[x.category]||0)+1; }); e=e.filter(function(x){ return n[x.category]>1; }); }
+    if(e&&e.length){ var m=e.slice().sort(function(x,y){ return gxLejos(g,x)-gxLejos(g,y)||String(y.date).localeCompare(String(x.date)); })[0];
+      /* una suscripción cobra casi siempre lo mismo: otro monto en ese comercio es una compra */
+      if(m.category!=="Suscripciones"||gxLejos(g,m)<.35||b==="Otros"){ c=m.category; q="Así lo corregiste antes"; } }
+    if(!q&&(b==="Otros"||b==="Entretenimiento")&&!/transfer/i.test(g.subject||"")&&por[k].some(function(x){ var d=Math.abs(new Date(x.date)-new Date(g.date))/864e5; return x!==g&&d>=26&&d<=35&&gxLejos(x,g)<.06; })
+      &&!por[k].some(function(x){ var d=Math.abs(new Date(x.date)-new Date(g.date))/864e5; return x!==g&&d<20&&gxLejos(x,g)<.06; })){ c="Suscripciones"; q="Se repite cada mes por el mismo monto"; }
+    if(c!==(g.category||"Otros")||q){ g._base=g.category; g.category=c; g._por=q; } });
+  return rows; }
+/* al corregir, los demás de ese comercio se ajustan solos; si alguno queda distinto (otro monto o ya corregido), ofrece cambiarlo */
+function gxCat(g,cat){ if(!S.db) return; gxSave(g,cat); sfxPick(); var nm=gxName(g), tr=/transfer/i.test(g.subject||"");
+  var ot=gxAprende(S.gastos.map(function(x){ if(x.__id!==g.__id) return x; var y={}; for(var k in x) if(k.charAt(0)!=="_"||k==="__id") y[k]=x[k]; y.category=cat; y.catByUser=true; return y; })).filter(function(x){ return x.__id!==g.__id&&x.kind===g.kind&&gxName(x)===nm&&(x.category||"Otros")!==cat; });
+  toast(tr||g.kind!=="gasto"?nm+" ahora es "+cat+".":"Aprendido: "+nm+" va en "+cat+".",ot.length?"Cambiar "+(ot.length===1?"el otro":"los otros "+ot.length):null,function(){ ot.forEach(function(x){ gxSave(x,cat); }); toast("Listo, "+ot.length+(ot.length===1?" movimiento cambiado.":" movimientos cambiados.")); }); }
 function renderGastos(){
   var box=document.getElementById("gastos"); if(!box) return;
   var bbox=document.getElementById("gxBank"), lbox=document.getElementById("gxList"), cnt=document.getElementById("gxCount"), ph=document.getElementById("phGastos");
@@ -2785,7 +2813,7 @@ function renderGastos(){
     d.appendChild(sm);
     d.addEventListener("toggle",function(){ if(!d.open||d._ok) return; d._ok=1;
       var sel=el("select",{"aria-label":"Categoría"}); GX_CATS.forEach(function(c){ var o=el("option",{value:c,text:c}); if(c===(g.category||"Otros")) o.selected=true; sel.appendChild(o); }); sel.onchange=function(){ gxCat(g,sel.value); };
-      var kv=el("div",{class:"gxdt"}); [["Categoría",sel],["Cuándo",isNaN(dt)?null:dt.toLocaleDateString("es-CL",{day:"numeric",month:"long"})+", "+dt.toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit",hour12:false})],["Desde",[g.source,g.card?"tarjeta "+g.card:""].filter(Boolean).join(", ")],["En el banco",g.merchant&&gxName(g)!==g.merchant?g.merchant:null],["Tipo",g.kind==="traspaso"?(g.category==="Inversión"?"Inversión, no cuenta como gasto":"Entre tus cuentas, no cuenta como gasto"):null]].forEach(function(x){ if(x[1]) kv.appendChild(el("div",{},[el("span",{text:x[0]}),typeof x[1]==="string"?el("b",{text:x[1]}):x[1]])); }); d.appendChild(kv); });
+      var kv=el("div",{class:"gxdt"}); [["Categoría",sel],["Por qué",g._por||null],["Cuándo",isNaN(dt)?null:dt.toLocaleDateString("es-CL",{day:"numeric",month:"long"})+", "+dt.toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit",hour12:false})],["Desde",[g.source,g.card?"tarjeta "+g.card:""].filter(Boolean).join(", ")],["En el banco",g.merchant&&gxName(g)!==g.merchant?g.merchant:null],["Tipo",g.kind==="traspaso"?(g.category==="Inversión"?"Inversión, no cuenta como gasto":"Entre tus cuentas, no cuenta como gasto"):null]].forEach(function(x){ if(x[1]) kv.appendChild(el("div",{},[el("span",{text:x[0]}),typeof x[1]==="string"?el("b",{text:x[1]}):x[1]])); }); d.appendChild(kv); });
     ul.appendChild(d);
   });
   if(!flt.length) ul.appendChild(el("p",{class:"empty",text:"Sin movimientos este mes."}));
@@ -4133,7 +4161,7 @@ function docData(d){
     var m={}; r.forEach(function(o){ var k=String(o.ticker||o.__id||"").toUpperCase(); if(k) m[k]=o; });
     S.sectors=m;
   });
-  sub("gastos", function(r){ S.gastos = r; });
+  sub("gastos", function(r){ S.gastos = gxAprende(r); });
   sub("congress", function(r){ S.congress = r; });
   sub("picks", function(r){ S.picks = r; });
   sub("guides", function(r){ S.guides = r; });
@@ -4160,7 +4188,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v90";
+var APPV = "v91";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

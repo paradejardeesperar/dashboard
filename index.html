@@ -1235,6 +1235,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     <p class="ajn" id="motHint" hidden></p>
     <div class="ajr"><span id="sndL">Sonido</span><button class="sw nz" id="stSnd" type="button" role="switch" aria-checked="false" aria-labelledby="sndL"><i></i></button></div>
     <p class="ajn" id="sndN" hidden>En el iPhone suena aunque esté en silencio y pausa la música de otras apps.</p>
+    <div id="musica"></div>
   </div>
 
   <h3 class="ajt">Tu cartera</h3>
@@ -3400,7 +3401,7 @@ function setSnd(on){
     var b=document.getElementById(id);
     if(b) b.setAttribute("aria-checked",SND.on?"true":"false"); var sn=document.getElementById("sndN"); if(sn) sn.hidden=!SND.on;
   });
-  if(!SND.on){ stopMusic(); audioSession(false); }
+  if(!SND.on){ stopMusic(); audioSession(false); if(window.MUSICA&&MUSICA.activa()) MUSICA.sesion(); }
 }
 
 /* ───────── navegación ───────── */
@@ -3871,7 +3872,7 @@ function loadClose(){
       MOTION.count("total",TOTN,t.all,clp,{from:0,duration:2.2,delay:0.1,ease:"power3.out",blur:7});
     MOTION.enter(document.getElementById("v-"+CURV),0);
   }
-  if(SND.on){ fanfare(); startMusic(12000); }
+  if(SND.on&&!(window.MUSICA&&MUSICA.activa())){ fanfare(); startMusic(12000); } /* con canción propia, la melodía de entrada sobra */
   if(window.LABO) LABO();
 }
 (function(){
@@ -4137,12 +4138,13 @@ function docData(d){
 <script src="vivo/compras.js"></script>
 <script src="vivo/seguir.js"></script>
 <script src="vivo/radar.js"></script>
+<script src="vivo/musica.js"></script>
 <script>
 /* app instalable: guarda la pagina para abrir sin conexion.
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v87";
+var APPV = "v88";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

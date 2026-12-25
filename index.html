@@ -1517,11 +1517,25 @@ function acctClp(a){
 function clpAccrued(a){
   var bal=num(a.balanceClp), tiers=Array.isArray(a.tiers)?a.tiers:[];
   if(!isFinite(bal) || !a.balanceSince) return 0;
-  return accruedOver(bal, tiers, a.minBalanceClp, daysSince(a.balanceSince));
+  /* por tramos: cada movimiento cambia el saldo que gana interés desde ese día */
+  var q=daysSince(a.balanceSince), b=bal, g=0;
+  clpMovs(a).forEach(function(m){ var d=Math.min(q,daysSince(m.d)), i=accruedOver(b,tiers,a.minBalanceClp,q-d); g+=i; b+=i+m.v; q=d; });
+  return g + accruedOver(b, tiers, a.minBalanceClp, q);
 }
+/* Copec Pay: los avisos del correo (carga bip!, compras, traspasos) posteriores al saldo anotado mueven la cuenta.
+   balanceAt es la hora en que se anotó; sin ella se cuenta desde el día siguiente, para no restar dos veces */
+function clpMovs(a){
+  if(!/copec/i.test(String(a.name||""))||!a.balanceSince) return [];
+  var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(a.balanceSince)), t0=a.balanceAt?new Date(a.balanceAt).getTime():m?new Date(+m[1],+m[2]-1,+m[3]+1).getTime():NaN, out=[];
+  if(isNaN(t0)) return out;
+  S.gastos.forEach(function(g){ if(!g.parsed||g.source!=="Copec Pay") return; var d=new Date(g.date), v=gxAmt(g); if(!(d.getTime()>=t0)||!isFinite(v)) return;
+    if(g.kind==="gasto"||(g.kind==="traspaso"&&g.flow==="out")) out.push({d:d,v:-v}); else if(g.kind==="ingreso"||(g.kind==="traspaso"&&g.flow==="in")) out.push({d:d,v:v}); });
+  return out.sort(function(x,y){ return x.d-y.d; });
+}
+function clpMoved(a){ return clpMovs(a).reduce(function(s,m){ return s+m.v; },0); }
 function clpToday(a){
   var bal=num(a.balanceClp); if(!isFinite(bal)) return NaN;
-  return bal + clpAccrued(a);
+  return bal + clpAccrued(a) + clpMoved(a);
 }
 function daysBetween(a,b){
   if(!a||!b) return 0;
@@ -1774,7 +1788,9 @@ function clpCard(a){
     if(dd0>0) parts.push("Saldo registrado el "+dstr(a.balanceSince)+": "+clp(base)+". Ganado desde entonces ("+dd0+
       (dd0===1?" día":" días")+"): "+clp(clpAccrued(a))+". El saldo de la tarjeta ya lo incluye y sube solo cada día.");
   }
-  parts.push("Cuando muevas plata de la cuenta, actualiza el saldo en Ajustes con el de la app: el conteo parte de nuevo desde ese día.");
+  var mv=clpMovs(a), mt=clpMoved(a);
+  if(/copec/i.test(nm)) parts.push((mv.length?"Desde que anotaste el saldo hubo "+mv.length+(mv.length===1?" movimiento":" movimientos")+" por "+(mt>=0?"+":"−")+clp(Math.abs(mt))+(mv.length===1?", ya incluido. ":", ya incluidos. "):"")+"Las cargas bip! y los demás avisos de Copec Pay que llegan a tu correo se aplican solos. Si no calza con la app de Copec, corrige el saldo en Ajustes.");
+  else parts.push("Cuando muevas plata de la cuenta, actualiza el saldo en Ajustes con el de la app: el conteo parte de nuevo desde ese día.");
   parts.push("Los montos de hoy, 30 días y 12 meses son una estimación con capitalización diaria sobre el saldo de hoy, "+
              "usando la tasa y los tramos que registraste. No reemplaza la cartola de la cuenta.");
   parts.push("Si el saldo baja del mínimo exigido, el cálculo deja de devengar ese día, igual que la cuenta real.");
@@ -3996,12 +4012,12 @@ document.getElementById("fAcc").addEventListener("submit",function(e){
     if(isFinite(t1)&&t1>0){ tiers.push({upTo:t1,rate:r1/100}); tiers.push({upTo:null,rate:(isFinite(r2)?r2:r1)/100}); }
     else tiers.push({upTo:null,rate:r1/100});
     doc={ name:name, unit:"clp", balanceClp:bal, minBalanceClp:isFinite(minB)?minB:0,
-          tiers:tiers, balanceSince:since, addedAt:new Date().toISOString() };
+          tiers:tiers, balanceSince:since, balanceAt:since===today?now.toISOString():null, addedAt:new Date().toISOString() };
   }
   if(ED.a){ /* editar: lo que no cambió queda como estaba; un saldo nuevo empieza a contar hoy */
     var o=ED.a.a, v0=ED.a.v, v1=aVals(), ig=function(i){ return v0[i]===v1[i]; }; id=o.__id;
     if(ig(1)){ for(var k in o) if(k!=="__id"&&!(k in doc)) doc[k]=o[k]; if(o.addedAt) doc.addedAt=o.addedAt;
-      if(ig(2)&&ig(4)) ["balanceUf","ufAtStart","balanceClp","balanceSince"].forEach(function(k){ if(k in o) doc[k]=o[k]; }); else if(ig(4)) doc.balanceSince=today;
+      if(ig(2)&&ig(4)) { ["balanceUf","ufAtStart","balanceClp","balanceSince"].forEach(function(k){ if(k in o) doc[k]=o[k]; }); if(unit==="clp") doc.balanceAt=o.balanceAt||null; } else if(ig(4)){ doc.balanceSince=today; if(unit==="clp") doc.balanceAt=now.toISOString(); }
       if(unit==="uf"?ig(3):(ig(3)&&ig(7)&&ig(8))) ["rate","tiers"].forEach(function(k){ if(k in o) doc[k]=o[k]; }); } }
   S.db.collection("accounts").doc(id).set(doc)
    .then(function(){ e.target.reset(); document.getElementById("aMin").value="0"; syncUnit(); abreForm("fAcc",false); toast(name+(ED.a?" quedó al día.":" se guardó.")); ED.a=null; })
@@ -4144,7 +4160,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v89";
+var APPV = "v90";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

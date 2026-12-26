@@ -748,6 +748,8 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     .prow:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
     .prow.on{background:color-mix(in srgb,var(--accent) 13%,transparent)}
     .prow:last-child{border-bottom:0}
+    /* la fila encendida sigue la curva de la tarjeta */
+    .pos .prow:first-child{border-radius:17px 17px 0 0} .pos .prow:last-child{border-radius:0 0 17px 17px} .pos .prow:only-child{border-radius:17px}
     .posw .detail{margin:14px 14px 4px}
     /* en pantalla ancha las posiciones se reparten en dos columnas dentro de la tarjeta */
     @media(min-width:900px){
@@ -757,6 +759,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
       .pos .prow:nth-child(odd){border-right:1px solid var(--line)}
       .pos .prow:last-child{border-bottom:0}
       .pos .prow:last-child:nth-child(odd){border-right:0}
+      .pos .prow:first-child{border-radius:17px 0 0 0} .pos .prow:nth-child(2){border-top-right-radius:17px} .pos .prow:last-child:nth-child(even){border-bottom-left-radius:0} .pos .prow:last-child:nth-child(odd){border-bottom-right-radius:0} .pos .prow:nth-last-child(2):nth-child(odd){border-bottom-left-radius:17px}
       .pos .prow:nth-last-child(2):nth-child(odd){border-bottom:0}
     }
     .tk{display:flex;align-items:baseline;gap:8px}
@@ -4188,7 +4191,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v91";
+var APPV = "v92";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

@@ -213,10 +213,10 @@ html.pegada:not(.cuento):not(.simula) .lpega{transform:none;visibility:visible;t
 /* ── la barra es agua ── */
 html.lab nav{background:none!important;border-top:0;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #marea{position:absolute;left:0;top:-24px;width:100%;height:calc(100% + 24px);z-index:0;pointer-events:none}
-.hielo{position:absolute;left:0;right:0;top:-5px;bottom:0;z-index:0;pointer-events:none;-webkit-backdrop-filter:blur(22px) saturate(1.45) brightness(1.3);backdrop-filter:blur(22px) saturate(1.45) brightness(1.3);
+.hielo{position:absolute;left:0;right:0;top:-5px;bottom:0;z-index:0;pointer-events:none;-webkit-backdrop-filter:blur(11px) saturate(1.6) brightness(1.18);backdrop-filter:blur(11px) saturate(1.6) brightness(1.18);
   -webkit-mask:linear-gradient(transparent,#000 8px);mask:linear-gradient(transparent,#000 8px)} .hielo[hidden]{display:none}
 /* Chrome desenfoca a medias junto al borde de la pantalla, más mientras mayor es el radio: tres pasadas chicas lo resuelven */
-.hielo.capa{-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)} .hielo.capa.fin{-webkit-backdrop-filter:blur(10px) saturate(1.45) brightness(1.3);backdrop-filter:blur(10px) saturate(1.45) brightness(1.3)}
+.hielo.capa{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)} .hielo.capa.fin{-webkit-backdrop-filter:blur(6px) saturate(1.6) brightness(1.18);backdrop-filter:blur(6px) saturate(1.6) brightness(1.18)}
 html.lab .navind{display:none}
 html.lab nav button{color:color-mix(in srgb,var(--tx) 84%,transparent)}
 html.lab nav button[aria-current="true"]{color:var(--tx)} html.lab nav button[aria-current="true"] span{color:var(--tx)}
@@ -319,8 +319,6 @@ nav .g-lin{stroke-dasharray:1.001}
 .ges .g-bil{animation:g-billete .86s cubic-bezier(.3,1.3,.4,1)} .ges .g-tap{transform-origin:0 100%;animation:g-tapa .86s cubic-bezier(.3,1.3,.4,1)} .ges .g-bro{animation:g-broche .5s ease-out}
 @keyframes g-billete{0%{transform:translateY(5px);opacity:0}35%,72%{transform:translateY(-1.6px);opacity:1}100%{transform:translateY(5px);opacity:0}} @keyframes g-tapa{35%,72%{transform:rotate(-7deg)}} @keyframes g-broche{45%{transform:translateX(2.2px)}}
 @media(hover:hover) and (pointer:fine){ html.lab nav button:hover{color:var(--tx)} html.lab nav button:not([aria-current="true"]):hover svg{transform:scale(1.12)} html.lab nav button:active svg{transform:scale(.92);transition-duration:.1s} }
-/* en computador el contenido se hunde en el agua: Chrome no alcanza a desenfocar los últimos píxeles de la pantalla */
-html.fino main>.view{-webkit-mask-image:linear-gradient(#000 calc(100% - 82px),rgba(0,0,0,.45) calc(100% - 62px),rgba(0,0,0,.1) calc(100% - 42px),transparent calc(100% - 24px));mask-image:linear-gradient(#000 calc(100% - 82px),rgba(0,0,0,.45) calc(100% - 62px),rgba(0,0,0,.1) calc(100% - 42px),transparent calc(100% - 24px))}
 /* Ajustes: noche lisa, sin foto */
 html.lab.pager main>#v-ajustes,html.lab.pager[data-theme] main>#v-ajustes{background:radial-gradient(120% 60% at 50% 0,color-mix(in srgb,#6a4bd0 34%,transparent),transparent 72%),var(--bg)}
 
@@ -369,7 +367,7 @@ html.lab .setfab[aria-pressed="true"]{background:color-mix(in srgb,var(--panel2)
 /* franja de iOS 26 bajo la barra: mismo color que el fondo del mar. Solo en html: body va transparente porque
    el cielo vive detrás (z-index negativo) y un fondo ahí lo tapa entero */
 html.hueco{--navpad:4px;--sab:0px} html.hueco{background:var(--hondo,var(--bg))!important} html.hueco body{background:none!important}
-html.hueco nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:34px;z-index:0;pointer-events:none;background:linear-gradient(transparent,var(--hondo,var(--bg)))}
+html.hueco nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:14px;z-index:0;pointer-events:none;background:linear-gradient(transparent,var(--hondo,var(--bg)))}
 /* en la app instalada la página mide lo que la pantalla: con contenido más alto, iOS suele devolver la ventana completa */
 html.pager.alta,html.pager.alta body{height:var(--alto)!important}
 /* arriba no hay banda: la barra al bajar ya trae su propio fondo, y en reposo manda el cielo */

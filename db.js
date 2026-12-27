@@ -12,11 +12,11 @@
 (function(){
 "use strict";
 var CFG = window.MESA_CONFIG || {};
-var CACHE_KEY = "mesa_cache_v1";
+var CACHE_KEY = "mesa_cache_v1", AUTH_KEY = "mesa_auth";
 var sb = null;
 if (window.supabase && CFG.url && CFG.anonKey) {
   sb = window.supabase.createClient(CFG.url, CFG.anonKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "mesa_auth" }
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: AUTH_KEY }
   });
 }
 
@@ -45,11 +45,22 @@ function emitAll(){ var seen = {}; Object.keys(C).concat(Object.keys(colSubs)).f
 function whenReady(){ return ready ? Promise.resolve() : new Promise(function(r){ readyWaiters.push(r); }); }
 function markReady(){ if (ready) return; ready = true; readyWaiters.splice(0).forEach(function(r){ r(); }); }
 
-function saveCache(){ try{ localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), c: C })); }catch(e){} }
-function loadCache(){
-  try{ var v = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if (v && v.c) { C = v.c; return true; } }catch(e){}
+/* visto: la ultima vez que los datos vinieron del servidor (no la ultima vez que se guardo la copia) */
+var visto = 0;
+function saveCache(){ try{ localStorage.setItem(CACHE_KEY, JSON.stringify({ t: visto || Date.now(), u: uid, c: C })); }catch(e){} }
+function loadCache(u){
+  try{ var v = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); if (v && v.c && (!v.u || v.u === u)) { C = v.c; visto = v.t || 0; return true; } }catch(e){}
   return false;
 }
+/* el usuario de la sesion guardada en este telefono. getSession() no sirve sin red: el permiso vence cada hora
+   y, si no puede renovarlo, tarda medio minuto y responde que no hay sesion */
+function sesionLocal(){
+  try{ var v = JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); return v && v.refresh_token && v.user && v.user.id ? v.user : null; }catch(e){ return null; }
+}
+
+/* ---------- con o sin conexion ---------- */
+var viva = false, avisada = null;
+function red(x, probando){ viva = x; var k = x + "/" + !!probando; if (avisada === k) return; avisada = k; try{ window.dispatchEvent(new CustomEvent("mesa-red", { detail: { viva: x, probando: !!probando, t: visto } })); }catch(e){} }
 
 /* ---------- red ---------- */
 var uid = null;
@@ -62,30 +73,60 @@ async function fetchAll(){
     if (r.data.length < page) break;
     from += page;
   }
-  C = out; saveCache(); emitAll(); markReady();
+  C = out; visto = Date.now(); saveCache(); emitAll(); markReady();
 }
+var oyendo = false;
 function listen(){
+  if (oyendo) return; oyendo = true;
   sb.channel("docs-" + uid)
     .on("postgres_changes", { event: "*", schema: "public", table: "docs", filter: "owner=eq." + uid }, function(p){
       var n = p.new && p.new.col ? p.new : null, o = p.old && p.old.col ? p.old : null;
+      visto = Date.now();
       if (p.eventType === "DELETE" && o) { if (C[o.col]) delete C[o.col][o.id]; saveCache(); emitCol(o.col); return; }
       if (n) { (C[n.col] = C[n.col] || {})[n.id] = n.data || {}; saveCache(); emitCol(n.col); }
     })
     .subscribe();
-  /* al volver a la app despues de un rato, traer todo de nuevo (Realtime se corta en segundo plano) */
-  document.addEventListener("visibilitychange", function(){
-    if (document.visibilityState === "visible") fetchAll().catch(function(e){ console.warn("refresco", e); });
-  });
 }
+/* sesion + datos frescos. Si falla por la red, la app sigue con la copia y lo intenta de nuevo:
+   al volver la conexion, al volver a la app y cada 15 segundos */
+var enCurso = null, otra = 0;
+function conecta(){
+  if (enCurso) return enCurso;
+  clearTimeout(otra);
+  enCurso = (async function(){
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { if (sesionLocal()) throw new Error("sin red para renovar la sesion"); s = await gate(); }
+    if (uid && uid !== s.user.id) { try { localStorage.removeItem(CACHE_KEY); } catch(e) {} C = {}; }
+    uid = s.user.id;
+    showSession(s.user.email);
+    await fetchAll();
+    red(true); listen();
+  })();
+  enCurso.then(function(){ enCurso = null; }, function(e){ enCurso = null; console.warn("sin red, uso la copia guardada", e); red(false); reintenta(); });
+  return enCurso;
+}
+function reintenta(){ clearTimeout(otra); otra = setTimeout(function(){ if (document.hidden) return; if (navigator.onLine === false) reintenta(); else conecta().catch(function(){}); }, 15000); }
+function alVolver(){ if (started && document.visibilityState === "visible" && navigator.onLine !== false) conecta().catch(function(){}); }
+/* al volver a la app despues de un rato, traer todo de nuevo (Realtime se corta en segundo plano) */
+document.addEventListener("visibilitychange", alVolver);
+window.addEventListener("online", alVolver);
+window.addEventListener("offline", function(){ if (started) { red(false); reintenta(); } });
+
+/* sin conexion no se guarda nada: mejor decirlo al tiro que mostrar un cambio que despues desaparece */
+function exigeRed(){ if (viva && navigator.onLine !== false) return; try{ window.dispatchEvent(new CustomEvent("mesa-noguardo")); }catch(e){} throw new Error("Sin conexion"); }
 async function write(col, id, data){
+  exigeRed();
+  var antes = C[col] && C[col][id];
   (C[col] = C[col] || {})[id] = data; saveCache(); emitCol(col);
   var r = await sb.from("docs").upsert({ owner: uid, col: col, id: id, data: data, updated_at: new Date().toISOString() });
-  if (r.error) { fetchAll().catch(function(){}); throw r.error; }
+  if (r.error) { if (antes) C[col][id] = antes; else delete C[col][id]; saveCache(); emitCol(col); fetchAll().catch(function(){}); throw r.error; }
 }
 async function remove(col, id){
+  exigeRed();
+  var antes = C[col] && C[col][id];
   if (C[col]) delete C[col][id]; saveCache(); emitCol(col);
   var r = await sb.from("docs").delete().eq("col", col).eq("id", id);
-  if (r.error) { fetchAll().catch(function(){}); throw r.error; }
+  if (r.error) { if (antes) { C[col][id] = antes; saveCache(); emitCol(col); } fetchAll().catch(function(){}); throw r.error; }
 }
 
 /* ---------- interfaz igual a la del artifact ---------- */
@@ -172,13 +213,17 @@ function start(){
   if (started) return started;
   started = (async function(){
     if (!sb) throw new Error("Falta config.js con la URL y la llave publica de Supabase");
-    var s = (await sb.auth.getSession()).data.session;
-    if (s && loadCache()) { uid = s.user.id; emitAll(); markReady(); }   // abre al tiro con lo guardado
-    if (!s) s = await gate();
-    uid = s.user.id;
-    showSession(s.user.email);
-    try { await fetchAll(); } catch(e) { console.warn("sin red, uso la copia guardada", e); if (loadCache()) { emitAll(); } markReady(); }
-    listen();
+    var u = sesionLocal();
+    if (!u || !loadCache(u.id)) {   // primera vez en este telefono: hay que esperar a la red
+      try { await conecta(); } catch(e) { markReady(); }
+      return DB;
+    }
+    /* con copia guardada: si lo fresco no llega en 2,5 s (o no hay red), abre con lo de la ultima sesion */
+    uid = u.id; showSession(u.email);
+    if (navigator.onLine === false) { red(false); reintenta(); }
+    else await Promise.race([conecta().catch(function(){}), new Promise(function(r){ setTimeout(r, 2500); })]);
+    if (!viva) red(false, !!enCurso);
+    emitAll(); markReady();
     return DB;
   })();
   return started;
@@ -188,7 +233,8 @@ function showSession(email){
   var b = document.getElementById("sessOut");
   if (b) b.onclick = async function(){
     try { localStorage.removeItem(CACHE_KEY); } catch(e) {}
-    try { await sb.auth.signOut(); } catch(e) {}
+    try { if (navigator.onLine !== false) await sb.auth.signOut(); } catch(e) {}
+    try { localStorage.removeItem(AUTH_KEY); } catch(e) {}   // sin red signOut no alcanza a borrarla
     location.reload();
   };
 }
@@ -267,6 +313,7 @@ function planSync(input, opt){
 async function runSync(input, opt){
   opt = opt || {};
   await start();
+  if (!viva) await conecta();   // nunca comparar contra una copia vieja
   var plan = planSync(input, opt);
   if (opt.dryRun) return { dryRun: true, plan: plan };
   for (var i = 0; i < plan.upserts.length; i++) await write("holdings", plan.upserts[i].id, plan.upserts[i].data);
@@ -299,6 +346,9 @@ window.mesaAuth = {
     return s ? s.access_token : null;
   }
 };
+
+/* estado de la conexion, para el aviso de la app */
+window.mesaRed = { estado: function(){ return { viva: viva, t: visto }; }, conecta: function(){ return conecta(); } };
 
 window.claude = window.claude || {};
 window.claude.use = function(what){

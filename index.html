@@ -574,6 +574,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     html .prow:hover{background:none}
     html .prow.on:hover{background:color-mix(in srgb,var(--accent) 13%,transparent)}
   }
+  .sinred{display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%;margin:8px auto 0;padding:6px 13px;border-radius:99px;background:color-mix(in srgb,var(--panel) 78%,transparent);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);color:var(--tx);font-size:14.5px;line-height:1.35} .sinred[hidden]{display:none} .sinred i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--warn)}
 </style>
 
 <!-- ───────────── INICIO ───────────── -->
@@ -581,6 +582,7 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
   <header class="hero">
     <div class="total num" id="total">—</div>
     <div class="dayline" id="dayLine" hidden></div>
+    <p class="sinred" id="sinred" role="status" hidden><i></i><span></span></p>
     <div class="subrow">
       <span id="fxLine">—</span>
       <span id="ufLine"></span>
@@ -4084,6 +4086,17 @@ function docData(d){
   return (v && typeof v === "object") ? v : null;
 }
 
+/* sin conexión: se ve lo de la última sesión y se dice de cuándo es */
+(function(){
+  var n=document.getElementById("sinred"), hubo=false, prim=true;
+  function cuando(t){ if(!t) return "tu última sesión"; var d=new Date(t), h=d.toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit",hour12:false}), k=gxDay(d); return k==="Hoy"?"hoy a las "+h:k==="Ayer"?"ayer a las "+h:"el "+d.toLocaleDateString("es-CL",{day:"numeric",month:"long"})+" a las "+h; }
+  function pinta(e){ n.hidden=e.viva; if(!e.viva) n.lastChild.textContent=(e.probando&&navigator.onLine!==false?"Conectando":"Sin conexión")+". Datos de "+cuando(e.t).replace(/^el /,"l "); if(!e.viva) n.lastChild.textContent=n.lastChild.textContent.replace("Datos de l ","Datos del "); }
+  window.addEventListener("mesa-red",function(ev){ var e=ev.detail; pinta(e);
+    if(!e.viva){ hubo=true; if(!prim&&!e.probando) toast("Sin conexión. Sigues viendo lo último guardado."); } else if(hubo){ hubo=false; toast("Conectado. Tus datos están al día."); pricesTick(true); } prim=false; });
+  ["online","offline"].forEach(function(k){ window.addEventListener(k,function(){ if(window.mesaRed&&!n.hidden) pinta(mesaRed.estado()); }); });
+  /* con una pausa: que quede encima del aviso que haya mostrado el botón */
+  window.addEventListener("mesa-noguardo",function(){ setTimeout(function(){ toast("Sin conexión: el cambio no se guardó."); },80); });
+})();
 (async function(){
   var db;
   try{
@@ -4187,7 +4200,7 @@ function docData(d){
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v93";
+var APPV = "v94";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){

@@ -229,8 +229,8 @@ html.abierto nav button[data-go="inicio"] .hm svg{transform:rotate(-14deg) scale
 html.labquieto .onda{display:none}
 
 /* ── abanico ── */
-.abanico{position:fixed;inset:0;z-index:49;opacity:0;pointer-events:none;transition:opacity .26s ease;background:radial-gradient(130% 78% at 50% 100%,rgba(6,9,28,.96),rgba(6,9,28,.9) 52%,rgba(6,9,28,.55))}
-.abanico.on{opacity:1;pointer-events:auto}
+.abanico{position:fixed;inset:0;z-index:49;opacity:0;visibility:hidden;pointer-events:none;contain:layout style paint;transition:opacity .2s ease-in,visibility 0s .3s;background:radial-gradient(130% 78% at 50% 100%,rgba(6,9,28,.96),rgba(6,9,28,.9) 52%,rgba(6,9,28,.55))}
+.abanico.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .24s ease-out} .abanico button{will-change:transform,opacity}
 .abanico button{position:absolute;width:92px;margin:-34px 0 0 -46px;border:0;background:none;padding:0;color:#fff;display:grid;justify-items:center;gap:7px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .abanico i{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,rgba(110,88,196,.96),rgba(38,28,84,.97));border:1px solid rgba(255,255,255,.22);transition:transform .28s cubic-bezier(.2,1.7,.4,1),background .2s ease,color .2s ease}
 .abanico svg{width:26px;height:26px} .abanico span{font-size:13.5px;font-weight:660;line-height:1.15;text-align:center;font-style:normal}

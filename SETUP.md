@@ -135,16 +135,17 @@ La app no guarda accesos de trii ni envía órdenes. Todo pasa por el conector o
 
 ## Avisos en el teléfono
 
-Avisan del día de compra, del precio de salida de la guía, de gastos fuera de lo normal, de suscripciones y, si quieres, del cierre del día. Máximo cuatro al día, nada entre las 22:30 y las 8:00, y no se repiten. **Un solo paso a mano:**
+Avisan del día de compra, del precio de salida de la guía, de gastos fuera de lo normal, de suscripciones, de una noticia que mueva la cartera y, si quieres, del cierre del día. Máximo cinco al día, nada entre las 22:30 y las 8:00, y no se repiten. **Dos pasos a mano, una sola vez:**
 
 1. En Supabase → Edge Functions → Deploy new function, ponle `mesa-avisos` (el panel la puede dejar como `mesa_avisos`: sirven los dos), pega `supabase/functions/mesa-avisos/index.ts`, despliega y apaga **Verify JWT**. No hay secretos nuevos: usa `MESA_OWNER`, que ya existe, y calcula la clave de los avisos a partir de la service role key.
+2. En Supabase → SQL Editor, pega `supabase/reloj.sql` y toca Run. Es el reloj: la base llama a la función cada 10 minutos. Si no está, los avisos no llegan solos.
 
 Después, en cada equipo: Ajustes → Avisos → Activar. En iPhone hace falta iOS 16.4 o más nuevo y abrir la app desde la pantalla de inicio.
 
 Quién hace qué:
 
-- `.github/workflows/avisos.yml` llama a la función cada 20 minutos en horario útil, sin secretos ni datos. GitHub puede atrasarse unos minutos, y apaga las tareas programadas si el repositorio pasa 60 días sin cambios.
-- `mesa-avisos` lee posiciones, precios, guía, plan de compras, gastos y suscripciones. **Solo escribe en la colección `avisos`**: el documento `estado` (qué se envió, para no repetir) y borra equipos que ya no existen.
+- `supabase/reloj.sql` (pg_cron) llama a la función cada 10 minutos. `.github/workflows/avisos.yml` queda de respaldo, sin secretos ni datos. GitHub puede atrasarse unos minutos, y apaga las tareas programadas si el repositorio pasa 60 días sin cambios.
+- `mesa-avisos` lee posiciones, precios, guía, plan de compras, gastos, suscripciones y el reporte. **Solo escribe en `quotes`** (precios, con la bolsa abierta y hasta el cierre) **y en `avisos`**: el documento `estado` (qué se envió, para no repetir) y borra equipos que ya no existen.
 - La app escribe en `avisos` un documento por equipo (`d_…`) con la dirección que entrega el teléfono y tus preferencias.
 - El contenido viaja cifrado de punta a punta (RFC 8291): Apple o Google lo entregan sin poder leerlo. La función solo acepta direcciones de Apple, Google, Mozilla y Microsoft.
 - La función es pública, pero no recibe datos, no devuelve nada tuyo y no se puede usar para mandar avisos a gusto. El aviso de prueba exige tu sesión.

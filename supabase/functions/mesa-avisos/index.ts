@@ -1,6 +1,7 @@
 // Mesa · avisos en el teléfono (Web Push)
-// Supabase Edge Function (Deno). La llama GitHub Actions cada 20 minutos (.github/workflows/avisos.yml): mira tus
-// datos y, si hay algo que valga la pena, manda un aviso a los equipos donde los activaste en Ajustes → Avisos.
+// Supabase Edge Function (Deno). La llama el reloj de la propia base (pg_cron, ver supabase/reloj.sql) cada 10 minutos: pone los
+// precios al día mientras la bolsa está abierta, mira tus datos y, si hay algo que valga la pena, manda un aviso a los equipos
+// donde los activaste en Ajustes → Avisos. GitHub Actions queda de respaldo: sus horarios se atrasan o no corren.
 //
 // No necesita secretos nuevos. Usa los que ya existen:
 //   MESA_OWNER                 tu id de usuario de Supabase
@@ -13,7 +14,7 @@
 //   POST                    hace la revisión. Es pública, pero no recibe nada, no devuelve datos y no repite avisos
 //   POST {prueba:true,id}   con tu sesión: manda un aviso de prueba a ese equipo
 //
-// Lee posiciones, precios, guía, plan de compras, gastos y suscripciones. Solo escribe en la colección "avisos".
+// Lee posiciones, precios, guía, plan de compras, gastos, suscripciones y el reporte. Solo escribe en "avisos" y "quotes" (precios).
 // No opera, no mueve dinero y no se conecta a ningún bróker.
 
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
@@ -21,12 +22,12 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 type Dic = Record<string, any>;
 type Fila = { col: string; id: string; data: Dic };
 type Aviso = { k: string; tipo: Tipo; t: string; b: string; bo: string; v: string; tk?: string; desde?: number; cruce?: Record<string, string> };
-type Tipo = "compra" | "salida" | "gasto" | "suscr" | "cierre";
+type Tipo = "compra" | "salida" | "gasto" | "suscr" | "cierre" | "noticia";
 
 const APP = "https://paradejardeesperar.github.io/dashboard/";
 const ORIGENES = ["https://paradejardeesperar.github.io", "http://localhost:8080", "http://127.0.0.1:8080"];
 const CADA_MS = 4 * 60_000; // si otra revisión partió hace menos de esto, no repite
-const MAX_DIA = 4;
+const MAX_DIA = 5;
 const H36 = 36 * 3600_000;
 
 /* ───────── bytes ───────── */
@@ -236,11 +237,23 @@ function avisaSuscr(d: Datos, subs: Record<string, Dic>): Aviso[] {
   return av;
 }
 
+/* la bolsa cierra a las 13:00 la víspera del 4 de julio, en Nochebuena y el viernes de Acción de Gracias */
+function cierreDe(f: string): number { const [, m, n] = f.split("-").map(Number), w = dia(f).getUTCDay(); return (m === 7 && n === 3) || (m === 12 && n === 24) || (m === 11 && w === 5 && n >= 23 && n <= 29) ? 780 : 960; }
+const abre = (f: string) => dia(f).getUTCDay() % 6 !== 0 && !feriados(+f.slice(0, 4)).has(f);
+
+/* una noticia que mueve la cartera: la escribe la tarea del reporte, solo cuando de verdad pesa */
+function avisaNoticia(d: Datos): Aviso[] {
+  const b = lee(d.filas).uno("market", "brief"), a = b?.alerta, at = Date.parse(b?.asof ?? ""); if (!a || typeof a.t !== "string" || !a.t.trim() || !(d.ahora - at >= -6e5 && d.ahora - at < 10 * 3600_000)) return [];
+  const t = a.t.trim().slice(0, 80), c = String(a.b ?? "").trim().slice(0, 200) || "Toca para leer el reporte.";
+  return [{ k: "noticia:" + llave(t).slice(0, 60), tipo: "noticia", t, b: c, bo: c, v: "mercado" }];
+}
+
 function avisaCierre(d: Datos): Aviso[] {
-  const { col, uno, fx } = lee(d.filas), n = enZona(d.ahora, NY); if (!(fx > 0) || n.min < 16 * 60 + 10 || !(n.dow % 6) || feriados(+n.f.slice(0, 4)).has(n.f)) return [];
+  const { col, uno, fx } = lee(d.filas), n = enZona(d.ahora, NY); if (!(fx > 0) || n.min < cierreDe(n.f) + 10 || !abre(n.f)) return [];
   const by: Record<string, number> = {}; let eq = 0, ch = 0;
   for (const h of col("holdings")) { const t = String(h.data.ticker || "").toUpperCase(), q = uno("quotes", t), px = num(q?.price), c = num(q?.change), k = num(h.data.qty);
-    if (!(px > 0) || !isFinite(c) || !(k > 0) || String(q!.asof).slice(0, 10) !== n.f) continue; eq += px * k * fx; ch += c * k * fx; by[t] = (by[t] || 0) + c * k * fx; }
+    if (!(px > 0) || !isFinite(c) || !(k > 0)) continue; const z = enZona(Date.parse(q!.asof), NY); if (z.f !== n.f) continue; if (z.min < cierreDe(n.f) - 5) return []; // con un precio de media sesión el resumen mentiría: espera al del cierre
+    eq += px * k * fx; ch += c * k * fx; by[t] = (by[t] || 0) + c * k * fx; }
   const top = Object.keys(by).sort((a, b) => Math.abs(by[b]) - Math.abs(by[a])).slice(0, 2), p = ch / (eq - ch) * 100; if (!top.length || !isFinite(p)) return [];
   const plano = Math.abs(p) < .05, que = `Lo que más pesó: ${lista(top)}.`;
   return [{ k: "cierre:" + n.f, tipo: "cierre", t: plano ? "Tu cartera cerró casi igual" : `Tu cartera ${p > 0 ? "subió" : "bajó"} ${por(p, 2)}`, b: `${ch < 0 ? "−" : "+"}${clp(ch)}. ${que}`, bo: que, v: "inicio" }];
@@ -249,11 +262,42 @@ function avisaCierre(d: Datos): Aviso[] {
 /* todo junto y en orden de importancia */
 function revisa(d: Datos): { avisos: Aviso[]; limpia: string[] } {
   const subs = suscripciones(d), sal = avisaSalida(d), su = avisaSuscr(d, subs), n = (k: string) => (a: Aviso) => a.k.startsWith(k);
-  const todos = [...su.filter(n("recobro:")), ...sal.avisos.filter(n("salida:")), ...avisaCompra(d), ...avisaGasto(d, subs), ...su.filter(n("suscr:")), ...sal.avisos.filter(n("cerca:")), ...avisaCierre(d)];
+  const todos = [...su.filter(n("recobro:")), ...avisaNoticia(d), ...sal.avisos.filter(n("salida:")), ...avisaCompra(d), ...avisaGasto(d, subs), ...su.filter(n("suscr:")), ...sal.avisos.filter(n("cerca:")), ...avisaCierre(d)];
   return { avisos: todos.filter((a) => !(d.estado.enviados ?? {})[a.k]), limpia: sal.limpia };
 }
 const hayQueCallar = (ahora: number) => { const m = enZona(ahora, CL).min; return m < 8 * 60 || m >= 22 * 60 + 30; };
-const quiere = (eq: Dic, a: Aviso) => eq.on !== false && eq.prefs?.[a.tipo] === true && !(a.desde && a.desde < (Date.parse(eq.creado) || 0));
+const quiere = (eq: Dic, a: Aviso) => eq.on !== false && (a.tipo === "noticia" ? eq.prefs?.noticia !== false : eq.prefs?.[a.tipo] === true) && !(a.desde && a.desde < (Date.parse(eq.creado) || 0));
+
+/* ───────── precios: los mismos que pone la app al abrirse, pero sin que nadie la abra ───────── */
+const UA = "Mozilla/5.0 (compatible; mesa-avisos/1.0)", MES: Record<string, string> = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" };
+/* "Dec 28, 2026, 11:12 AM EST" → ISO con el desfase de Nueva York */
+function horaNY(u: string): string | null {
+  const m = u.match(/^([A-Z][a-z]{2}) (\d{1,2}), (\d{4}), (\d{1,2}):(\d{2}) (AM|PM)/); if (!m || !MES[m[1]]) return null;
+  const h = +m[4] % 12 + (m[6] === "PM" ? 12 : 0), p = (n: number | string) => String(n).padStart(2, "0"), base = `${m[3]}-${MES[m[1]]}-${p(m[2])}T${p(h)}:${m[5]}:00`;
+  for (const z of ["-05:00", "-04:00"]) { const q = enZona(Date.parse(base + z), NY); if (q.min === h * 60 + +m[5]) return base + z; } return null;
+}
+async function precio(t: string, pide: typeof fetch): Promise<Dic | null> {
+  try {
+    const r = await pide(`https://stockanalysis.com/stocks/${t.toLowerCase()}/`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(12_000) }); if (!r.ok) return null;
+    const s = (await r.text()).match(/quote:\{(.*?)\}/s)?.[1]; if (!s) return null;
+    const g = (k: string) => Number(s.match(new RegExp(`(?:^|,)${k}:("?)([^,"]*)\\1`))?.[2]), p = g("p"), c = g("c"), cp = g("cp"), asof = horaNY(s.match(/u:"([^"]*)"/)?.[1]?.trim() ?? "");
+    return p > 0 && isFinite(c) && isFinite(cp) && asof ? { price: p, change: c, changePct: cp, asof } : null;
+  } catch { return null; }
+}
+/* ¿hace falta? Con la bolsa abierta, si pasaron 8 minutos; después del cierre, hasta tener el precio final */
+function tocaPrecios(fs: Fila[], ahora: number): string[] {
+  const n = enZona(ahora, NY); if (!abre(n.f) || n.min < 572 || n.min > cierreDe(n.f) + 150) return [];
+  const { col, uno } = lee(fs), g = guia(fs), l = new Set<string>(), add = (t: unknown) => { const x = String(t ?? "").trim().toUpperCase(); if (/^[A-Z0-9.\-]{1,10}$/.test(x)) l.add(x); };
+  for (const c of ["holdings", "watchlist"]) for (const f of col(c)) add(f.data.ticker); for (const p of g?.profiles ?? []) for (const x of p?.monthly?.split ?? []) add(x?.ticker); add("VOO");
+  const cerro = n.min >= cierreDe(n.f);
+  return [...l].filter((t) => { const a = Date.parse(uno("quotes", t)?.asof ?? ""); if (!a) return true; if (!cerro) return ahora - a > 8 * 60_000; const z = enZona(a, NY); return z.f !== n.f || z.min < cierreDe(n.f) - 1; }).slice(0, 60);
+}
+async function precios(fs: Fila[], ahora: number, pide: typeof fetch = fetch): Promise<Fila[]> {
+  const ts = tocaPrecios(fs, ahora), o: Fila[] = [];
+  for (let i = 0; i < ts.length; i += 6) (await Promise.all(ts.slice(i, i + 6).map((t) => precio(t, pide)))).forEach((q, k) => { const t = ts[i + k], v = fs.find((f) => f.col === "quotes" && f.id === t)?.data ?? {};
+    if (q && !(v.asof === q.asof && v.price === q.price) && !(Date.parse(v.asof ?? "") > Date.parse(q.asof))) o.push({ col: "quotes", id: t, data: { ...v, ticker: t, name: v.name || t, ...q, currency: "USD", source: "stockanalysis.com" } }); });
+  return o;
+}
 
 /* reparte los avisos entre los equipos y deja anotado lo enviado. Devuelve el estado nuevo y qué hacer con cada equipo */
 async function reparte(d: Datos, equipos: Fila[], v: { pub: string; key: CryptoKey }, pide: typeof fetch = fetch) {
@@ -308,13 +352,16 @@ Deno.serve(async (req) => {
   const toma = { ...estado, ultima: sello };
   if (fEst) { const { data: q } = await tabla().update({ data: toma, updated_at: sello }).eq("owner", OWNER).eq("col", "avisos").eq("id", "estado").eq("updated_at", fEst.updated_at).select("id"); if (!q?.length) return out(200, { ok: true }); }
   else { const { error: e2 } = await tabla().insert({ owner: OWNER, col: "avisos", id: "estado", data: toma, updated_at: sello }); if (e2) return out(200, { ok: true }); }
-  if (!equipos.length || hayQueCallar(ahora)) return out(200, { ok: true });
-
-  const [a, b] = await Promise.all([
-    tabla().select("col,id,data").eq("owner", OWNER).in("col", ["holdings", "quotes", "guides", "settings", "market"]),
-    tabla().select("col,id,data").eq("owner", OWNER).eq("col", "gastos").gte("data->>date", new Date(ahora - 100 * 864e5).toISOString())]);
-  if (a.error || b.error) return out(500, { error: "no pude leer tus datos" });
-  const r = await reparte({ filas: [...(a.data ?? []), ...(b.data ?? [])] as Fila[], estado: toma, ahora }, equipos, v);
+  const callar = hayQueCallar(ahora); if (callar && !abre(enZona(ahora, NY).f)) return out(200, { ok: true });
+  const a = await tabla().select("col,id,data").eq("owner", OWNER).in("col", ["holdings", "quotes", "guides", "settings", "market", "watchlist"]);
+  if (a.error) return out(500, { error: "no pude leer tus datos" });
+  const filas = (a.data ?? []) as Fila[], px = await precios(filas, ahora);
+  if (px.length) { await tabla().upsert(px.map((f) => ({ owner: OWNER, col: f.col, id: f.id, data: f.data, updated_at: new Date().toISOString() })), { onConflict: "owner,col,id" });
+    for (const f of px) { const v = filas.find((x) => x.col === "quotes" && x.id === f.id); if (v) v.data = f.data; else filas.push(f); } }
+  if (!equipos.length || callar) return out(200, { ok: true });
+  const b = await tabla().select("col,id,data").eq("owner", OWNER).eq("col", "gastos").gte("data->>date", new Date(ahora - 100 * 864e5).toISOString());
+  if (b.error) return out(500, { error: "no pude leer tus gastos" });
+  const r = await reparte({ filas: [...filas, ...((b.data ?? []) as Fila[])], estado: toma, ahora }, equipos, v);
   await tabla().update({ data: r.estado, updated_at: new Date().toISOString() }).eq("owner", OWNER).eq("col", "avisos").eq("id", "estado");
   for (const id of r.borra) await tabla().delete().eq("owner", OWNER).eq("col", "avisos").eq("id", id);
   for (const id of Object.keys(r.falla)) { const e = equipos.find((x) => x.id === id)!; if (e.data.falla !== r.falla[id]) await tabla().update({ data: { ...e.data, falla: r.falla[id] }, updated_at: new Date().toISOString() }).eq("owner", OWNER).eq("col", "avisos").eq("id", id); }

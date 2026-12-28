@@ -57,33 +57,48 @@ function cabeceras_(crudo) {
 }
 function dominio_(de) { var x = /@([a-z0-9.-]+)>?\s*$/i.exec(String(de || "").trim()); return x ? x[1].toLowerCase() : ""; }
 
-// ¿lo mandó de verdad el banco? Mira lo que Google comprobó al recibirlo: la firma DKIM del banco, o la constancia de
-// Microsoft (ARC) de que venía bien antes de que Outlook lo redirigiera. Google escribe su resultado arriba de todo lo que
-// traía el correo, así que solo vale el primero: uno más abajo lo pudo escribir cualquiera.
+function todos_(cab, n) { return cab.filter(function (c) { return c[0] === n; }).map(function (c) { return c[1]; }); }
+// "mx.google.com; dkim=pass header.i=@x; spf=…" → partes, sin lo que va entre comillas o paréntesis (ahí puede escribir el remitente)
+function partes_(v) {
+  v = String(v || "").replace(/"(?:\\.|[^"\\])*"/g, ""); var antes;
+  do { antes = v; v = v.replace(/\([^()]*\)/g, " "); } while (v !== antes);
+  return v.split(";").map(function (x) { return x.replace(/\s+/g, " ").trim(); });
+}
+function num_(v) { var k = /(?:^|;)\s*i=(\d+)\s*(?:;|$)/i.exec(v); return k ? +k[1] : 0; }
+
+// ¿lo mandó de verdad el banco? Mira lo que Google comprobó al recibirlo: la firma DKIM del banco o, si Outlook la rompió al
+// redirigir, la constancia sellada de Microsoft (ARC) de que el correo venía bien cuando le llegó. Google escribe su resultado
+// arriba de todo lo que traía el correo, así que solo vale el primero: uno más abajo lo pudo escribir cualquiera.
 function autentico_(de, cab) {
   var dom = dominio_(de);
   var base = REMITENTES.filter(function (r) { return dom === r || dom.slice(-r.length - 1) === "." + r; })[0];
-  function todos(n) { return cab.filter(function (c) { return c[0] === n; }).map(function (c) { return c[1]; }); }
-  var a = todos("authentication-results")[0] || "";
-  if (!base || !/^mx\.google\.com;/i.test(a)) return false;
+  var crudo = todos_(cab, "authentication-results")[0] || "", a = partes_(crudo);
+  if (!base || a[0].toLowerCase() !== "mx.google.com") return false;
   function mio(d) { d = String(d || "").toLowerCase(); return d === base || d.slice(-base.length - 1) === "." + base; }
-  var re = /\bdkim=pass(?: \([^)]*\))? header\.[id]=@?([a-z0-9.-]+)/gi, m;
-  while ((m = re.exec(a))) if (mio(m[1])) return true;
-  var arc = /\barc=pass \(i=(\d+)\b([^)]*)\)/i.exec(a);
-  if (!arc) return false;
+  function firma(l) { return l.some(function (x) { var m = /^dkim=pass\b.*?\bheader\.[id]=@?([a-z0-9.-]+)(?: |$)/i.exec(x); return !!m && mio(m[1]); }); }
+  function dmarc(l) { return l.some(function (x) { var m = /^dmarc=pass\b.*?\bheader\.from=([a-z0-9.-]+)(?: |$)/i.exec(x); return !!m && mio(m[1]); }); }
+  if (firma(a.slice(1))) return true;
+  if (!a.slice(1).some(function (x) { return /^arc=pass\b/i.test(x); })) return false;
+  var q = /;\s*arc=pass \(i=(\d+)/i.exec(crudo.replace(/"(?:\\.|[^"\\])*"/g, "")); if (!q) return false;
   // Google agrega su propio sello con un número más alto: los que cuentan son los anteriores, y todos deben ser de Microsoft
-  var n = +arc[1], sellos = todos("arc-seal").filter(function (x) { var k = /(?:^|;)\s*i=(\d+)/i.exec(x); return k && +k[1] <= n; });
-  if (sellos.length !== n || !sellos.every(function (x) { return /(?:^|;)\s*d=microsoft\.com\s*(?:;|$)/i.test(x); })) return false;
-  var k = /\bdkim=pass dkdomain=([a-z0-9.-]+)/i.exec(arc[2]), q = /\bdmarc=pass fromdomain=([a-z0-9.-]+)/i.exec(arc[2]);
-  return !!(k && mio(k[1])) || !!(q && mio(q[1]));
+  var n = +q[1]; function de_(l) { return l.filter(function (x) { var k = num_(x); return !k || k <= n; }); }
+  var sellos = de_(todos_(cab, "arc-seal")), dichos = de_(todos_(cab, "arc-authentication-results"));
+  if (!n || sellos.length !== n || dichos.length !== n) return false;
+  for (var i = 1; i <= n; i++) {
+    if (sellos.filter(function (x) { return num_(x) === i; }).length !== 1 || dichos.filter(function (x) { return num_(x) === i; }).length !== 1) return false;
+  }
+  if (!sellos.every(function (x) { return /(?:^|;)\s*d=microsoft\.com\s*(?:;|$)/i.test(x); })) return false;
+  // lo que Microsoft vio al recibirlo del banco es la primera constancia
+  var p = partes_(dichos.filter(function (x) { return num_(x) === 1; })[0]);
+  return /^i=1$/i.test(p[0]) && /^mx\.microsoft\.com(?: \d+)?$/i.test(p[1] || "") && (firma(p.slice(2)) || dmarc(p.slice(2)));
 }
 
 // por qué no pasó, sin direcciones ni contenido: solo dominios y resultados
 function motivo_(de, cab) {
-  var a = cab.filter(function (c) { return c[0] === "authentication-results"; }).map(function (c) { return c[1]; });
-  var v = (a[0] || "").match(/\b(?:dkim|spf|dmarc|arc)=\w+|\bheader\.[id]=@?[a-z0-9.-]+|\b(?:dkdomain|fromdomain|spfdomain)=[a-z0-9.-]+|\(i=\d+/gi) || [];
-  var s = cab.filter(function (c) { return c[0] === "arc-seal"; }).map(function (c) { return (/\bi=\d+/.exec(c[1]) || ["?"])[0] + ":" + (/\bd=([a-z0-9.-]+)/i.exec(c[1]) || ["", "?"])[1]; });
-  return dominio_(de) + " | " + ((a[0] || "sin resultado").split(";")[0].replace(/\S+@\S+/g, "…").slice(0, 40)) + " | " + v.join(" ") + " | sellos " + (s.join(", ") || "ninguno");
+  function corto(v) { return partes_(v).map(function (x) { return (x.match(/^(?:dkim|spf|dmarc|arc)=\w+|\bheader\.(?:i|d|from)=@?[a-z0-9.-]+/gi) || []).join(" "); }).filter(String).join(", ") || "nada"; }
+  var s = todos_(cab, "arc-seal").map(function (x) { return num_(x) + ":" + (/\bd=([a-z0-9.-]+)/i.exec(x) || ["", "?"])[1]; });
+  var ms = todos_(cab, "arc-authentication-results").filter(function (x) { return num_(x) === 1; });
+  return dominio_(de) + " | Google: " + corto(todos_(cab, "authentication-results")[0]) + " | Microsoft: " + (ms.length ? ms.map(corto).join(" + ") : "sin constancia") + " | sellos " + (s.join(", ") || "ninguno");
 }
 
 // saca del spam los avisos auténticos; el resto ni se toca

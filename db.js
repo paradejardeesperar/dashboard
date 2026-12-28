@@ -75,6 +75,19 @@ async function fetchAll(){
   }
   C = out; visto = Date.now(); saveCache(); emitAll(); markReady();
 }
+/* al volver a la app basta con lo que cambio desde la ultima vez. Cada 6 horas (y al abrir) se trae todo: asi se notan
+   tambien las filas borradas mientras no se estaba escuchando */
+var completa = 0, ultima = 0;
+async function fetchNuevo(){
+  var t0 = Date.now();
+  if (!completa || t0 - completa > 6 * 36e5) { await fetchAll(); completa = ultima = t0; return; }
+  var r = await sb.from("docs").select("col,id,data").gt("updated_at", new Date(ultima - 10 * 60000).toISOString()).limit(1000);
+  if (r.error) throw r.error;
+  if (r.data.length >= 1000) { await fetchAll(); completa = ultima = t0; return; }
+  var tocadas = {};
+  r.data.forEach(function(x){ var m = C[x.col] = C[x.col] || {}, d = x.data || {}; if (JSON.stringify(m[x.id]) !== JSON.stringify(d)) { m[x.id] = d; tocadas[x.col] = 1; } });
+  ultima = t0; visto = Date.now(); saveCache(); Object.keys(tocadas).forEach(emitCol); markReady();
+}
 var oyendo = false;
 function listen(){
   if (oyendo) return; oyendo = true;
@@ -96,10 +109,10 @@ function conecta(){
   enCurso = (async function(){
     var s = (await sb.auth.getSession()).data.session;
     if (!s) { if (sesionLocal()) throw new Error("sin red para renovar la sesion"); s = await gate(); }
-    if (uid && uid !== s.user.id) { try { localStorage.removeItem(CACHE_KEY); } catch(e) {} C = {}; }
+    if (uid && uid !== s.user.id) { try { localStorage.removeItem(CACHE_KEY); } catch(e) {} C = {}; completa = 0; }
     uid = s.user.id;
     showSession(s.user.email);
-    await fetchAll();
+    await fetchNuevo();
     red(true); listen();
   })();
   enCurso.then(function(){ enCurso = null; }, function(e){ enCurso = null; console.warn("sin red, uso la copia guardada", e); red(false); reintenta(); });

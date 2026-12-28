@@ -61,6 +61,12 @@ function rayos(){ var ts=tenencias(), tot=ts.reduce(function(a,t){ return a+t.us
 
 function pinta(){ var c=D.getElementById("risk"); if(!c||!S.holdings.length) return; [].forEach.call(c.querySelectorAll(".an"),function(n){ n.remove(); }); var pr=c.firstChild, s=series(); [s&&contra(s),s&&real(s),rayos()].forEach(function(n){ if(n) c.insertBefore(n,pr); });
   var u=c.querySelector(".rtiles .rtile:last-child"); if(s&&u){ var d=caida(mezcla(s)); u.querySelector(".k").textContent="Drawdown máximo"; u.querySelector(".v").textContent=sg(d); u.querySelector(".v").className="v dn"; u.querySelector(".n").textContent="de techo a piso, último año"; var m=u.querySelector(".m"); A.clear(m); m.appendChild(el("b",{style:"width:"+Math.min(100,-d)+"%;background:var(--dn)"})); } }
-var antes=window.LABR; window.LABR=function(){ antes(); pinta(); }; pinta();
+/* la conclusión del análisis, al inicio de Cartera */
+var conc=el("button",{type:"button",class:"card conc nz",hidden:""});
+conc.onclick=function(){ A.tick(); var b=D.querySelector('#v-cartera .subtabs [data-sub="s-risk"]'), r=D.getElementById("s-risk"); if(b&&b.offsetParent) b.click(); else if(r) r.scrollIntoView({block:"start",behavior:V.mov?"smooth":"auto"}); };
+function conclusion(){ var h=D.getElementById("s-pos"), s=S.holdings.length?series():null, m=s?mide(s):null; if(h&&conc.parentNode!==h) h.insertBefore(conc,h.firstChild); conc.hidden=!m||m.de<3; if(conc.hidden) return;
+  var n=Math.min(m.de,Math.max(1,Math.round(m.n))), f=el("span",{class:"flota","aria-hidden":"true"}), i; for(i=0;i<m.de;i++) f.appendChild(el("i",{class:i<n?"si":""}));
+  A.clear(conc); conc.appendChild(el("span",{},[el("b",{text:n>=m.de?m.de+" posiciones, "+m.de+" apuestas distintas":m.de+" posiciones, "+(n===1?"una sola apuesta":n+" apuestas")}),f,el("small",{text:"Si el S&P 500 cae 1%, tú caes cerca de "+pc(m.beta)+"."})])); conc.appendChild(el("em",{"aria-hidden":"true",text:"›"})); }
+var antes=window.LABR; window.LABR=function(){ antes(); pinta(); conclusion(); }; pinta(); conclusion();
 window.ANALISIS={mide:function(){ var s=series(); return s&&mide(s); }};
 })();

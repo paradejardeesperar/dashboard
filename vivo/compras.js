@@ -4,7 +4,7 @@
 "use strict";
 var A=window.LAB, V=window.VIVO; if(!A||!V) return;
 var S=A.S, el=A.el, D=document, box=el("div",{id:"compras"});
-var MCP="https://mcp.trii.ws/mcp", FR={mes:"Cada mes",quin:"Cada dos semanas",sem:"Cada semana",fechas:"En partes, con fecha"}, DS=["","lunes","martes","miércoles","jueves","viernes"], ED=null, verTodo=false, otro=0, abierto=false;
+var MCP="https://mcp.trii.ws/mcp", FR={mes:"Cada mes",quin:"Cada dos semanas",sem:"Cada semana",fechas:"En partes, con fecha"}, DS=["","lunes","martes","miércoles","jueves","viernes"], ED=null, verTodo=false, otro=0, abierto=false, simN=1, arr=false;
 function plan(){ return S.settings.filter(function(x){ return x.__id==="compras"; })[0]||null; }
 function iso(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
 function dia(s){ var p=String(s).slice(0,10).split("-"); return new Date(+p[0],p[1]-1,+p[2],12); }
@@ -55,7 +55,37 @@ function orden(tk){ var o={tk:tk,vende:false,usd:0,lim:0,todo:false}, tiene=enTr
   [fm,fl,av,tod,ok,el("p",{class:"hint",text:"Aquí no se envía nada. Claude la simula en trii y te pide confirmar antes de mandarla."})].forEach(function(n){ f.appendChild(n); });
   f.onsubmit=function(e){ e.preventDefault(); est(); if(ok.disabled) return; lleva(textoOrden(o),"Se abrió en Claude. Ahí la confirmas."); var x=D.querySelector("#modal .modalx"); if(x) x.click(); };
   est(); A.info("Orden de "+tk+" en trii",[f]); }
-function anota(p,v){ var f=iso(new Date()), q={}; for(var k in p) q[k]=p[k]; q.hist=(p.hist||[]).concat([{f:f,p:iso(cruda(p)),m:v||deHoy(p).monto,s:reparto(p)}]).slice(-60); guarda(q,function(){ A.pick(); A.toast("Compra anotada.","Deshacer",function(){ guarda(p); }); }); }
+function anota(p,v){ var f=iso(new Date()), q={}; for(var k in p) q[k]=p[k]; q.hist=(p.hist||[]).concat([{f:f,p:iso(cruda(p)),m:v||deHoy(p).monto,s:reparto(p)}]).slice(-60); delete q.paso; guarda(q,function(){ A.pick(); A.toast("Compra anotada.","Deshacer",function(){ guarda(p); }); }); }
+
+/* ── la compra en cuatro pasos ── settings/compras.paso = {f: la fecha que cubre, n: 0 a 3, at}. Si trii ya tiene los dólares,
+   los dos primeros salen hechos, salvo que la persona haya vuelto atrás después de esa lectura */
+function lectura(){ var a=S.accounts.filter(function(x){ return x.source==="trii"&&x.unit==="usd"; })[0]; return a?String(a.asof||""):""; }
+/* una lectura anterior a la última compra anotada ya no sirve: esos dólares se gastaron */
+function vieja(){ var p=plan(), u=((p&&p.hist)||[]).reduce(function(a,x){ return x.f>a?x.f:a; },""), l=lectura(); return !!(u&&l&&iso(new Date(l))<u); }
+function falta(m){ var fx=A.fxRate(), cj=vieja()?NaN:caja(), nec=fx>0?m/fx:NaN; if(!isFinite(cj)||!(nec>0)) return {usd:nec,clp:m,sabe:false,ok:false}; var f=Math.max(0,nec-cj); return {usd:f,clp:Math.round(f*fx),sabe:true,ok:cj>=nec*.995,caja:cj}; }
+function paso(p,m){ var f=iso(cruda(p)), x=p.paso&&p.paso.f===f?p.paso:null, n=x?Math.max(0,Math.min(3,A.num(x.n)||0)):0; if(falta(m).ok&&n<2&&!(x&&String(x.at||"")>lectura())) n=2; return n; }
+function ponPaso(todo,n){ var q={}; for(var k in todo) q[k]=todo[k]; q.paso={f:iso(cruda(todo)),n:n,at:new Date().toISOString()}; guarda(q); }
+function pasos(todo,q,m,toca,r){ var n=paso(todo,m), x=falta(m), ts=r.map(function(y){ return y.t; }), quienes=ts.length>1?ts.slice(0,-1).join(", ")+" y "+ts[ts.length-1]:ts[0]||"", w=el("div",{class:"cpas"}), ol=el("ol"), sig=cuotas(todo).filter(function(y){ return !hecha(todo,y.f); })[1];
+  var parcial=x.sabe&&x.caja>1&&!x.ok, L=[["Deposita en trii",(parcial?"Te faltan "+A.clp(x.clp):A.clp(m))+" desde tu banco","Ya deposité"],["Cambia a dólares",x.usd>0?"Unos US"+A.usd(x.usd)+" al último dólar observado":"Se hace en la app de trii","Ya cambié"],["Compra en Claude",quienes?quienes+". Tú confirmas cada orden":"Tú confirmas cada orden",toca?"Abrir en Claude":"Adelantar en Claude"],["Queda anotada",todo.frec==="fechas"?(sig?"La próxima es el "+habil(dia(sig.f)).toLocaleDateString("es-CL",{day:"numeric",month:"long"}):"Es la última de tu plan"):"Y la fecha pasa a la próxima","Ya compré"]];
+  if(x.ok&&n>=2){ L[0][1]="Ya están en trii"; L[1][1]="Tienes US"+A.usd(x.caja); }
+  L.forEach(function(l,i){ ol.appendChild(el("li",{class:i<n?"ok":i===n?"va":"","aria-current":i===n?"step":null},[el("i",{"aria-hidden":"true",text:i<n?"":String(i+1)}),el("span",{},[el("b",{text:l[0]}),el("small",{text:l[1]})])])); }); w.appendChild(ol);
+  function real(){ var o={}; for(var k in q) o[k]=q[k]; o.monto=m; return o; }
+  function compre(){ var v=m; otro=0; anota(todo,v); }
+  var b=el("button",{type:"button",class:"go"+(toca||n!==2?"":" sec"),text:L[n][2]}); b.onclick=function(){ if(n===2) aClaude(real()); if(n===3){ compre(); return; } A.pick(); ponPaso(todo,n+1); }; w.appendChild(el("div",{class:"cpb"},[b]));
+  var z=el("div",{class:"cpz"}); function li(t,f){ var y=el("button",{type:"button",class:"mini nz",text:t}); y.onclick=f; z.appendChild(y); }
+  if(n>0) li("Volver un paso",function(){ A.tick(); ponPaso(todo,n-1); }); if(n===3) li("Abrir otra vez en Claude",function(){ aClaude(real()); }); if(n<3) li("Ya compré",compre); w.appendChild(z); return w; }
+
+/* ── así queda tu cartera ── las posiciones de hoy más los aportes que faltan, sin suponer que nada sube ni baja */
+function aportes(p,m){ if(!p) return [m,m,m,m]; if(p.frec!=="fechas") return [m,m,m,m,m,m]; return cuotas(p).filter(function(x){ return !hecha(p,x.f); }).map(function(x,i){ return i===0?m:A.num(x.m); }); }
+function pesos(r,ms,n){ var by={}, t=0, nuevo=0; S.holdings.forEach(function(h){ var v=A.holdValue(h).vClp, k=String(h.ticker||"").toUpperCase(); if(v>0){ by[k]=(by[k]||0)+v; t+=v; } });
+  ms.slice(0,n).forEach(function(x){ nuevo+=x; }); r.forEach(function(x){ by[x.t]=(by[x.t]||0)+nuevo*x.p/100; }); t+=nuevo; var en={}, o=[]; r.forEach(function(x){ en[x.t]=1; o.push({k:x.t,v:by[x.t],plan:true}); });
+  var rs=Object.keys(by).filter(function(k){ return !en[k]; }).sort(function(a,b){ return by[b]-by[a]; }); if(rs[0]) o.push({k:rs[0],v:by[rs[0]]}); var q=rs.slice(1).reduce(function(a,k){ return a+by[k]; },0); if(rs.length>1) o.push({k:rs.length===2?rs[1]:"Las otras "+(rs.length-1),v:q,otras:true});
+  return {t:t,f:o.map(function(x){ x.p=t>0?x.v/t*100:0; return x; })}; }
+function simula(p,r,m){ var ms=aportes(p,m), N=ms.length, base=pesos(r,ms,0); if(!N||!r.length||!(base.t>0)) return null; var fe=p&&p.frec==="fechas", ya=fe?cuotas(p).length-N:0, tot=fe?ya+N:N; simN=Math.min(simN,N);
+  var ra=el("input",{type:"range",min:0,max:N,step:1,value:simN,"aria-label":fe?"Partes compradas":"Aportes hechos"}), tx=el("small",{"aria-live":"polite"}), fs=base.f.map(function(x){ var b=el("b"), i=el("i"); return {n:el("div",{class:"cpw"+(x.plan?" pl":x.otras?" ot":"")},[el("span",{text:x.k}),b,el("u",{},[i])]),b:b,i:i}; });
+  function est(){ simN=+ra.value; var z=pesos(r,ms,simN); ra.style.setProperty("--v",simN/N*100+"%"); tx.textContent=!simN?"hoy":fe?(ya+simN===tot?"con las "+tot+" partes":ya+simN===1?"con la parte 1":"hasta la parte "+(ya+simN)):simN===1?"con un aporte":"con "+simN+" aportes"; z.f.forEach(function(x,i){ fs[i].b.textContent=x.p.toLocaleString("es-CL",{minimumFractionDigits:1,maximumFractionDigits:1})+"%"; fs[i].i.style.width=x.p.toFixed(2)+"%"; }); }
+  ra.oninput=function(){ est(); A.tick(); }; ra.addEventListener("pointerdown",function(){ arr=true; }); ["pointerup","pointercancel","change"].forEach(function(k){ ra.addEventListener(k,function(e){ arr=false; if(k!=="change"||e.pointerId!==undefined) ra.blur(); }); });
+  var w=el("div",{class:"cpsim"},[el("div",{class:"cpsh"},[el("h4",{text:"Así queda tu cartera"}),tx]),ra]); fs.forEach(function(x){ w.appendChild(x.n); }); est(); w.appendChild(el("p",{class:"hint",text:"Tus acciones de hoy más los aportes, sin suponer que suben ni bajan."})); return w; }
 
 function filas(r,m){ var w=el("div",{class:"cps"}), fx=A.fxRate(); r.forEach(function(x){ var v=m*x.p/100; w.appendChild(el("button",{type:"button",class:"cpf nz","data-tk":x.t},[A.coin(x.t,null,34),el("span",{},[el("b",{text:x.t}),el("u",{},[el("i",{style:"width:"+x.p+"%"})])]),el("em",{},[el("b",{text:A.clp(v)}),el("small",{text:x.p+"%"+(fx>0?", US"+A.usd(v/fx):"")})])])); w.lastChild.onclick=function(){ V.abreFicha(x.t,null); }; }); return w; }
 
@@ -92,7 +122,7 @@ function monto2(base,alCambiar){ var inp=el("input",{type:"text",inputmode:"nume
   inp.oninput=function(){ var v=Number(inp.value.replace(/\D/g,"").slice(0,9)); inp.value=v?v.toLocaleString("es-CL"):""; otro=v||0; est(); }; rs.onclick=function(){ otro=0; inp.value=Math.round(base).toLocaleString("es-CL"); A.tick(); est(); };
   return {n:el("label",{class:"gapo"},[el("span",{text:"$"}),inp]),rs:rs,est:est}; }
 function cuelga(){ var h=D.getElementById("cmpHost"); if(h&&box.parentNode!==h) h.appendChild(box); }
-function pinta(){ cuelga(); if(ED&&box.contains(D.activeElement)&&box.querySelector(".cpe")) return; if(D.activeElement&&box.contains(D.activeElement)&&D.activeElement.tagName==="INPUT") return; A.clear(box); var todo=plan(), p=todo, hay=vale(p);
+function pinta(){ cuelga(); if(ED&&box.contains(D.activeElement)&&box.querySelector(".cpe")) return; if(arr||D.activeElement&&box.contains(D.activeElement)&&D.activeElement.tagName==="INPUT"&&D.activeElement.type!=="range") return; A.clear(box); var todo=plan(), p=todo, hay=vale(p);
   function mete(n){ box.appendChild(n); return n; }
   if(ED){ mete(el("h3",{text:p?"Editar el plan":"Arma tu plan"})); mete(editor(p)); return; }
   var g=guia(), qs=hay&&p.frec==="fechas"?cuotas(p):null, fin=qs&&!cuota(p), h=((p&&p.hist)||[]).slice().sort(function(a,b){ return a.f<b.f?1:-1; });
@@ -100,12 +130,13 @@ function pinta(){ cuelga(); if(ED&&box.contains(D.activeElement)&&box.querySelec
   if(fin){ mete(el("h3",{text:"Plan completo"})); mete(el("p",{class:"cpt",text:"Hiciste los "+qs.length+" aportes, "+A.clp(qs.reduce(function(a,x){ return a+A.num(x.m); },0))+" en total."})); }
   else {
     var q=hay?deHoy(p):null, base=q?q.monto:0; if(!q){ try{ base=A.num(A.latestGuide().profiles[0].monthly.clp)||200000; }catch(e){ base=200000; } }
-    var d=hay?proxima(p):null, n=d?Math.round((d-hoy())/864e5):1, toca=hay&&n<=0, r=hay?reparto(q):g, caj=el("p",{class:"cpt cja"}), cont=el("div");
-    var m=monto2(base,function(v){ A.clear(cont); cont.appendChild(filas(r,v)); var cj=caja(), nec=A.fxRate()>0?v/A.fxRate():NaN; caj.hidden=!(isFinite(cj)&&nec>0); if(!caj.hidden) caj.textContent=cj>=nec*.995?"Ya tienes los dólares en trii: US"+A.usd(cj)+".":"En trii tienes US"+A.usd(cj)+". Faltan unos US"+A.usd(nec-cj)+": deposita y cámbialos a dólares en su app."; });
+    var d=hay?proxima(p):null, n=d?Math.round((d-hoy())/864e5):1, toca=hay&&n<=0, r=hay?reparto(q):g, cont=el("div"), pie=el("div"), sim=el("div"), ult=h.filter(function(x){ return x.f===iso(new Date()); })[0];
+    var m=monto2(base,function(v){ A.clear(cont); cont.appendChild(filas(r,v)); A.clear(pie); if(hay) pie.appendChild(pasos(todo,q,v,toca,r)); A.clear(sim); var z=simula(hay?todo:null,r,v); if(z) sim.appendChild(z); });
+    if(ult) mete(el("p",{class:"cpya",text:"Anotada hoy: "+A.clp(ult.m)}));
     mete(el("div",{class:"cph"+(toca?" toca":"")},[el("small",{text:!hay?"Tu próxima compra":toca?(n===0?"Hoy toca comprar":"Pendiente desde "+cuando(n)):"Próxima compra "+cuando(n)}),m.n,el("div",{class:"gapn"},[el("span",{text:hay?largo(d).replace(/^./,function(c){ return c.toUpperCase(); })+". "+(qs?"Parte "+(qs.filter(function(x){ return hecha(todo,x.f); }).length+1)+" de "+qs.length:FR[p.frec])+".":"Cambia el monto y mira el reparto"}),m.rs])]));
-    mete(cont); if((!hay||p.guia)&&nota()) mete(A.tkText(el("p",{class:"cpt cpnota"}),nota())); mete(caj); m.est();
-    if(hay){ var c=el("button",{type:"button",class:"go"+(toca?"":" sec"),text:toca?"Comprar":"Adelantar"}), y=el("button",{type:"button",class:"go sec nz",text:"Ya compré"}); function real(){ var o={}; for(var k in q) o[k]=q[k]; o.monto=otro||base; return o; } c.onclick=function(){ aClaude(real()); }; y.onclick=function(){ var v=otro||base; otro=0; anota(todo,v); }; mete(el("div",{class:"ajb cpb"},[c,y])); }
-    else { var b1=mete(el("button",{type:"button",class:"go",text:"Ponerle fechas"})); b1.onclick=function(){ edita(null); if(ED&&otro) ED.monto=otro; }; }
+    mete(cont); if((!hay||p.guia)&&nota()) mete(A.tkText(el("p",{class:"cpt cpnota"}),nota())); mete(pie); m.est();
+    if(!hay){ var b1=mete(el("button",{type:"button",class:"go",text:"Ponerle fechas"})); b1.onclick=function(){ edita(null); if(ED&&otro) ED.monto=otro; }; }
+    mete(sim);
   }
   /* lo que se mira de vez en cuando va plegado */
   var det=el("details",{class:"mas cpmas"},[el("summary",{text:hay?"Fechas, historial y ajustes":"Conectar trii con Claude"})]); det.open=hay&&abierto; det.addEventListener("toggle",function(){ if(hay) abierto=det.open; });
@@ -116,6 +147,9 @@ function pinta(){ cuelga(); if(ED&&box.contains(D.activeElement)&&box.querySelec
   if(hay){ var e=el("button",{type:"button",class:"mini",text:"Editar plan"}), x=el("button",{type:"button",class:"mini",text:"Eliminar"}); e.onclick=function(){ otro=0; edita(todo); }; x.onclick=function(){ var c={}; for(var k in todo) if(k!=="__id"&&k!=="id") c[k]=todo[k]; S.db.collection("settings").doc("compras").delete().then(function(){ A.toast("Plan eliminado.","Deshacer",function(){ guarda(c); }); }); }; det.appendChild(el("div",{class:"cpx"},[e,x])); }
   var cn=conecta(); if(hay) det.appendChild(cn); else [].slice.call(cn.childNodes,1).forEach(function(k){ det.appendChild(k); });
   mete(det); }
-window.COMPRAS={orden:orden,_txt:textoOrden,proxima:function(){ var p=plan(); var d=vale(p)?proxima(p):null; return d?{f:iso(d),m:deHoy(p).monto}:null; },pedido:function(){ var p=plan(); return p?pedido(deHoy(p)):""; },_prox:function(p){ var d=proxima(p); return d?iso(d):null; }};
+window.COMPRAS={orden:orden,_txt:textoOrden,proxima:function(){ var p=plan(); var d=vale(p)?proxima(p):null; return d?{f:iso(d),m:deHoy(p).monto}:null; },pedido:function(){ var p=plan(); return p?pedido(deHoy(p)):""; },
+  /* las partes del plan con su fecha hábil (una sola, la próxima, si es periódico) */
+  cuotas:function(){ var p=plan(); if(!vale(p)) return []; if(p.frec!=="fechas"){ var d=proxima(p); return d?[{f:iso(d),m:A.num(p.monto),hecha:false}]:[]; } return cuotas(p).map(function(x){ return {f:iso(habil(dia(x.f))),m:A.num(x.m),hecha:hecha(p,x.f)}; }); },
+  reparto:function(){ var p=plan(); return p?reparto(p):guia(); },_pesos:function(n){ var p=plan(); p=vale(p)?p:null; var b=p?deHoy(p).monto:otro||2e6; return pesos(p?reparto(p):guia(),aportes(p,otro||b),n); },_prox:function(p){ var d=proxima(p); return d?iso(d):null; }};
 var antes=window.LABR; window.LABR=function(){ antes(); pinta(); }; pinta();
 })();

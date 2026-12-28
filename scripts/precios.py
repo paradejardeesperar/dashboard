@@ -5,8 +5,8 @@ Lee de Supabase qué tickers hay que cotizar (holdings, watchlist, picks de los 
 y VOO), saca el precio del bloque `quote:{...}` que stockanalysis.com trae en su HTML y lo
 escribe en la colección "quotes". También refresca el dólar y la UF de mindicador.cl.
 
-Solo escribe en quotes, sectors y en market/fx y market/uf. Nunca toca accounts, holdings, watchlist,
-settings ni meta. No opera, no mueve dinero y no se conecta a ningún bróker.
+Solo escribe en quotes, sectors, market/fx, market/uf y, después del cierre, el total del día en "historia"
+(lo mismo que guarda la app al abrirse). Nunca toca accounts, holdings, watchlist, settings ni meta. No opera, no mueve dinero y no se conecta a ningún bróker.
 
 Variables de entorno (en GitHub van como secrets del repo, nunca en el código):
   SUPABASE_URL          https://<proyecto>.supabase.co
@@ -94,6 +94,12 @@ def tickers():
     for d in sb_list("picks"):
         if str(d["id"]) >= limit:
             add(d["data"].get("ticker"))
+    # lo que manda comprar la guía vigente: así tiene precio antes de la primera compra
+    g = max(sb_list("guides"), key=lambda d: str(d["id"]), default=None)
+    pf = (g or {}).get("data", {}).get("profiles") or []
+    for perfil in (pf if isinstance(pf, list) else list(pf.values())):
+        for x in (perfil.get("monthly") or {}).get("split") or []:
+            add(x.get("ticker"))
     add("VOO")
     return out
 
@@ -199,6 +205,111 @@ def indicador(nombre):
         return None
 
 
+def num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return float("nan")
+
+
+def dia_local(s):
+    """Fecha de Chile de un ISO, o la fecha tal cual si viene sola (AAAA-MM-DD)."""
+    s = str(s or "")
+    if len(s) == 10:
+        return dt.date.fromisoformat(s)
+    return dt.datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(CL).date()
+
+
+def rinde(b, tiers, minimo, dias):
+    """Saldo tras `dias` de capitalización diaria por tramos (igual que accruedOver en index.html)."""
+    for _ in range(max(0, dias)):
+        if b <= 0 or (minimo and b < minimo):
+            break
+        queda, piso, gana = b, 0.0, 0.0
+        for t in tiers:
+            tope = float("inf") if t.get("upTo") is None else num(t["upTo"])
+            parte = max(0.0, min(queda, tope - piso))
+            gana += parte * num(t.get("rate")) / 365
+            queda -= parte
+            piso = piso if tope == float("inf") else tope
+            if queda <= 0:
+                break
+        b += gana
+    return b
+
+
+def movimientos(gastos, fuente, desde):
+    out = []
+    for g in gastos:
+        if not g.get("parsed") or g.get("source") != fuente or g.get("currency", "CLP") != "CLP":
+            continue
+        f = dt.datetime.fromisoformat(str(g["date"]).replace("Z", "+00:00"))
+        if f < desde:
+            continue
+        k, flujo, v = g.get("kind"), g.get("flow"), num(g.get("amount"))
+        if k == "ingreso" or (k == "traspaso" and flujo == "in"):
+            out.append((f, v))
+        elif k == "gasto" or (k == "traspaso" and flujo == "out"):
+            out.append((f, -v))
+    return sorted(out)
+
+
+def total_del_dia(hoy, holdings, quotes, accounts, gastos, banco, fx, uf):
+    """Las mismas tres partes que muestra Inicio. None si falta un precio: el total saldría corto."""
+    inv = 0.0
+    for h in holdings:
+        px, q = num((quotes.get(str(h.get("ticker") or "").upper()) or {}).get("price")), num(h.get("qty"))
+        if not (px > 0 and q == q):
+            return None
+        inv += px * q * fx
+    aho = dis = 0.0
+    for a in accounts:
+        if a.get("unit") == "usd":
+            v = num(a.get("balanceUsd")) * fx + (num(a.get("restClp")) if a.get("restClp") else 0)
+            if a.get("source") == "trii":
+                inv += v
+            else:
+                aho += v
+        elif a.get("unit") == "uf":
+            aho += num(a.get("balanceUf")) * uf
+        else:
+            b, d0 = num(a.get("balanceClp")), dia_local(a["balanceSince"])
+            tr, mi, movs = a.get("tiers") or [], num(a.get("minBalanceClp") or 0), []
+            if "copec" in str(a.get("name", "")).lower():
+                t0 = (dt.datetime.fromisoformat(a["balanceAt"].replace("Z", "+00:00")) if a.get("balanceAt")
+                      else dt.datetime.combine(d0 + dt.timedelta(days=1), dt.time(), CL))
+                movs = movimientos(gastos, "Copec Pay", t0)
+            for f, v in movs:
+                d = max(d0, f.astimezone(CL).date())
+                b, d0 = rinde(b, tr, mi, (d - d0).days) + v, d
+            aho += rinde(b, tr, mi, (hoy - d0).days)
+    if banco and num(banco.get("balance")) == num(banco.get("balance")):
+        t0 = dt.datetime.fromisoformat(str(banco["asof"]).replace("Z", "+00:00"))
+        dis = num(banco["balance"]) + sum(v for f, v in movimientos(gastos, banco.get("source") or "Banco de Chile", t0) if f > t0)
+    t = {"t": inv + aho + dis, "i": inv, "a": aho, "d": dis}
+    return {k: round(v) for k, v in t.items()} if t["t"] == t["t"] else None
+
+
+def foto_del_dia(now):
+    """Tras el cierre, guarda el total del día si la app no lo hizo ya después de esa hora."""
+    ny, hoy = dt.datetime.now(NY), dt.datetime.now(CL).date()
+    if ny.weekday() > 4 or ny.time() < dt.time(16, 5):
+        return 0
+    cierre = ny.replace(hour=16, minute=0, second=0, microsecond=0)
+    ya = {d["id"]: d["data"] for d in sb_list("historia")}.get(hoy.isoformat())
+    if ya and dt.datetime.fromisoformat(str(ya.get("at", "2000-01-01T00:00:00+00:00")).replace("Z", "+00:00")) >= cierre:
+        return 0
+    mk = {d["id"]: d["data"] for d in sb_list("market")}
+    fx, uf = num((mk.get("fx") or {}).get("usdclp")), num((mk.get("uf") or {}).get("uf"))
+    datos = lambda c: [d["data"] for d in sb_list(c)]
+    banco = {d["id"]: d["data"] for d in sb_list("settings")}.get("bank")
+    t = total_del_dia(hoy, datos("holdings"), {d["id"]: d["data"] for d in sb_list("quotes")}, datos("accounts"), datos("gastos"), banco, fx, uf)
+    if not t or not fx > 0:
+        return 0
+    sb_upsert([{"owner": OWNER, "col": "historia", "id": hoy.isoformat(), "updated_at": now, "data": {**t, "fx": fx, "at": now, "o": "cierre"}}])
+    return 1
+
+
 def main():
     now = dt.datetime.now(dt.timezone.utc).isoformat()
     old = {d["id"]: d["data"] for d in sb_list("quotes")}
@@ -251,8 +362,14 @@ def main():
             "source": "mindicador.cl / BCCh"}})
     sb_upsert(fx_rows)
 
+    try:  # la foto del día no puede botar los precios
+        foto = foto_del_dia(now)
+    except Exception as e:
+        foto = 0
+        print("foto del día: no se pudo,", type(e).__name__)
+
     print(f"precios: {len(rows)} actualizados, {same} sin cambio, fallaron {bad or 'ninguno'}"
-          f"; sectores: {len(sec_rows)}; dólar/UF: {len(fx_rows)} actualizados{' (DRY_RUN, nada escrito)' if DRY else ''}")
+          f"; sectores: {len(sec_rows)}; dólar/UF: {len(fx_rows)} actualizados; foto del día: {foto}{' (DRY_RUN, nada escrito)' if DRY else ''}")
     if bad and not rows and not same:
         sys.exit(1)
 

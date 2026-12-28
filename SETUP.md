@@ -8,13 +8,16 @@ App estática (sin build) publicada en GitHub Pages, con los datos en Supabase.
 - `db.js` — implementa esa interfaz sobre Supabase: login con email y contraseña, copia local para abrir sin conexión, cambios en vivo.
 - `vivo/vivo.js` y `vivo/vivo.css` — la capa viva: cielo, barra de agua, fichas de empresa, Tu día, ¿Y si cae?, Tu meta, Mareas, buscador y ocultar montos. Lee los datos por `window.LAB` (definido en `index.html`) y lo único que escribe es la meta (`settings/meta`). Si no carga, la app funciona con su diseño base.
 - `vivo/mar.js` — palmeras, velero e isla: mallas dibujadas por la tarjeta gráfica con la luz del cielo.
-- `settings/gastos` (en la base) — el tope mensual que se pone en Gastos.
+- `settings/gastos` (en la base) — el tope mensual de Gastos (`tope`) y si cuenta lo transferido a personas (`personas`).
 - `vivo/util.js` — estado de la bolsa, lo que viene, última visita, tirar para actualizar, atajos y planillas. Solo lee.
 - `vivo/analisis.js` — tú contra el S&P 500, diversificación real y rayos X de los ETF, con los precios que ya están en la base.
 - `vivo/compras.js` — tu próxima compra, dentro de la guía (`settings/compras`): monto, reparto, fechas e historial. Arma el pedido para Claude; no envía órdenes.
 - `vivo/seguir.js` — editor de la watchlist (`watchlist/<TICKER>`): agregar y sacar tickers. La lista la maneja solo el usuario desde la app; ninguna tarea la escribe.
 - `vivo/radar.js` — radar de la watchlist: un barrido pasa a la siguiente cada 2 segundos. Solo corre mientras se ve.
+- `vivo/plata.js` — «Tu plata»: disponible (cuenta vista), ahorro e invertido en capas, y la foto diaria del total en la colección `historia` (la app la guarda al abrirse; `scripts/precios.py`, después del cierre).
 - `vivo/musica.js` — música de fondo que el usuario elige de su teléfono. El archivo queda en IndexedDB de ese dispositivo y no se sube.
+- `vivo/suscr.js` — suscripciones: cuáles se mantienen y cuáles no se renuevan. Se detectan por la categoría; la decisión vive en `settings/suscripciones`. Marcarlas no cancela nada en la empresa.
+- `vivo/agenda.js` — la agenda de Inicio: junta por día las compras del plan, la revisión de la guía, las suscripciones y el calendario del reporte. Solo lee.
 - `vivo/bolsa.json` — nombres y tickers de EE. UU. para el buscador. Lo actualiza cada domingo `.github/workflows/bolsa.yml`; a mano, `python3 -I scripts/bolsa.py`.
 - `config.js` — URL y llave pública del proyecto de Supabase.
 - `sw.js`, `manifest.webmanifest`, `icons/` — lo que la hace instalable en el iPhone.

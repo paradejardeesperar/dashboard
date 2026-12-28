@@ -1,4 +1,4 @@
-/* Calidad de vida: estado de la bolsa, qué cambió desde tu última visita, lo que viene, tirar para actualizar,
+/* Calidad de vida: estado de la bolsa, qué cambió desde tu última visita, tirar para actualizar,
    atajos de teclado, planillas y animaciones de las listas. Solo lee; usa window.LAB (index.html) y window.VIVO (vivo.js). */
 (function(){
 "use strict";
@@ -21,20 +21,6 @@ window.UTIL={bolsa:bolsa,ya:bolsaYa};
 setInterval(function(){ if(D.hidden) return; var n=D.querySelector(".lbol"), t=bolsa(); if(n&&n.textContent!==t) n.textContent=t; },20000);
 (function(){ var n=D.querySelector(".lpista"); if(n&&!n.querySelector(".lbol")) n.insertBefore(el("span",{class:"lbol",text:bolsa()}),n.children[1]||null); })();
 
-/* ───────── lo que viene: fechas del reporte, de tu guía y de tus cuentas, en una sola lista ───────── */
-function viene(){ var o=[], hoy=new Date(); hoy=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
-  function pon(f,t,k){ var p=String(f||"").slice(0,10).split("-"); if(p.length<3) return; var d=new Date(+p[0],p[1]-1,+p[2]), n=Math.round((d-hoy)/864e5); if(n>=0&&n<=45&&t) o.push({d:d,n:n,t:String(t).replace(/^EE\.UU\.:\s*/,""),k:k}); }
-  ((S.brief&&S.brief.calendar)||[]).forEach(function(c){ pon(c.date,c.what); });
-  var g=A.latestGuide(); if(g&&g.nextReview) pon(g.nextReview,"Se renueva tu guía del portafolio","plan");
-  var cp0=window.COMPRAS&&COMPRAS.proxima(); if(cp0){ var fv=cp0.f, h0=new Date(), hs=h0.getFullYear()+"-"+("0"+(h0.getMonth()+1)).slice(-2)+"-"+("0"+h0.getDate()).slice(-2); pon(fv<hs?hs:fv,"Toca tu compra de "+A.clp(cp0.m),"plan"); }
-  S.accounts.forEach(function(a){ if(a.payDate) pon(a.payDate,"Te pagan el interés de "+(a.name||"tu ahorro")); });
-  return o.sort(function(a,b){ return a.d-b.d; }); }
-function pintaViene(){ var c=$("hoy"); if(!c) return; var v=c.querySelector(".prox"); if(v) v.remove(); var l=viene().slice(0,S._vt?12:3); if(!l.length) return;
-  var n=el("div",{class:"prox"},[el("h3",{text:"Lo que viene"})]);
-  l.forEach(function(x){ var t=el("span",{class:"px2"}); A.tkText(t,x.t.charAt(0).toUpperCase()+x.t.slice(1)); n.appendChild(el("div",{class:"pxr"},[el("i",{class:x.n===0?"hoy":""},[el("b",{text:String(x.d.getDate())}),el("small",{text:x.d.toLocaleDateString("es-CL",{month:"short"}).replace(".","").slice(0,3)})]),el("div",{},[el("small",{text:x.n===0?"Hoy":x.n===1?"Mañana":x.n<7?x.d.toLocaleDateString("es-CL",{weekday:"long"}).replace(/^./,function(z){ return z.toUpperCase(); }):"En "+x.n+" días"}),t])])); });
-  if(viene().length>3){ var b=el("button",{type:"button",class:"hmore nz",text:S._vt?"Ver menos":"Ver todo"}); b.onclick=function(){ S._vt=!S._vt; A.tick(); pintaViene(); }; n.appendChild(b); }
-  var ln=c.querySelector(".hlinks"); c.insertBefore(n,ln||null); }
-
 /* ───────── lo que va ganando la cuenta remunerada, segundo a segundo ───────── */
 var N2=new Intl.NumberFormat("es-CL",{minimumFractionDigits:2,maximumFractionDigits:2});
 function late(){ if(D.hidden) return; var h=new Date(), f=(h.getHours()*3600+h.getMinutes()*60+h.getSeconds())/86400; [].forEach.call(D.querySelectorAll("[data-dia]"),function(n){ var t="+$"+N2.format(+n.getAttribute("data-dia")*f); if(n.textContent!==t) n.textContent=t; }); }
@@ -43,15 +29,15 @@ setInterval(function(){ if(V.vista()===$("v-inicio")) late(); },1000);
 /* ───────── desde tu última visita ───────── */
 var visto=false;
 function visita(){ if(visto) return; visto=true; var t=A.totals().all, a=V.lee("vis"), ya=Date.now(); if(!(t>0)) { visto=false; return; }
-  if(a&&a.v>0&&ya-a.t>10*36e5){ var d=t-a.v, h=(ya-a.t)/36e5, f=new Date(a.t), cu=h<48?"desde ayer":h<24*7?"desde el "+f.toLocaleDateString("es-CL",{weekday:"long"}):"desde el "+f.toLocaleDateString("es-CL",{day:"numeric",month:"long"});
+  if(a&&a.v>0&&a.c&&ya-a.t>10*36e5){ var d=t-a.v, h=(ya-a.t)/36e5, f=new Date(a.t), cu=h<48?"desde ayer":h<24*7?"desde el "+f.toLocaleDateString("es-CL",{weekday:"long"}):"desde el "+f.toLocaleDateString("es-CL",{day:"numeric",month:"long"});
     if(Math.abs(d)/a.v>.0004&&!H.classList.contains("oculto")) setTimeout(function(){ A.toast("Tu total cambió "+V.mclp(d)+" "+cu+"."); },2600); }
-  V.guarda("vis",{t:ya,v:t}); }
-D.addEventListener("visibilitychange",function(){ if(D.hidden&&A.closed()){ var t=A.totals().all; if(t>0) V.guarda("vis",{t:Date.now(),v:t}); } });
+  V.guarda("vis",{t:ya,v:t,c:1}); }
+D.addEventListener("visibilitychange",function(){ if(D.hidden&&A.closed()){ var t=A.totals().all; if(t>0) V.guarda("vis",{t:Date.now(),v:t,c:1}); } });
 
 /* ───────── cada vez que la app se pinta ───────── */
-var antes=window.LABR; window.LABR=function(){ antes(); pintaViene(); late(); if(A.closed()) visita(); };
-var abre=window.LABO; window.LABO=function(){ abre(); pintaViene(); setTimeout(visita,900); };
-if(A.closed()){ pintaViene(); visita(); }
+var antes=window.LABR; window.LABR=function(){ antes(); late(); if(A.closed()) visita(); };
+var abre=window.LABO; window.LABO=function(){ abre(); setTimeout(visita,900); };
+if(A.closed()){ visita(); }
 
 /* ───────── tirar hacia abajo para actualizar precios ───────── */
 (function(){ var g=el("div",{class:"tirar","aria-hidden":"true"},[el("i")]), y0=0, x0=0, on=false, dy=0, v=null, busy=false; D.body.appendChild(g);

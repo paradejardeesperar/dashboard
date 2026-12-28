@@ -49,31 +49,53 @@ function instalar() {
   Logger.log("Listo: revisará tus avisos cada 10 minutos, también en spam.");
 }
 
-// ¿lo mandó de verdad el banco? Mira lo que Google comprobó al recibirlo (Authentication-Results, que escribe mx.google.com):
-// la firma DKIM del banco, o la constancia de Microsoft (ARC) de que venía bien firmado antes de que Outlook lo redirigiera.
-function autentico_(de, resultado, sello) {
-  var x = /@([a-z0-9.-]+)>?\s*$/i.exec(String(de || "").trim());
-  var dom = x ? x[1].toLowerCase() : "";
+// encabezados del correo original, de arriba abajo: [nombre, valor]. Un correo redirigido trae varios con el mismo nombre.
+function cabeceras_(crudo) {
+  var out = [], t = String(crudo || "").slice(0, 200000).split(/\r?\n\r?\n/)[0].replace(/\r?\n[ \t]+/g, " ");
+  t.split(/\r?\n/).forEach(function (l) { var x = /^([!-9;-~]+):\s*(.*)$/.exec(l); if (x) out.push([x[1].toLowerCase(), x[2].replace(/\s+/g, " ").trim()]); });
+  return out;
+}
+function dominio_(de) { var x = /@([a-z0-9.-]+)>?\s*$/i.exec(String(de || "").trim()); return x ? x[1].toLowerCase() : ""; }
+
+// ¿lo mandó de verdad el banco? Mira lo que Google comprobó al recibirlo: la firma DKIM del banco, o la constancia de
+// Microsoft (ARC) de que venía bien antes de que Outlook lo redirigiera. Google escribe su resultado arriba de todo lo que
+// traía el correo, así que solo vale el primero: uno más abajo lo pudo escribir cualquiera.
+function autentico_(de, cab) {
+  var dom = dominio_(de);
   var base = REMITENTES.filter(function (r) { return dom === r || dom.slice(-r.length - 1) === "." + r; })[0];
-  var a = String(resultado || "").replace(/\s+/g, " ").trim();
+  function todos(n) { return cab.filter(function (c) { return c[0] === n; }).map(function (c) { return c[1]; }); }
+  var a = todos("authentication-results")[0] || "";
   if (!base || !/^mx\.google\.com;/i.test(a)) return false;
-  function mio(d) { d = String(d || "").toLowerCase().replace(/^@/, ""); return d === base || d.slice(-base.length - 1) === "." + base; }
+  function mio(d) { d = String(d || "").toLowerCase(); return d === base || d.slice(-base.length - 1) === "." + base; }
   var re = /\bdkim=pass(?: \([^)]*\))? header\.[id]=@?([a-z0-9.-]+)/gi, m;
   while ((m = re.exec(a))) if (mio(m[1])) return true;
-  var arc = /\barc=pass \(([^)]*)\)/i.exec(a);
-  if (!arc || !/\bd=microsoft\.com\b/i.test(String(sello || ""))) return false;
-  var k = /\bdkim=pass dkdomain=([a-z0-9.-]+)/i.exec(arc[1]), q = /\bdmarc=pass fromdomain=([a-z0-9.-]+)/i.exec(arc[1]);
+  var arc = /\barc=pass \(i=(\d+)\b([^)]*)\)/i.exec(a);
+  if (!arc) return false;
+  // Google agrega su propio sello con un número más alto: los que cuentan son los anteriores, y todos deben ser de Microsoft
+  var n = +arc[1], sellos = todos("arc-seal").filter(function (x) { var k = /(?:^|;)\s*i=(\d+)/i.exec(x); return k && +k[1] <= n; });
+  if (sellos.length !== n || !sellos.every(function (x) { return /(?:^|;)\s*d=microsoft\.com\s*(?:;|$)/i.test(x); })) return false;
+  var k = /\bdkim=pass dkdomain=([a-z0-9.-]+)/i.exec(arc[2]), q = /\bdmarc=pass fromdomain=([a-z0-9.-]+)/i.exec(arc[2]);
   return !!(k && mio(k[1])) || !!(q && mio(q[1]));
+}
+
+// por qué no pasó, sin direcciones ni contenido: solo dominios y resultados
+function motivo_(de, cab) {
+  var a = cab.filter(function (c) { return c[0] === "authentication-results"; }).map(function (c) { return c[1]; });
+  var v = (a[0] || "").match(/\b(?:dkim|spf|dmarc|arc)=\w+|\bheader\.[id]=@?[a-z0-9.-]+|\b(?:dkdomain|fromdomain|spfdomain)=[a-z0-9.-]+|\(i=\d+/gi) || [];
+  var s = cab.filter(function (c) { return c[0] === "arc-seal"; }).map(function (c) { return (/\bi=\d+/.exec(c[1]) || ["?"])[0] + ":" + (/\bd=([a-z0-9.-]+)/i.exec(c[1]) || ["", "?"])[1]; });
+  return dominio_(de) + " | " + ((a[0] || "sin resultado").split(";")[0].replace(/\S+@\S+/g, "…").slice(0, 40)) + " | " + v.join(" ") + " | sellos " + (s.join(", ") || "ninguno");
 }
 
 // saca del spam los avisos auténticos; el resto ni se toca
 function rescatar_(rango) {
-  var hilos = GmailApp.search("in:spam from:(" + REMITENTES.join(" OR ") + ") " + rango, 0, 100), bien = 0, dudosos = 0;
+  var hilos = GmailApp.search("in:spam from:(" + REMITENTES.join(" OR ") + ") " + rango, 0, 100), bien = 0, dudosos = 0, vistos = {};
   hilos.forEach(function (h) {
-    var ok = h.getMessages().every(function (m) { return autentico_(m.getFrom(), m.getHeader("Authentication-Results"), m.getHeader("ARC-Seal")); });
-    if (ok) { h.moveToInbox(); bien++; } else dudosos++;
+    var malo = null;
+    h.getMessages().forEach(function (m) { if (malo) return; var c = cabeceras_(m.getRawContent()); if (!autentico_(m.getFrom(), c)) malo = motivo_(m.getFrom(), c); });
+    if (!malo) { h.moveToInbox(); bien++; } else { dudosos++; vistos[malo] = (vistos[malo] || 0) + 1; }
   });
-  if (bien || dudosos) Logger.log("Spam: " + bien + " avisos del banco devueltos a Recibidos" + (dudosos ? "; " + dudosos + " sin firma verificada se quedaron ahí" : "") + ".");
+  Logger.log("Spam: " + hilos.length + " avisos encontrados, " + bien + " devueltos a Recibidos, " + dudosos + " sin firma verificada.");
+  Object.keys(vistos).slice(0, 5).forEach(function (k) { Logger.log("Motivo (" + vistos[k] + "): " + k); });
 }
 
 function texto_(m) {

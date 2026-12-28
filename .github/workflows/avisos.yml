@@ -1,0 +1,32 @@
+# Le pide a la función mesa-avisos que mire si hay algo que avisar. No lleva secretos ni datos: la función decide sola,
+# no repite avisos y no devuelve nada. Cada 20 minutos entre las 7 y las 23 de Chile, en invierno y en verano;
+# la función se calla sola entre las 22:30 y las 8:00.
+name: Avisos
+
+on:
+  schedule:
+    - cron: "7,27,47 0-2,11-23 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: avisos
+  cancel-in-progress: false
+
+jobs:
+  avisos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Pedir la revisión
+        run: |
+          for f in mesa_avisos mesa-avisos; do
+            c=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 -X POST "https://smcacexkrhadtdcaulif.supabase.co/functions/v1/$f" || true)
+            if [ "$c" != "404" ]; then break; fi
+          done
+          case "$c" in
+            200) echo "Revisado" ;;
+            404) echo "::notice::La función todavía no está en Supabase (ver SETUP.md, Avisos en el teléfono)" ;;
+            *) echo "Respondió $c"; exit 1 ;;
+          esac

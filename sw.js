@@ -1,8 +1,8 @@
 /* Service worker: guarda la app (no tus datos) para que abra sin conexion.
    La pagina se pide primero a la red, asi cada cambio publicado llega al abrir;
    si no hay red, sale la ultima version guardada. Supabase nunca pasa por aqui. */
-var V = "mesa-v95";
-var SHELL = ["./", "index.html", "db.js", "config.js", "vendor/supabase.js", "vendor/gsap.min.js", "vendor/lenis.min.js", "motion.js", "vivo/vivo.css", "vivo/vivo.js", "vivo/mar.js", "vivo/util.js", "vivo/analisis.js", "vivo/compras.js", "vivo/seguir.js", "vivo/radar.js", "vivo/musica.js", "vivo/agenda.js", "vivo/suscr.js", "vivo/plata.js", "vivo/palma-izq.webp", "vivo/palma-der.webp", "fonts/anton-latin.woff2", "bg-dark.jpg", "bg-light.jpg", "bg-dark-tall.jpg", "bg-light-tall.jpg",
+var V = "mesa-v96";
+var SHELL = ["./", "index.html", "db.js", "config.js", "vendor/supabase.js", "vendor/gsap.min.js", "vendor/lenis.min.js", "motion.js", "vivo/vivo.css", "vivo/vivo.js", "vivo/mar.js", "vivo/util.js", "vivo/analisis.js", "vivo/compras.js", "vivo/seguir.js", "vivo/radar.js", "vivo/musica.js", "vivo/avisos.js", "vivo/agenda.js", "vivo/suscr.js", "vivo/plata.js", "vivo/palma-izq.webp", "vivo/palma-der.webp", "fonts/anton-latin.woff2", "bg-dark.jpg", "bg-light.jpg", "bg-dark-tall.jpg", "bg-light-tall.jpg",
              "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-32.png", "icons/logo-d.webp"];
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(V).then(function(c){ return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); }));
@@ -41,4 +41,18 @@ self.addEventListener("fetch", function(e){
   }
   e.respondWith(LOCAL ? guardado(e.request).then(function(r){ return r || pide(); })
     : pide().catch(function(err){ return guardado(e.request).then(function(r){ if (r) return r; throw err; }); }));
+});
+/* avisos: los manda la funcion mesa-avisos, ya cifrados para este equipo. Aqui solo se muestran */
+self.addEventListener("push", function(e){
+  var d = {}; try { d = e.data.json() || {}; } catch (x) {}
+  e.waitUntil(self.registration.showNotification(String(d.t || "Dashboard"), { body: String(d.b || ""), icon: "icons/icon-192.png", badge: "icons/icon-32.png", tag: String(d.k || "mesa"), data: { v: d.v, tk: d.tk } }));
+});
+self.addEventListener("notificationclick", function(e){
+  e.notification.close();
+  var d = e.notification.data || {}, v = /^(inicio|mercado|cartera|plan|gastos|ajustes)$/.test(d.v) ? d.v : "inicio";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function(cs){
+    var c = cs.filter(function(x){ return x.url.indexOf(self.registration.scope) === 0; })[0];
+    if (c) { c.postMessage({ mesaIr: v, tk: d.tk }); return c.focus(); }
+    return self.clients.openWindow(self.registration.scope + "#" + v);
+  }));
 });

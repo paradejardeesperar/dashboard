@@ -1239,6 +1239,9 @@ try{var _t=localStorage.getItem("mesa_theme");if(_t==="dark"||_t==="light")docum
     <div id="musica"></div>
   </div>
 
+  <h3 class="ajt">Avisos</h3>
+  <div class="card ajg" id="avisos"></div>
+
   <h3 class="ajt">Tu cartera</h3>
   <details class="card ajd"><summary><span>Perfil de inversionista</span><small id="invR"></small></summary>
   <form id="fInv">
@@ -4241,12 +4244,13 @@ function docData(d){
 <script src="vivo/plata.js"></script>
 <script src="vivo/suscr.js"></script>
 <script src="vivo/agenda.js"></script>
+<script src="vivo/avisos.js"></script>
 <script>
 /* app instalable: guarda la pagina para abrir sin conexion.
    En el iPhone la app instalada queda viva en segundo plano y no recarga al volver, asi que:
    al volver al frente se pregunta si hay version nueva, y cuando el service worker nuevo toma
    el control la pagina se recarga sola una vez (salvo que estes escribiendo en el chat). */
-var APPV = "v95";
+var APPV = "v96";
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function(){
